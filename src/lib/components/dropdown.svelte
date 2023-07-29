@@ -1,0 +1,52 @@
+<script lang="ts">
+	import { onMount, afterUpdate } from 'svelte';
+
+	let dropdown: HTMLElement;
+	export let trigger: HTMLElement;
+	let isOpen = false;
+
+	onMount(() => {
+		function handleClick(event: MouseEvent): void {
+			if (
+				dropdown &&
+				!dropdown.contains(event.target as Node) &&
+				!(event.target as Element).closest('.dropdown-content')
+			) {
+				isOpen = false;
+			}
+
+			if (trigger && trigger.contains(event.target as Node)) {
+				isOpen = true;
+			}
+		}
+		console.log({ dropdown, trigger });
+
+		document.addEventListener('click', handleClick);
+	});
+
+	function positionDropdown() {
+		if (!trigger || !dropdown) return;
+
+		const rect = trigger.getBoundingClientRect();
+
+		dropdown.style.left = `${rect.left}px`;
+		dropdown.style.top = `${rect.bottom}px`;
+	}
+
+	afterUpdate(positionDropdown);
+</script>
+
+<div class="dropdown-content" bind:this={dropdown} style="display: {isOpen ? 'block' : 'none'}">
+	<slot />
+</div>
+
+<style>
+	.dropdown-content {
+		position: absolute;
+		z-index: 1;
+		box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+		background-color: white;
+		border-radius: 0.25rem;
+		/* Adjust styling as needed */
+	}
+</style>

@@ -1,2 +1,8 @@
-<h1>Welcome to SvelteKit</h1>
-<p>Visit <a href="https://kit.svelte.dev">kit.svelte.dev</a> to read the documentation</p>
+<h1>Her kommer forsiden</h1>
+<p>Med noget lækker tekst osv. osv.</p>
+<nav>
+	<ul>
+		<li><a href="ruter">Ruter</a></li>
+		<li><a href="oop">findes ikke endnu</a></li>
+	</ul>
+</nav>
