@@ -1,0 +1,78 @@
+/*
+Import Bahnschrift for headings
+Import Cabin for text and Sansita for logo
+*/
+@import url('https://fonts.cdnfonts.com/css/bahnschrift');
+@import url('https://fonts.googleapis.com/css2?family=Cabin');
+
+* {
+	font-family: 'Cabin', sans-serif;
+	font-weight: 100;
+}
+
+body {
+	background-color: white;
+}
+
+/* prettier-ignore */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Bahnschrift', sans-serif;
+  font-weight: 400;
+}
+
+* :not(h1, h2, h3, h4, h5, h6, p) {
+	margin: 0;
+	padding: 0;
+}
+
+/* prettier-ignore */
+h1, h2, h3, h4, h5, h6, p {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  color: var(--text-color);
+}
+
+a {
+	text-decoration: none;
+	color: var(--link-color);
+	cursor: pointer;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+:root {
+	font-size: 16px;
+
+	--theme-dark: #002448;
+	--theme-light: #759fc8;
+	--theme-contrast: #ff6600;
+
+	--link-color: var(--theme-contrast);
+
+	--text-color: #151515;
+
+	--status-good: #c6efce;
+	--status-bad: #ffc7ce;
+	--status-neutral: #ffeb9c;
+	--status-empty: lightgray;
+}
+
+::-webkit-scrollbar {
+	width: 0.5rem;
+}
+
+::-webkit-scrollbar-track {
+	background: var(--background-dark);
+}
+
+::-webkit-scrollbar-thumb {
+	background-color: #888;
+	width: 0.1rem;
+	border-radius: 0.2rem;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background-color: #999;
+}
