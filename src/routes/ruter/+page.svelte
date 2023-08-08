@@ -1,12 +1,18 @@
 <script lang="ts">
-	import Divider from '$lib/components/divider.svelte';
-	import Selector from '$lib/components/selector.svelte';
-	import Dropdown from '$lib/components/dropdown.svelte';
-	import Icon from '@iconify/svelte';
+	import Divider from '$lib/components/Divider.svelte';
+	import Selector from '$lib/components/Selector.svelte';
+	import Dropdown from '$lib/components/Dropdown.svelte';
+	import Map from './Map.svelte';
 
 	let downloadTrigger: HTMLElement;
 	let selected = 6;
 </script>
+
+<svelte:head>
+	<!-- Add google material icons (round) and Maplibre GL JS styling, respectively. -->
+	<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+	<link href="https://unpkg.com/maplibre-gl@latest/dist/maplibre-gl.css" rel="stylesheet" />
+</svelte:head>
 
 <main>
 	<h1>Ruter</h1>
@@ -19,16 +25,21 @@
 			<Selector id={21} {selected} onclick={() => (selected = 21)}>21 km</Selector>
 
 			<button class="download" bind:this={downloadTrigger}>
-				<span>Download</span>
-				<Icon icon="ic:round-download" inline={true} height="1.4rem" />
+				<span class="material-icons-round"> download </span>
+				<Dropdown bind:trigger={downloadTrigger}>
+					<p><span class="material-icons-round">route</span>GPX</p>
+					<p><span class="material-icons-round">public</span>KML</p>
+					<p><span class="material-icons-round">description</span>PDF</p>
+				</Dropdown>
 			</button>
-			<Dropdown bind:trigger={downloadTrigger}>
-				<p>abcd</p>
-				<p>efgh</p>
-				<p>ijklmnop</p>
-			</Dropdown>
+			<button>
+				<span class="material-icons-round"> layers </span>
+			</button>
+			<button>
+				<span class="material-icons-round"> fullscreen </span>
+			</button>
 		</div>
-		<div class="map" />
+		<Map />
 		<div class="data-bar" />
 		<div class="altitude-graph" />
 	</div>
@@ -51,21 +62,19 @@
 			display: flex;
 			align-items: center;
 
-			.download {
-				margin: 0 0 0 auto;
+			button {
 				display: flex;
 				align-items: center;
 				background-color: transparent;
 				border: none;
 				font-size: 1rem;
-				gap: 0.1rem;
 				cursor: pointer;
-			}
-		}
+				margin-left: 0.18rem;
 
-		.map {
-			background-color: beige;
-			aspect-ratio: 16 / 9;
+				&.download {
+					margin-left: auto;
+				}
+			}
 		}
 	}
 </style>

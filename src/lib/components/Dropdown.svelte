@@ -19,7 +19,6 @@
 				isOpen = true;
 			}
 		}
-		console.log({ dropdown, trigger });
 
 		document.addEventListener('click', handleClick);
 	});
