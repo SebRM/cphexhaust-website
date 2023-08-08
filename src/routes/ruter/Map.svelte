@@ -5,27 +5,44 @@
 
 	const imgWidth = 8306;
 	const imgHeight = 3568;
-	const A = 0.422873216; // x-scale (width of a pixel in map units)
-	const E = -0.422873216; // negative y-scale (height of a pixel in map units, typixally negative)
-	const C = 717453.0339; // left   (x-coordinates of the center og the upper-left pixel)
-	const F = 6190626.719; // top    (y-coordinates of the center og the upper-left pixel)
+	const A = 0.422873216; //   x-scale (width of a pixel in map units)
+	const D = 0.021421833; //   rotation about y-axis
+	//    B                     should be equal to D and is unused when there is only rotation (no skew)
+	const E = -0.422873216; //  negative y-scale (height of a pixel in map units, typixally negative)
+	const C = 717453.0339; //   easting (x-coordinates of the center og the upper-left pixel)
+	const F = 6190626.719; //   northing (y-coordinates of the center og the upper-left pixel)
 
-	const bottom = F + imgHeight * E;
-	const right = C + imgWidth * A;
+	// The angle of rotation can be found as below. This assumes D and B are equal and there is no skew.
+	const angle = Math.atan2(D, A);
 
+	// Simply get the width and height of the image in map units.
+	const width = imgWidth * A;
+	const height = imgHeight * -E;
+
+	// Calculate x and y components of the top right corner point.
+	const top = F + Math.sin(angle) * width;
+	const right = C + Math.cos(angle) * width;
+
+	// Do the same for bottom left corner.
+	const bottom = F - Math.cos(angle) * height;
+	const left = C + Math.sin(angle) * height;
+
+	// Convert the top-right and bottom-left corners to lat/long coords.
 	const utm = '+proj=utm +zone=32';
 	const wgs84 = '+proj=longlat +ellps=WGS84 +datum=WGS84 +no_defs';
+	const sw = new maplibregl.LngLat(...(proj4(utm, wgs84, [left, bottom]) as [number, number]));
+	const ne = new maplibregl.LngLat(...(proj4(utm, wgs84, [right, top]) as [number, number]));
 
-	const sw = new maplibregl.LngLat(...(proj4(utm, wgs84, [C, bottom]) as [number, number]));
-	const ne = new maplibregl.LngLat(...(proj4(utm, wgs84, [right, F]) as [number, number]));
-
+	// Define the bounds
 	const bounds = new maplibregl.LngLatBounds(sw, ne);
 
+	// Bound to the element to set aspect ratio
 	let mapObj: HTMLElement;
 
 	onMount(() => {
-		mapObj.style.aspectRatio = `${imgWidth * A} / ${imgHeight * -E}`;
+		mapObj.style.aspectRatio = `${width} / ${height}`;
 
+		// Initiate map with settings and OSM layer.
 		const map = new maplibregl.Map({
 			container: 'map',
 			style: {
@@ -50,38 +67,9 @@
 			maxBounds: bounds,
 		});
 
+		// Set min zoom when map loads to avoid problem with zoom responsibility if zoomed the wrong way.
 		map.on('load', function () {
-			//map.fitBounds(bounds, { padding: 10, maxZoom: 17 });
 			map.setMinZoom(map.getZoom());
-			console.log({ map: map.getBounds(), mine: bounds }); // This logs two different values. Why?
-
-			map.addLayer({
-				id: 'bounds',
-				type: 'line',
-				source: {
-					type: 'geojson',
-					data: {
-						type: 'Feature',
-						geometry: {
-							type: 'Polygon',
-							coordinates: [
-								[
-									[sw.lng, sw.lat],
-									[sw.lng, ne.lat],
-									[ne.lng, ne.lat],
-									[ne.lng, sw.lat],
-									[sw.lng, sw.lat],
-								],
-							],
-						},
-					},
-				} as never,
-				layout: {},
-				paint: {
-					'line-color': 'red',
-					'line-width': 2,
-				},
-			});
 		});
 	});
 </script>

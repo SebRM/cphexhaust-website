@@ -35,7 +35,7 @@
 	afterUpdate(positionDropdown);
 </script>
 
-<div class="dropdown-content" bind:this={dropdown} style="display: {isOpen ? 'block' : 'none'}">
+<div class="dropdown-content" bind:this={dropdown} style="display: {isOpen ? 'flex' : 'none'}">
 	<slot />
 </div>
 
@@ -46,6 +46,10 @@
 		box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 		background-color: white;
 		border-radius: 0.25rem;
-		/* Adjust styling as needed */
+
+		padding: 0.2rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
 	}
 </style>
