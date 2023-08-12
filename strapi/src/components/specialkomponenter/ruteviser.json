@@ -1,0 +1,25 @@
+{
+  "collectionName": "components_specielle_rutevisers",
+  "info": {
+    "displayName": "Ruteviser",
+    "icon": "oneToOne",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "kort": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::map.map"
+    },
+    "ruter": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::route.route"
+    },
+    "Mere_info": {
+      "type": "richtext",
+      "required": true
+    }
+  }
+}

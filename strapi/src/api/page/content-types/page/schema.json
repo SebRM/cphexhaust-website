@@ -1,0 +1,29 @@
+{
+  "kind": "collectionType",
+  "collectionName": "pages",
+  "info": {
+    "singularName": "page",
+    "pluralName": "pages",
+    "displayName": "Sider",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "Overskrift": {
+      "type": "string"
+    },
+    "URL": {
+      "type": "string"
+    },
+    "Indhold": {
+      "type": "dynamiczone",
+      "components": [
+        "specialkomponenter.ruteviser",
+        "specialkomponenter.tekst"
+      ]
+    }
+  }
+}

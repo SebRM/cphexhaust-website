@@ -1,0 +1,13 @@
+{
+  "collectionName": "components_specialkomponenter_teksts",
+  "info": {
+    "displayName": "Tekst",
+    "icon": "file"
+  },
+  "options": {},
+  "attributes": {
+    "Tekst": {
+      "type": "richtext"
+    }
+  }
+}

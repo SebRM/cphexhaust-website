@@ -1,0 +1,57 @@
+{
+	"kind": "collectionType",
+	"collectionName": "route",
+	"info": {
+		"singularName": "route",
+		"pluralName": "routes",
+		"displayName": "Ruter"
+	},
+	"options": {
+		"draftAndPublish": true
+	},
+	"pluginOptions": {},
+	"attributes": {
+		"Navn": {
+			"type": "string",
+			"required": true,
+			"unique": true
+		},
+		"Længde": {
+			"type": "integer"
+		},
+		"GPX": {
+			"allowedTypes": ["files"],
+			"type": "media",
+			"multiple": false
+		},
+		"KML": {
+			"allowedTypes": ["files"],
+			"type": "media",
+			"multiple": true
+		},
+		"PDF": {
+			"allowedTypes": ["files"],
+			"type": "media",
+			"multiple": false,
+			"required": true
+		},
+		"displayTrack": {
+			"type": "json"
+		},
+		"dataTrack": {
+			"type": "json"
+		},
+		"distance": {
+			"type": "decimal"
+		},
+		"elevation": {
+			"type": "decimal"
+		},
+		"startPoint": {
+			"type": "json"
+		},
+		"finishPoint": {
+			"type": "json"
+		}
+	}
+}

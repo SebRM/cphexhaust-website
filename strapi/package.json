@@ -1,0 +1,38 @@
+{
+	"name": "strapi",
+	"private": true,
+	"version": "0.1.0",
+	"description": "A Strapi application",
+	"scripts": {
+		"dev": "strapi develop",
+		"start": "strapi start",
+		"build": "strapi build",
+		"strapi": "strapi"
+	},
+	"dependencies": {
+		"@strapi/plugin-documentation": "^4.12.1",
+		"@strapi/plugin-i18n": "4.12.1",
+		"@strapi/plugin-users-permissions": "4.12.1",
+		"@strapi/strapi": "4.12.1",
+		"@types/proj4": "^2.5.2",
+		"@types/sharp": "^0.32.0",
+		"better-sqlite3": "8.5.0",
+		"esbuild": "^0.16.17",
+		"proj4": "^2.9.0",
+		"sharp": "^0.32.4",
+		"strapi-html-editor": "^1.0.2",
+		"strapi-plugin-populate-deep": "^3.0.0",
+		"strapi-plugin-react-editorjs": "^2.0.2"
+	},
+	"author": {
+		"name": "A Strapi developer"
+	},
+	"strapi": {
+		"uuid": "18641757-2d3c-4f03-b84d-9b9b90beaebf"
+	},
+	"engines": {
+		"node": ">=16.0.0 <=20.x.x",
+		"npm": ">=6.0.0"
+	},
+	"license": "MIT"
+}

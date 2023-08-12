@@ -36,6 +36,13 @@
 	// Define the bounds
 	const bounds = new maplibregl.LngLatBounds(sw, ne);
 
+	const n = Math.pow(2, 11);
+	const x_tile = n * ((sw.lng + 180) / 360);
+	//prettier-ignore
+	const y_tile = n * (1 - (Math.log(Math.tan(sw.lat * (Math.PI / 180)) + (1 / Math.cos(sw.lat * (Math.PI/180)))) / Math.PI)) / 2;
+
+	console.log({ x_tile, y_tile });
+
 	// Bound to the element to set aspect ratio
 	let mapObj: HTMLElement;
 
