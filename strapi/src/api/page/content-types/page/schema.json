@@ -21,8 +21,8 @@
     "Indhold": {
       "type": "dynamiczone",
       "components": [
-        "specialkomponenter.ruteviser",
-        "specialkomponenter.tekst"
+        "indhold.tekst",
+        "specialkomponenter.ruteviser"
       ]
     }
   }

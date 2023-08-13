@@ -17,6 +17,11 @@
       "relation": "oneToMany",
       "target": "api::route.route"
     },
+    "bounding_box": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::map.map"
+    },
     "Mere_info": {
       "type": "richtext",
       "required": true

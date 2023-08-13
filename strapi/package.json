@@ -14,15 +14,18 @@
 		"@strapi/plugin-i18n": "4.12.1",
 		"@strapi/plugin-users-permissions": "4.12.1",
 		"@strapi/strapi": "4.12.1",
+		"@types/geojson": "^7946.0.10",
 		"@types/proj4": "^2.5.2",
 		"@types/sharp": "^0.32.0",
 		"better-sqlite3": "8.5.0",
 		"esbuild": "^0.16.17",
 		"proj4": "^2.9.0",
 		"sharp": "^0.32.4",
-		"strapi-html-editor": "^1.0.2",
 		"strapi-plugin-populate-deep": "^3.0.0",
-		"strapi-plugin-react-editorjs": "^2.0.2"
+		"strapi-plugin-react-editorjs": "^2.0.2",
+		"togeojson": "^0.16.0",
+		"turf": "^3.0.14",
+		"xmldom": "^0.6.0"
 	},
 	"author": {
 		"name": "A Strapi developer"
@@ -34,5 +37,9 @@
 		"node": ">=16.0.0 <=20.x.x",
 		"npm": ">=6.0.0"
 	},
-	"license": "MIT"
+	"license": "MIT",
+	"devDependencies": {
+		"@types/turf": "^3.5.32",
+		"@types/xmldom": "^0.1.31"
+	}
 }

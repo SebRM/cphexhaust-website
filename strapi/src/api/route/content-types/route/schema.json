@@ -19,6 +19,12 @@
 		"Længde": {
 			"type": "integer"
 		},
+		"meter_pr_punkt": {
+			"type": "integer",
+			"default": 5,
+			"min": 1,
+			"required": true
+		},
 		"GPX": {
 			"allowedTypes": ["files"],
 			"type": "media",

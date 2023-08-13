@@ -1,8 +1,8 @@
 {
-  "collectionName": "components_specialkomponenter_teksts",
+  "collectionName": "components_indhold_teksts",
   "info": {
     "displayName": "Tekst",
-    "icon": "file"
+    "icon": "layer"
   },
   "options": {},
   "attributes": {
