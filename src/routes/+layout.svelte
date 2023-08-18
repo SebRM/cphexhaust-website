@@ -1,0 +1,26 @@
+<script lang="ts">
+	import Header from '$lib/components/Header.svelte';
+	import Footer from '$lib/components/Footer.svelte';
+	import type { LayoutData } from './$types';
+
+	export let data: LayoutData;
+</script>
+
+<svelte:head>
+	<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+</svelte:head>
+
+<div class="container">
+	<Header data={data.headerData} />
+	<slot />
+	<Footer data={data.footerData} />
+</div>
+
+<style>
+	.container {
+		display: flex;
+		flex-flow: column nowrap;
+
+		min-height: 100vh;
+	}
+</style>

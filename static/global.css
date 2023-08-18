@@ -12,6 +12,8 @@ Import Cabin for text and Sansita for logo
 
 body {
 	background-color: white;
+	overflow-x: hidden;
+	min-height: 100vh;
 }
 
 /* prettier-ignore */
@@ -28,7 +30,7 @@ h1, h2, h3, h4, h5, h6 {
 /* prettier-ignore */
 h1, h2, h3, h4, h5, h6, p {
   margin-top: 0;
-  margin-bottom: 1rem;
+  margin-bottom: 0.8rem;
   color: var(--text-color);
 }
 
@@ -61,6 +63,7 @@ a:hover {
 
 ::-webkit-scrollbar {
 	width: 0.5rem;
+	height: 0.5rem;
 }
 
 ::-webkit-scrollbar-track {
