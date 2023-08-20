@@ -21,8 +21,15 @@
 		},
 		"meter_pr_punkt": {
 			"type": "integer",
-			"default": 5,
+			"default": 7,
 			"min": 1,
+			"required": true
+		},
+		"stigningspunkter_pr_datapunkt": {
+			"type": "integer",
+			"default": 3,
+			"min": 1,
+			"max": 10,
 			"required": true
 		},
 		"GPX": {

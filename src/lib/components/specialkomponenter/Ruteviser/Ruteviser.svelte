@@ -1,12 +1,184 @@
 <script lang="ts">
+	/* eslint-disable @typescript-eslint/no-explicit-any */
+	import Divider from '$lib/components/Divider.svelte';
+	import Selector from '$lib/components/Selector.svelte';
+	import Dropdown from '$lib/components/Dropdown.svelte';
+
+	import Map from './Map.svelte';
+	import EdJsParser from '$lib/components/EdJsParser.svelte';
+	import Chart from './Chart.svelte';
+
 	export let data: {
 		id: number;
 		__component: string;
 		Mere_info: string;
-		kort: object;
-		ruter: object;
-		bounding_box: object;
+		kort: any;
+		ruter: any;
+		bounding_box: any;
 	};
+
+	let downloadTrigger: HTMLElement;
+	let layerTrigger: HTMLElement;
+
+	let selectedMap = 0;
+
+	let selectedRoute: number;
+	let route: any;
+	let select = (attributes: any) => {
+		selectedRoute = attributes.Længde;
+		route = attributes;
+	};
+	select(data.ruter.data[0].attributes);
+
+	let moreInfoVisible = false;
+	let fullscreen = false;
 </script>
 
-{data}
+<div class="ruteviser">
+	<div class="top-bar" class:fullscreen>
+		{#each data.ruter.data as rute, i (i)}
+			{#if i !== 0} <Divider /> {/if}
+			<Selector
+				id={rute.attributes.Længde}
+				selected={selectedRoute}
+				onclick={() => select(rute.attributes)}
+			>
+				{rute.attributes.Navn}
+			</Selector>
+		{/each}
+
+		<button class="download" bind:this={downloadTrigger}>
+			<span class="material-icons-round"> download </span>
+			<Dropdown bind:trigger={downloadTrigger}>
+				<button class="d-opts"><span class="material-icons-round">route</span>GPX</button>
+				<button class="d-opts"><span class="material-icons-round">public</span>KML</button>
+				<button class="d-opts"><span class="material-icons-round">description</span>PDF</button>
+			</Dropdown>
+		</button>
+		<button bind:this={layerTrigger}>
+			<span class="material-icons-round"> layers </span>
+		</button>
+		<Dropdown bind:trigger={layerTrigger}>
+			{#each data.kort.data as map, i (i)}
+				<button on:click={() => (selectedMap = i)} class="d-opts">{map.attributes.Navn}</button>
+			{/each}
+		</Dropdown>
+		<button on:click={() => (fullscreen = !fullscreen)}>
+			<span class="material-icons-round"> {fullscreen ? 'fullscreen_exit' : 'fullscreen'} </span>
+		</button>
+	</div>
+	<Map
+		displayTrack={route.displayTrack}
+		mapData={data.kort.data[selectedMap].attributes}
+		bbox={data.bounding_box.data.attributes.bounds}
+		width={data.bounding_box.data.attributes.Billede.data.attributes.width}
+		height={data.bounding_box.data.attributes.Billede.data.attributes.height}
+		{fullscreen}
+	/>
+	<div class="info-bar">
+		<span class="material-icons-round" title="Længde">straighten</span>
+		<span>{Math.round(route.distance)} m</span>
+		<span class="material-icons-round" title="Stigning">terrain</span>
+		<span>{Math.round(route.elevation)} m</span>
+		<button class:visible={moreInfoVisible} on:click={() => (moreInfoVisible = !moreInfoVisible)}
+			><span class="material-icons-round"
+				>{#if !moreInfoVisible}help{:else}arrow_forward_ios{/if}</span
+			></button
+		>
+	</div>
+	<div class="more-info" class:visible={moreInfoVisible}>
+		<EdJsParser data={JSON.parse(data.Mere_info)} />
+	</div>
+	<Chart dataTrack={route.dataTrack} />
+</div>
+
+<style lang="scss">
+	$border-radius: 1.2rem;
+
+	@mixin bar {
+		height: 2.2rem;
+		padding: 0.7rem;
+		box-sizing: border-box;
+		background-color: var(--theme-light);
+		display: flex;
+		align-items: center;
+
+		button {
+			display: flex;
+			align-items: center;
+			background-color: transparent;
+			border: none;
+			font-size: 1rem;
+			cursor: pointer;
+		}
+	}
+
+	.ruteviser {
+		margin: 0.5rem auto;
+		border-radius: $border-radius;
+
+		.top-bar {
+			@include bar;
+			border-radius: $border-radius $border-radius 0 0;
+
+			button {
+				margin-left: 0.2rem;
+
+				&.download {
+					margin-left: auto;
+				}
+			}
+
+			&.fullscreen {
+				position: absolute;
+				z-index: 20;
+				width: 100vw;
+				top: 0;
+				left: 0;
+				border-radius: 0;
+			}
+		}
+
+		.d-opts {
+			margin: 0.1rem;
+			display: flex;
+			flex-direction: row;
+			gap: 0.3rem;
+		}
+
+		.info-bar {
+			@include bar;
+
+			gap: 0.2rem;
+
+			:nth-child(2) {
+				margin-right: 1rem;
+			}
+
+			:last-child {
+				margin-left: auto;
+				transition: rotate 400ms ease-out;
+
+				&.visible {
+					rotate: 270deg;
+				}
+			}
+		}
+
+		.more-info {
+			padding: 0 0.7rem;
+			box-sizing: border-box;
+			background-color: var(--theme-light);
+			max-height: 0;
+			overflow: hidden;
+
+			transition: max-height 300ms, padding 200ms ease-in; /* up */
+
+			&.visible {
+				max-height: 40rem;
+				padding: 0.7rem;
+				transition: max-height 500ms ease-out, padding 300ms; /* down */
+			}
+		}
+	}
+</style>

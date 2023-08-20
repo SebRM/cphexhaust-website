@@ -14,7 +14,7 @@
       "name": "Apache 2.0",
       "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
     },
-    "x-generation-date": "2023-08-18T16:44:08.159Z"
+    "x-generation-date": "2023-08-20T17:28:41.654Z"
   },
   "x-strapi-config": {
     "path": "/documentation",
@@ -2434,6 +2434,9 @@
                                                 "meter_pr_punkt": {
                                                   "type": "integer"
                                                 },
+                                                "stigningspunkter_pr_datapunkt": {
+                                                  "type": "integer"
+                                                },
                                                 "GPX": {
                                                   "type": "object",
                                                   "properties": {
@@ -4132,6 +4135,9 @@
                         "meter_pr_punkt": {
                           "type": "integer"
                         },
+                        "stigningspunkter_pr_datapunkt": {
+                          "type": "integer"
+                        },
                         "GPX": {
                           "type": "object",
                           "properties": {
@@ -4649,6 +4655,7 @@
             "required": [
               "Navn",
               "meter_pr_punkt",
+              "stigningspunkter_pr_datapunkt",
               "PDF"
             ],
             "type": "object",
@@ -4660,6 +4667,9 @@
                 "type": "integer"
               },
               "meter_pr_punkt": {
+                "type": "integer"
+              },
+              "stigningspunkter_pr_datapunkt": {
                 "type": "integer"
               },
               "GPX": {
@@ -4765,6 +4775,7 @@
         "required": [
           "Navn",
           "meter_pr_punkt",
+          "stigningspunkter_pr_datapunkt",
           "PDF"
         ],
         "properties": {
@@ -4775,6 +4786,9 @@
             "type": "integer"
           },
           "meter_pr_punkt": {
+            "type": "integer"
+          },
+          "stigningspunkter_pr_datapunkt": {
             "type": "integer"
           },
           "GPX": {

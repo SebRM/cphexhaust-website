@@ -677,7 +677,14 @@ export interface ApiRouteRoute extends Schema.CollectionType {
 			Attribute.SetMinMax<{
 				min: 1;
 			}> &
-			Attribute.DefaultTo<5>;
+			Attribute.DefaultTo<7>;
+		stigningspunkter_pr_datapunkt: Attribute.Integer &
+			Attribute.Required &
+			Attribute.SetMinMax<{
+				min: 1;
+				max: 10;
+			}> &
+			Attribute.DefaultTo<3>;
 		GPX: Attribute.Media;
 		KML: Attribute.Media;
 		PDF: Attribute.Media & Attribute.Required;

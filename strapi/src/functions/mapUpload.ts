@@ -49,15 +49,21 @@ async function mapUpload(result) {
 	const bounds = getBounds(imgWidth, imgHeight, ...worldValues);
 
 	// update the map with bounds, zoom levels, tile size and tile links.
+	const XYZ = `${process.env.URL}/api/tile/${result['Navn']}/{z}/{x}-{y}.png`;
 	await strapi.entityService.update(uid, mapId, {
 		data: {
 			bounds: bounds,
 			minZoom,
 			maxZoom,
 			tileSize: 256,
-			XYZ: `${process.env.URL}/api/tile/${result['Navn']}/{z}/{x}-{y}.png`,
+			XYZ,
 		},
 	});
+
+	// Log status.
+	console.log(
+		`\x1b[34m\x1b[1mMAP UPLOAD: \x1b[0m\x1b[94mCalculated bounds and updated tile URL for map ${result.Navn}. Now uploading map tiles.\x1b[97m`
+	);
 
 	// For every zoom level between min and max, go through all
 	// tiles betweem sw bounds corner and ne bounds corner.
@@ -126,7 +132,10 @@ async function mapUpload(result) {
 			}
 		}
 	}
-	console.log(`FINISHED UPLOADING: All tiles for map ${result['Navn']} have been generated.`);
+	// Log status.
+	console.log(
+		`\x1b[34m\x1b[1mMAP UPLOAD: \x1b[0m\x1b[94mFinished uploading all map tiles for map ${result.Navn}. They may now be used between zoom levels ${minZoom} and ${maxZoom}. Available at ${XYZ}\x1b[97m`
+	);
 }
 
 export default mapUpload;

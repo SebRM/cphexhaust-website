@@ -1,8 +1,10 @@
 import type { LayoutLoad } from './$types';
 import { PUBLIC_BACKEND } from '$env/static/public';
+import { error } from '@sveltejs/kit';
 
 export const load: LayoutLoad = async ({ fetch }) => {
 	const navRes = await fetch(PUBLIC_BACKEND + 'api/navigation?populate=Sider');
+	if (navRes.status !== 200) throw error(navRes.status, navRes.statusText);
 	const navResData = await navRes.json();
 	const headerData = {
 		fb: navResData.data.attributes.Facebook_link,
@@ -15,6 +17,7 @@ export const load: LayoutLoad = async ({ fetch }) => {
 	};
 
 	const footerRes = await fetch(PUBLIC_BACKEND + 'api/footer');
+	if (footerRes.status !== 200) throw error(footerRes.status, footerRes.statusText);
 	const footerResData = await footerRes.json();
 	const footerData = {
 		column1: footerResData.data.attributes.Kolonne_1,

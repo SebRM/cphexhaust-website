@@ -1,0 +1,173 @@
+<script lang="ts">
+	export let dataTrack: {
+		type: 'Feature';
+		properties: unknown;
+		geometry: {
+			type: 'LineString';
+			coordinates: [number, number, number, number][];
+		};
+	};
+
+	// Define constants.
+	const HEIGHT = 400; // Viewbox height
+	const WIDTH = 1000; // Viewbox width
+	const AOY = 20; // Axis offset Y
+	const AOX = 30; // Axis offset X
+	const AED = 5; // Axis end distance
+	const AAS = 6; // Axis arrow size
+
+	// Computed constants.
+	const CAH = HEIGHT - AED - AOY; // Chart area height
+	const CAW = WIDTH - AOX - AED - 3 * AAS; // Chart area width
+
+	let maxElevation: number;
+	let minElevation: number;
+	let length: number;
+	let distance: number;
+	let graph: string[];
+	let d: string;
+	let xMarkers = [] as { x: number; label: number }[];
+	let yMarkers = [] as { y: number; label: number }[];
+
+	let mouseX = 0;
+	let closestCoordinate: [number, number, number, number];
+	let sticky = false;
+
+	const handleMouseMove = (event: MouseEvent) => {
+		if (!sticky)
+			mouseX = event.clientX - (event.currentTarget as SVGElement).getBoundingClientRect().left;
+
+		// Calculate the proportion of the path that corresponds to mouseX
+		const proportion = (mouseX - AOX) / CAW;
+		const approximateIndex = Math.round(proportion * (dataTrack.geometry.coordinates.length - 1));
+
+		closestCoordinate = dataTrack.geometry.coordinates[approximateIndex];
+		console.log(closestCoordinate);
+		console.log(typeof closestCoordinate);
+	};
+
+	const handleMouseClick = () => {
+		sticky = !sticky;
+	};
+
+	$: {
+		maxElevation = 0;
+		minElevation = 9999;
+		length = dataTrack.geometry.coordinates.length;
+		distance = dataTrack.geometry.coordinates[length - 1][3];
+		dataTrack.geometry.coordinates.forEach((c) => {
+			if (c[2] > maxElevation) maxElevation = c[2];
+			if (c[2] < minElevation) minElevation = c[2];
+		});
+
+		// Generate the d attribute for the graph.
+		graph = dataTrack.geometry.coordinates.map((c) => {
+			return (
+				AOX +
+				(c[3] / distance) * CAW +
+				' ' +
+				(AED + CAH - ((c[2] - minElevation) / (maxElevation - minElevation)) * CAH)
+			);
+		});
+
+		d = `M ${AOX} ${HEIGHT - AOY} L ` + graph.join(' L ') + ` L ${CAW + AOX} ${HEIGHT - AOY}`;
+
+		// Generate the axis markers.
+		xMarkers = [];
+		for (let x = AOX; x <= CAW + AOX; x += CAW / 12) {
+			xMarkers.push({ x, label: Math.round(((x - AOX) / CAW) * distance) });
+		}
+		yMarkers = [];
+		for (let y = HEIGHT - AOY; y >= 2 * AED; y -= CAH / 12) {
+			yMarkers.push({
+				y,
+				label: Math.round(((CAH - y - AED) / CAH) * (maxElevation - minElevation) + minElevation),
+			});
+		}
+	}
+</script>
+
+<!-- svelte-ignore a11y-no-static-element-interactions -->
+<!-- svelte-ignore a11y-click-events-have-key-events -->
+<svg
+	on:mousemove={handleMouseMove}
+	on:click={handleMouseClick}
+	version="1.1"
+	xmlns="http://www.w3.org/2000/svg"
+	viewBox="0 0 1000 400"
+>
+	<!-- Background rectangle -->
+	<rect id="bg" x="0" y="0" height="100%" width="100%" />
+
+	<!-- Draw the actual line graph -->
+	<path class="graph" {d} />
+
+	<!-- Draw the horizontal line -->
+	<line
+		class="hline"
+		x1={Math.min(Math.max(mouseX, AOX), AOX + CAW)}
+		x2={Math.min(Math.max(mouseX, AOX), AOX + CAW)}
+		y1={AED}
+		y2={HEIGHT - AOY}
+	/>
+
+	<!-- Draw the data labels -->
+	{#if closestCoordinate}
+		<text x="40" y="20">{closestCoordinate[2]} og {closestCoordinate[3]}</text>
+	{/if}
+
+	<!-- The axes-->
+	<line class="axis" x1={AOX} x2={AOX} y1={AED + AAS} y2={HEIGHT - AOY} />
+	<line class="axis" x1={AOX} x2={WIDTH - AED - AAS} y1={HEIGHT - AOY} y2={HEIGHT - AOY} />
+
+	<!-- Arrows at the end of the axes -->
+	<path class="axis" d="M {AOX - AAS} {AED + AAS} l {AAS} -{AAS} l {AAS} {AAS}" />
+	<path class="axis" d="M {WIDTH - AED - AAS} {HEIGHT - AOY - AAS} l {AAS} {AAS} l -{AAS} {AAS}" />
+
+	<!-- Axis markers -->
+	{#each xMarkers as m}
+		<path class="marker" d="M {m.x} {HEIGHT - AOY} v 5" />
+		<text x={m.x} y={HEIGHT - 4} text-anchor="middle">{m.label}</text>
+	{/each}
+	{#each yMarkers as m}
+		<path class="marker" d="M {AOX} {m.y} h -5" />
+		<text x={AOX - 7} y={m.y + 4} text-anchor="end">{m.label}</text>
+	{/each}
+</svg>
+
+<style lang="scss">
+	svg {
+		aspect-ratio: 10 / 4;
+
+		#bg {
+			fill: var(--theme-light);
+		}
+
+		line.axis {
+			stroke-width: 2;
+			stroke: black;
+			stroke-linecap: round;
+		}
+
+		path.graph {
+			fill: var(--theme-contrast);
+			stroke-width: 2;
+			stroke: none;
+			stroke-linecap: round;
+		}
+
+		.hline {
+			stroke-width: 1;
+			stroke: black;
+		}
+
+		.marker {
+			stroke-width: 2;
+			stroke: black;
+		}
+
+		text {
+			font: 0.8rem cabin;
+		}
+	}
+</style>

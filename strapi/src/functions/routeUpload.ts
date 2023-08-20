@@ -6,10 +6,10 @@ import tj from 'togeojson'; // Converts kml and gpx to geojson.
 import { Feature, FeatureCollection } from 'geojson'; // GeoJson types.
 
 const routeUpload = async (data) => {
+	if (!data.id && !data.Navn && !data.Længde) return data; // If published.
 	// Check if GPX and/or KML files exist and convert (preferebly KML) to GeoJson.
 	let geojson: FeatureCollection;
 	if (!data.KML && !data.GPX) throw Error('Route saved with neither KML or GPX file.');
-	else if (data.KML && !data.GPX) geojson = await toGeoJSON(data.KML);
 	else if (!data.KML && data.GPX) geojson = await toGeoJSON(data.GPX);
 	else geojson = await toGeoJSON(data.KML);
 
