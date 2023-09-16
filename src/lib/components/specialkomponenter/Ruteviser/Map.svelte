@@ -6,6 +6,7 @@
 	export let displayTrack: GeoJSONFeature;
 	//export let start: [number, number];
 	//export let finish: [number, number];
+	export let current: [number, number] | undefined;
 	export let mapData: { XYZ: string; minZoom: number; maxZoom: number; tileSize: number };
 	export let bbox: [number, number, number, number];
 	export let width: number;
@@ -58,6 +59,34 @@
 
 	$: if (map) {
 		map.setStyle(style);
+	}
+
+	let currentMarker: maplibregl.Marker;
+
+	// Reactively listen to changes in 'current' and render them on the map
+	$: if (map && current) {
+		// If there's an existing marker, remove it
+		if (currentMarker) {
+			currentMarker.addTo(map);
+			currentMarker.setLngLat(current);
+		} else {
+			// Make an element as marker.
+			const el = document.createElement('div');
+			el.style.width = '0.5rem';
+			el.style.height = '0.5rem';
+			el.style.borderRadius = '50%';
+			el.style.backgroundColor = 'var(--theme-light)';
+			el.style.border = '2px solid black';
+			el.title = `
+			N${Math.round(current[1] * 1000_000) / 1000_000}, 
+E${Math.round(current[0] * 1000_000) / 1000_000}
+			`;
+
+			// Add the new 'current' point as a marker on the map
+			currentMarker = new maplibregl.Marker({ element: el }).setLngLat(current).addTo(map);
+		}
+	} else if (map && currentMarker) {
+		currentMarker.remove();
 	}
 
 	// Define the bounds

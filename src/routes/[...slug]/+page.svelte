@@ -21,7 +21,6 @@
 
 <style>
 	main {
-		padding: 0.5rem;
 		max-width: 1000px;
 		width: 100%;
 		margin: clamp(0.6rem, 1.2vw, 1.5rem) auto 0 auto;

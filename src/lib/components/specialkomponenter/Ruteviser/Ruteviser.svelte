@@ -1,4 +1,7 @@
 <script lang="ts">
+	// TODO: Akser på diagrammet med ordentlige markører.
+	// Start, mål og andre waypoints på kortet.
+
 	/* eslint-disable @typescript-eslint/no-explicit-any */
 	import Divider from '$lib/components/Divider.svelte';
 	import Selector from '$lib/components/Selector.svelte';
@@ -32,6 +35,8 @@
 
 	let moreInfoVisible = false;
 	let fullscreen = false;
+
+	let chartCoord: [number, number, number, number] | undefined;
 </script>
 
 <div class="ruteviser">
@@ -69,6 +74,7 @@
 	</div>
 	<Map
 		displayTrack={route.displayTrack}
+		current={chartCoord ? [chartCoord[0], chartCoord[1]] : undefined}
 		mapData={data.kort.data[selectedMap].attributes}
 		bbox={data.bounding_box.data.attributes.bounds}
 		width={data.bounding_box.data.attributes.Billede.data.attributes.width}
@@ -78,7 +84,7 @@
 	<div class="info-bar">
 		<span class="material-icons-round" title="Længde">straighten</span>
 		<span>{Math.round(route.distance)} m</span>
-		<span class="material-icons-round" title="Stigning">terrain</span>
+		<span class="material-symbols-rounded" title="Stigning">elevation</span>
 		<span>{Math.round(route.elevation)} m</span>
 		<button class:visible={moreInfoVisible} on:click={() => (moreInfoVisible = !moreInfoVisible)}
 			><span class="material-icons-round"
@@ -89,7 +95,15 @@
 	<div class="more-info" class:visible={moreInfoVisible}>
 		<EdJsParser data={JSON.parse(data.Mere_info)} />
 	</div>
-	<Chart dataTrack={route.dataTrack} />
+	<Chart dataTrack={route.dataTrack} bind:closestCoordinate={chartCoord} />
+	<div class="bottom-bar">
+		{#if chartCoord}
+			<span class="material-icons-round"> straighten </span>
+			<span>{Math.round(chartCoord[3])} m</span>
+			<span class="material-symbols-rounded"> landscape </span>
+			<span>{Math.round(chartCoord[2])} m.o.h.</span>
+		{/if}
+	</div>
 </div>
 
 <style lang="scss">
@@ -178,6 +192,17 @@
 				max-height: 40rem;
 				padding: 0.7rem;
 				transition: max-height 500ms ease-out, padding 300ms; /* down */
+			}
+		}
+
+		.bottom-bar {
+			@include bar;
+			border-radius: 0 0 $border-radius $border-radius;
+			margin-top: -0.25rem; /* No idea why but I need to do this or there is a gap */
+			gap: 0.2rem;
+
+			:nth-child(2) {
+				margin-right: 1rem;
 			}
 		}
 	}

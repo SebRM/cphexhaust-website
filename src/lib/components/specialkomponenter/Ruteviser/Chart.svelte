@@ -30,20 +30,39 @@
 	let yMarkers = [] as { y: number; label: number }[];
 
 	let mouseX = 0;
-	let closestCoordinate: [number, number, number, number];
+	let mouseY = 0;
+	export let closestCoordinate: [number, number, number, number] | undefined;
 	let sticky = false;
 
 	const handleMouseMove = (event: MouseEvent) => {
-		if (!sticky)
-			mouseX = event.clientX - (event.currentTarget as SVGElement).getBoundingClientRect().left;
+		if (!sticky) {
+			let svgElement = event.currentTarget as SVGElement;
+			let rect = svgElement.getBoundingClientRect();
+
+			// Calculate the scaling factors, ensures to work where viewport w < 1000 px.
+			let scaleX = rect.width / WIDTH;
+			let scaleY = rect.height / HEIGHT;
+
+			// Adjust mouseX using the scaling factor
+			mouseX = (event.clientX - rect.left) / scaleX;
+			mouseY = (event.clientY - rect.top) / scaleY;
+		}
 
 		// Calculate the proportion of the path that corresponds to mouseX
 		const proportion = (mouseX - AOX) / CAW;
-		const approximateIndex = Math.round(proportion * (dataTrack.geometry.coordinates.length - 1));
 
-		closestCoordinate = dataTrack.geometry.coordinates[approximateIndex];
-		console.log(closestCoordinate);
-		console.log(typeof closestCoordinate);
+		// Get the linestring index closest to the point, clamped between index 0 and last index.
+		const approximateIndex = Math.min(
+			Math.max(Math.round(proportion * dataTrack.geometry.coordinates.length - 1), 0),
+			dataTrack.geometry.coordinates.length - 1
+		);
+
+		// If outside SVG, the line and point should be hidden. Otherwise save the closest point.
+		if (mouseX < 10 || mouseX > 990 || mouseY < 10 || mouseY > 390) {
+			closestCoordinate = undefined;
+		} else {
+			closestCoordinate = dataTrack.geometry.coordinates[approximateIndex];
+		}
 	};
 
 	const handleMouseClick = () => {
@@ -51,6 +70,8 @@
 	};
 
 	$: {
+		closestCoordinate = undefined;
+		sticky = false;
 		maxElevation = 0;
 		minElevation = 9999;
 		length = dataTrack.geometry.coordinates.length;
@@ -102,18 +123,22 @@
 	<!-- Draw the actual line graph -->
 	<path class="graph" {d} />
 
-	<!-- Draw the horizontal line -->
-	<line
-		class="hline"
-		x1={Math.min(Math.max(mouseX, AOX), AOX + CAW)}
-		x2={Math.min(Math.max(mouseX, AOX), AOX + CAW)}
-		y1={AED}
-		y2={HEIGHT - AOY}
-	/>
-
-	<!-- Draw the data labels -->
+	<!-- Draw the horizontal line on chart -->
 	{#if closestCoordinate}
-		<text x="40" y="20">{closestCoordinate[2]} og {closestCoordinate[3]}</text>
+		<line
+			class="hline"
+			x1={AOX + (closestCoordinate[3] / distance) * CAW}
+			x2={AOX + (closestCoordinate[3] / distance) * CAW}
+			y1={AED}
+			y2={HEIGHT - AOY}
+		/>
+
+		<circle
+			class="point"
+			cx={AOX + (closestCoordinate[3] / distance) * CAW}
+			cy={AED + CAH - ((closestCoordinate[2] - minElevation) / (maxElevation - minElevation)) * CAH}
+			r="3"
+		/>
 	{/if}
 
 	<!-- The axes-->
