@@ -9,6 +9,13 @@
 
 	import { onMount } from 'svelte';
 
+	export let data: {
+		__component: string;
+		id: number;
+		Overskrift: string;
+		Underoverskrift: string;
+	};
+
 	let bg: HTMLElement;
 
 	onMount(() => {
@@ -50,16 +57,16 @@
 
 <div bind:this={bg} class="background" />
 <div class="banner">
-	<h1>Kom til trailløb i det danske Schweiz og Geel Skov</h1>
-	<h2>25. maj 2024</h2>
+	<h1>{data.Overskrift}</h1>
+	<h2>{data.Underoverskrift}</h2>
 </div>
 
 <style lang="scss">
 	.banner {
 		position: relative;
 		height: calc(100vh - 4.4rem - 1px);
-		width: 100%;
-
+		width: 100vw;
+		margin-left: calc(-50vw + 50%);
 		padding: 1rem;
 		box-sizing: border-box;
 
@@ -85,7 +92,8 @@
 		position: absolute;
 		top: calc(4.4rem + 1px);
 		height: calc(100vh - 4.4rem - 1px);
-		width: 100%;
+		width: 100vw;
+		left: 0;
 		overflow: hidden;
 		background-image: url('/baggrund.svg');
 		opacity: 0%;

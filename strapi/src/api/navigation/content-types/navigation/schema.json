@@ -22,6 +22,12 @@
     },
     "Sportstiming_link": {
       "type": "string"
+    },
+    "Facebook_tooltip": {
+      "type": "string"
+    },
+    "Sportstiming_tooltip": {
+      "type": "string"
     }
   }
 }

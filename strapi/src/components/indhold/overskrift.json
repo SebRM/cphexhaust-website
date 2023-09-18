@@ -1,0 +1,14 @@
+{
+  "collectionName": "components_indhold_overskrifts",
+  "info": {
+    "displayName": "Overskrift",
+    "icon": "underline"
+  },
+  "options": {},
+  "attributes": {
+    "Overskrift": {
+      "type": "string",
+      "required": true
+    }
+  }
+}

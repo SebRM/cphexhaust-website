@@ -14,7 +14,7 @@
       "name": "Apache 2.0",
       "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
     },
-    "x-generation-date": "2023-09-16T07:12:17.138Z"
+    "x-generation-date": "2023-09-18T19:17:11.484Z"
   },
   "x-strapi-config": {
     "path": "/documentation",
@@ -1467,6 +1467,12 @@
               },
               "Sportstiming_link": {
                 "type": "string"
+              },
+              "Facebook_tooltip": {
+                "type": "string"
+              },
+              "Sportstiming_tooltip": {
+                "type": "string"
               }
             }
           }
@@ -1545,6 +1551,20 @@
                           "type": "array",
                           "items": {
                             "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "number"
+                                  },
+                                  "__component": {
+                                    "type": "string"
+                                  },
+                                  "Overskrift": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
                               {
                                 "type": "object",
                                 "properties": {
@@ -2943,6 +2963,23 @@
                                     "type": "string"
                                   }
                                 }
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "number"
+                                  },
+                                  "__component": {
+                                    "type": "string"
+                                  },
+                                  "Overskrift": {
+                                    "type": "string"
+                                  },
+                                  "Underoverskrift": {
+                                    "type": "string"
+                                  }
+                                }
                               }
                             ]
                           }
@@ -3004,6 +3041,12 @@
             "type": "string"
           },
           "Sportstiming_link": {
+            "type": "string"
+          },
+          "Facebook_tooltip": {
+            "type": "string"
+          },
+          "Sportstiming_tooltip": {
             "type": "string"
           },
           "createdAt": {
@@ -3096,10 +3139,16 @@
                 "items": {
                   "anyOf": [
                     {
+                      "$ref": "#/components/schemas/IndholdOverskriftComponent"
+                    },
+                    {
                       "$ref": "#/components/schemas/IndholdTekstComponent"
                     },
                     {
                       "$ref": "#/components/schemas/SpecialkomponenterRuteviserComponent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SpecialkomponenterForsideComponent"
                     }
                   ]
                 }
@@ -3168,10 +3217,16 @@
             "items": {
               "anyOf": [
                 {
+                  "$ref": "#/components/schemas/IndholdOverskriftComponent"
+                },
+                {
                   "$ref": "#/components/schemas/IndholdTekstComponent"
                 },
                 {
                   "$ref": "#/components/schemas/SpecialkomponenterRuteviserComponent"
+                },
+                {
+                  "$ref": "#/components/schemas/SpecialkomponenterForsideComponent"
                 }
               ]
             }
@@ -3243,6 +3298,20 @@
           },
           "meta": {
             "type": "object"
+          }
+        }
+      },
+      "IndholdOverskriftComponent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "__component": {
+            "type": "string"
+          },
+          "Overskrift": {
+            "type": "string"
           }
         }
       },
@@ -4641,6 +4710,23 @@
             }
           },
           "Mere_info": {
+            "type": "string"
+          }
+        }
+      },
+      "SpecialkomponenterForsideComponent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "__component": {
+            "type": "string"
+          },
+          "Overskrift": {
+            "type": "string"
+          },
+          "Underoverskrift": {
             "type": "string"
           }
         }

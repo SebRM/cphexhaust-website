@@ -26,5 +26,9 @@
 		flex-flow: column nowrap;
 
 		min-height: 100vh;
+		/*
+		background-image: url(baggrund.svg);
+		background-size: 500%;
+		background-position: 38% 64%;*/
 	}
 </style>

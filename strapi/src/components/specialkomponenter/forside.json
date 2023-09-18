@@ -1,0 +1,16 @@
+{
+  "collectionName": "components_specialkomponenter_forsides",
+  "info": {
+    "displayName": "Forside",
+    "icon": "house"
+  },
+  "options": {},
+  "attributes": {
+    "Overskrift": {
+      "type": "string"
+    },
+    "Underoverskrift": {
+      "type": "string"
+    }
+  }
+}

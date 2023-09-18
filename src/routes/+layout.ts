@@ -8,7 +8,10 @@ export const load: LayoutLoad = async ({ fetch }) => {
 	const navResData = await navRes.json();
 	const headerData = {
 		fb: navResData.data.attributes.Facebook_link,
+		fbTooltip: navResData.data.attributes.Facebook_tooltip,
 		st: navResData.data.attributes.Sportstiming_link,
+		stTooltip: navResData.data.attributes.Sportstiming_tooltip,
+
 		pages: navResData.data.attributes.Sider.data.map(
 			(v: { attributes: { Overskrift: string; URL: string } }) => {
 				return { title: v.attributes.Overskrift, url: v.attributes.URL };

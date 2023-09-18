@@ -3,7 +3,9 @@
 
 	export let data: {
 		fb: string;
+		fbTooltip: string;
 		st: string;
+		stTooltip: string;
 		pages: {
 			title: string;
 			url: string;
@@ -48,12 +50,23 @@
 	<nav class:mobile class:shown class:transitions>
 		<ul>
 			{#each data.pages as page}
-				<li><a href={page.url}>{page.title}</a></li>
+				<li>
+					<a
+						href={page.url}
+						on:click={() => {
+							shown = false;
+						}}>{page.title}</a
+					>
+				</li>
 			{/each}
 		</ul>
 	</nav>
-	<a class="link-icon" href={data.fb}><img src="/fb-icon.svg" alt="Facebook logo icon" /></a>
-	<a class="link-icon" href={data.st}><img src="/st-icon.png" alt="Sportstiming logo icon" /></a>
+	<a class="link-icon" href={data.fb}>
+		<img src="/fb-icon.svg" title={data.fbTooltip} alt="Facebook logo icon" />
+	</a>
+	<a class="link-icon" href={data.st}>
+		<img src="/st-icon.png" title={data.stTooltip} alt="Sportstiming logo icon" />
+	</a>
 	{#if mobile}
 		<button on:click={() => (shown = !shown)} class="menubutton">
 			{#if shown}
@@ -76,6 +89,7 @@
 		padding: 0.2rem clamp(1rem, 2vw, 2rem);
 		overflow: hidden;
 
+		background-color: white;
 		border-bottom: $border;
 
 		nav {
@@ -104,8 +118,6 @@
 				margin: 1px 0 0 0;
 				padding: 0.5rem;
 				background-color: white;
-				/*border-left: $border;
-				border-bottom: $border;*/
 
 				&.transitions {
 					transition: transform 0.2s ease-in;
@@ -114,6 +126,7 @@
 				&.shown {
 					transform: translateX(0%);
 					transition: transform 0.2s ease-out;
+					box-shadow: -0.3rem 0.3rem 2.5rem -0.5rem rgba(79, 79, 79, 0.75);
 				}
 
 				ul {
@@ -138,7 +151,7 @@
 						background-color: var(--theme-contrast);
 						border-radius: 40%;
 						transform: translate(-50%, -50%);
-						z-index: -1;
+						z-index: 10;
 						opacity: 0;
 						transition: opacity 0.2s, filter 0.4s;
 						filter: none;

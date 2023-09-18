@@ -1,5 +1,16 @@
 import type { Schema, Attribute } from '@strapi/strapi';
 
+export interface IndholdOverskrift extends Schema.Component {
+	collectionName: 'components_indhold_overskrifts';
+	info: {
+		displayName: 'Overskrift';
+		icon: 'underline';
+	};
+	attributes: {
+		Overskrift: Attribute.String & Attribute.Required;
+	};
+}
+
 export interface IndholdTekst extends Schema.Component {
 	collectionName: 'components_indhold_teksts';
 	info: {
@@ -8,6 +19,18 @@ export interface IndholdTekst extends Schema.Component {
 	};
 	attributes: {
 		Tekst: Attribute.RichText;
+	};
+}
+
+export interface SpecialkomponenterForside extends Schema.Component {
+	collectionName: 'components_specialkomponenter_forsides';
+	info: {
+		displayName: 'Forside';
+		icon: 'house';
+	};
+	attributes: {
+		Overskrift: Attribute.String;
+		Underoverskrift: Attribute.String;
 	};
 }
 
@@ -29,7 +52,9 @@ export interface SpecialkomponenterRuteviser extends Schema.Component {
 declare module '@strapi/strapi' {
 	export module Shared {
 		export interface Components {
+			'indhold.overskrift': IndholdOverskrift;
 			'indhold.tekst': IndholdTekst;
+			'specialkomponenter.forside': SpecialkomponenterForside;
 			'specialkomponenter.ruteviser': SpecialkomponenterRuteviser;
 		}
 	}

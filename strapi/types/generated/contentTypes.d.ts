@@ -626,6 +626,8 @@ export interface ApiNavigationNavigation extends Schema.SingleType {
 		Sider: Attribute.Relation<'api::navigation.navigation', 'oneToMany', 'api::page.page'>;
 		Facebook_link: Attribute.String;
 		Sportstiming_link: Attribute.String;
+		Facebook_tooltip: Attribute.String;
+		Sportstiming_tooltip: Attribute.String;
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
 		publishedAt: Attribute.DateTime;
@@ -650,7 +652,14 @@ export interface ApiPagePage extends Schema.CollectionType {
 	attributes: {
 		Overskrift: Attribute.String;
 		URL: Attribute.String;
-		Indhold: Attribute.DynamicZone<['indhold.tekst', 'specialkomponenter.ruteviser']>;
+		Indhold: Attribute.DynamicZone<
+			[
+				'indhold.overskrift',
+				'indhold.tekst',
+				'specialkomponenter.ruteviser',
+				'specialkomponenter.forside'
+			]
+		>;
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
 		publishedAt: Attribute.DateTime;
