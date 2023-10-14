@@ -22,10 +22,7 @@ export const load: LayoutLoad = async ({ fetch }) => {
 	const footerRes = await fetch(PUBLIC_BACKEND + 'api/footer');
 	if (footerRes.status !== 200) throw error(footerRes.status, footerRes.statusText);
 	const footerResData = await footerRes.json();
-	const footerData = {
-		column1: footerResData.data.attributes.Kolonne_1,
-		column2: footerResData.data.attributes.Kolonne_2,
-	};
+	const footerData = footerResData.data.attributes;
 
 	return { headerData, footerData };
 };
