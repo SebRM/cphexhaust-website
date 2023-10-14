@@ -566,6 +566,7 @@ export interface ApiFooterFooter extends Schema.SingleType {
 		singularName: 'footer';
 		pluralName: 'footers';
 		displayName: 'Footer';
+		description: '';
 	};
 	options: {
 		draftAndPublish: true;
@@ -573,6 +574,11 @@ export interface ApiFooterFooter extends Schema.SingleType {
 	attributes: {
 		Kolonne_1: Attribute.RichText;
 		Kolonne_2: Attribute.RichText;
+		Kolonne_3: Attribute.RichText;
+		Overskrift_1: Attribute.String;
+		Overskrift_2: Attribute.String;
+		Overskrift_3: Attribute.String;
+		Bundtekst: Attribute.String;
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
 		publishedAt: Attribute.DateTime;

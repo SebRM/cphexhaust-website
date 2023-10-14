@@ -14,7 +14,7 @@
       "name": "Apache 2.0",
       "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
     },
-    "x-generation-date": "2023-10-14T07:30:57.614Z"
+    "x-generation-date": "2023-10-14T11:35:44.863Z"
   },
   "x-strapi-config": {
     "path": "/documentation",
@@ -100,6 +100,21 @@
               },
               "Kolonne_2": {
                 "type": "string"
+              },
+              "Kolonne_3": {
+                "type": "string"
+              },
+              "Overskrift_1": {
+                "type": "string"
+              },
+              "Overskrift_2": {
+                "type": "string"
+              },
+              "Overskrift_3": {
+                "type": "string"
+              },
+              "Bundtekst": {
+                "type": "string"
               }
             }
           }
@@ -158,6 +173,21 @@
             "type": "string"
           },
           "Kolonne_2": {
+            "type": "string"
+          },
+          "Kolonne_3": {
+            "type": "string"
+          },
+          "Overskrift_1": {
+            "type": "string"
+          },
+          "Overskrift_2": {
+            "type": "string"
+          },
+          "Overskrift_3": {
+            "type": "string"
+          },
+          "Bundtekst": {
             "type": "string"
           },
           "createdAt": {

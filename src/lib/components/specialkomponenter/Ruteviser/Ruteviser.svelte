@@ -10,6 +10,7 @@
 	import Map from './Map.svelte';
 	import EdJsParser from '$lib/components/EdJsParser.svelte';
 	import Chart from './Chart.svelte';
+	import { onMount } from 'svelte';
 
 	export let data: {
 		id: number;
@@ -37,6 +38,14 @@
 	let fullscreen = false;
 
 	let chartCoord: [number, number, number, number] | undefined;
+
+	let moreInfo: HTMLElement;
+
+	onMount(() => {
+		const child = moreInfo.firstChild as HTMLElement;
+		const moreInfoHeight = child.clientHeight + 50;
+		document.documentElement.style.setProperty('--max-height', `${moreInfoHeight}px`);
+	});
 </script>
 
 <div class="ruteviser">
@@ -92,7 +101,7 @@
 			></button
 		>
 	</div>
-	<div class="more-info" class:visible={moreInfoVisible}>
+	<div bind:this={moreInfo} class="more-info" class:visible={moreInfoVisible}>
 		<EdJsParser data={JSON.parse(data.Mere_info)} />
 	</div>
 	<Chart dataTrack={route.dataTrack} bind:closestCoordinate={chartCoord} />
@@ -189,7 +198,7 @@
 			transition: max-height 300ms, padding 200ms ease-in; /* up */
 
 			&.visible {
-				max-height: 40rem;
+				max-height: var(--max-height, 40rem);
 				padding: 0.7rem;
 				transition: max-height 500ms ease-out, padding 300ms; /* down */
 			}

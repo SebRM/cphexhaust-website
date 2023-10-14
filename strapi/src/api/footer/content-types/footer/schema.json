@@ -4,7 +4,8 @@
   "info": {
     "singularName": "footer",
     "pluralName": "footers",
-    "displayName": "Footer"
+    "displayName": "Footer",
+    "description": ""
   },
   "options": {
     "draftAndPublish": true
@@ -16,6 +17,21 @@
     },
     "Kolonne_2": {
       "type": "richtext"
+    },
+    "Kolonne_3": {
+      "type": "richtext"
+    },
+    "Overskrift_1": {
+      "type": "string"
+    },
+    "Overskrift_2": {
+      "type": "string"
+    },
+    "Overskrift_3": {
+      "type": "string"
+    },
+    "Bundtekst": {
+      "type": "string"
     }
   }
 }
