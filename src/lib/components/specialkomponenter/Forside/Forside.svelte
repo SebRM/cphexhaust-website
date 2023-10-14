@@ -25,21 +25,31 @@
 
 	let transition = 'none';
 
-	onMount(() => {
+	const initializeAnimations = () => {
+		posX = rando(posX);
+		posY = rando(posY);
 		transition =
 			'background-position-x 23s cubic-bezier(0.6, 0.15, 0.24, 0.87), background-position-y 13s cubic-bezier(0.6, 0.15, 0.24, 0.87)';
 
-		posX = rando(posX);
-		posY = rando(posY);
-
 		bg.addEventListener('transitionend', (e: TransitionEvent) => {
+			console.log('here?');
 			if (e.propertyName === 'background-position-x') {
+				console.log('x');
 				posX = rando(posX);
 			} else if (e.propertyName === 'background-position-y') {
 				posY = rando(posY);
 			}
 		});
-	});
+
+		bg.dispatchEvent(
+			new TransitionEvent('transitionend', { propertyName: 'background-position-x' })
+		);
+		bg.dispatchEvent(
+			new TransitionEvent('transitionend', { propertyName: 'background-position-y' })
+		);
+	};
+
+	onMount(initializeAnimations);
 </script>
 
 <div
