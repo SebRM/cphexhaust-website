@@ -93,16 +93,24 @@
 
 		d = `M ${AOX} ${HEIGHT - AOY} L ` + graph.join(' L ') + ` L ${CAW + AOX} ${HEIGHT - AOY}`;
 
-		// Generate the axis markers.
+		// Generate the x axis markers.
 		xMarkers = [];
-		for (let x = AOX; x <= CAW + AOX; x += CAW / 12) {
-			xMarkers.push({ x, label: Math.round(((x - AOX) / CAW) * distance) });
+		console.log(distance);
+		const xMarkerDiff = Math.round(distance / 12);
+		for (let d = 0; d <= distance; d += xMarkerDiff) {
+			xMarkers.push({
+				x: AOX + CAW * (d / distance),
+				label: d,
+			});
 		}
+		// Generate the y axis markers.
 		yMarkers = [];
-		for (let y = HEIGHT - AOY; y >= 2 * AED; y -= CAH / 12) {
+		const topMarker = Math.round(maxElevation - 0.06 * (maxElevation - minElevation));
+		const yMarkerDiff = Math.round((maxElevation - minElevation) / 15);
+		for (let elev = topMarker; elev > minElevation; elev -= yMarkerDiff) {
 			yMarkers.push({
-				y,
-				label: Math.round(((CAH - y - AED) / CAH) * (maxElevation - minElevation) + minElevation),
+				y: AED + CAH * (1 - (elev - minElevation) / (maxElevation - minElevation)),
+				label: elev,
 			});
 		}
 	}
