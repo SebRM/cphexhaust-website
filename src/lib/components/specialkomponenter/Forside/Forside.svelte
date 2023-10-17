@@ -55,10 +55,10 @@
 <style lang="scss">
 	.banner {
 		position: relative;
-		top: calc(-1 * clamp(0.6rem, 1.2vw, 1.5rem));
+		margin-top: calc(-1 * clamp(0.6rem, 1.2vw, 1.5rem));
 		height: calc(100vh - 4.4rem - 1px);
 		width: 100vw;
-		margin-left: calc(-50vw + 50%);
+		left: calc(-50vw + 50%);
 		padding: 1rem;
 		box-sizing: border-box;
 

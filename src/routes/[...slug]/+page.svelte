@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Overskrift from '$lib/components/indhold/Overskrift.svelte';
 	import Tekst from '$lib/components/indhold/Tekst.svelte';
+	import FacebookOgFotos from '$lib/components/specialkomponenter/FacebookOgFotos/FacebookOgFotos.svelte';
 	import Forside from '$lib/components/specialkomponenter/Forside/Forside.svelte';
 	import Ruteviser from '$lib/components/specialkomponenter/Ruteviser/Ruteviser.svelte';
 
@@ -21,6 +22,10 @@
 			<Ruteviser data={i} />
 		{:else if i.__component === 'specialkomponenter.forside'}
 			<Forside data={i} />
+		{:else if i.__component === 'specialkomponenter.facebook-og-fotos'}
+			<FacebookOgFotos pics={i.Billeder.data} />
+		{:else}
+			WARNING: UNSUPPORTED COMPONENT {i.__component}
 		{/if}
 	{/each}
 </main>

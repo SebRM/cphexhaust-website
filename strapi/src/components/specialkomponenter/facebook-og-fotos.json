@@ -1,0 +1,20 @@
+{
+  "collectionName": "components_specialkomponenter_facebook_og_fotos",
+  "info": {
+    "displayName": "Facebook-og-fotos",
+    "icon": "landscape"
+  },
+  "options": {},
+  "attributes": {
+    "Billeder": {
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ],
+      "type": "media",
+      "multiple": true
+    }
+  }
+}

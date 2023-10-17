@@ -22,6 +22,17 @@ export interface IndholdTekst extends Schema.Component {
 	};
 }
 
+export interface SpecialkomponenterFacebookOgFotos extends Schema.Component {
+	collectionName: 'components_specialkomponenter_facebook_og_fotos';
+	info: {
+		displayName: 'Facebook-og-fotos';
+		icon: 'landscape';
+	};
+	attributes: {
+		Billeder: Attribute.Media;
+	};
+}
+
 export interface SpecialkomponenterForside extends Schema.Component {
 	collectionName: 'components_specialkomponenter_forsides';
 	info: {
@@ -54,6 +65,7 @@ declare module '@strapi/strapi' {
 		export interface Components {
 			'indhold.overskrift': IndholdOverskrift;
 			'indhold.tekst': IndholdTekst;
+			'specialkomponenter.facebook-og-fotos': SpecialkomponenterFacebookOgFotos;
 			'specialkomponenter.forside': SpecialkomponenterForside;
 			'specialkomponenter.ruteviser': SpecialkomponenterRuteviser;
 		}

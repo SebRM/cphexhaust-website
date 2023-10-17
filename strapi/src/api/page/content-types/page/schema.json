@@ -24,7 +24,8 @@
         "indhold.overskrift",
         "indhold.tekst",
         "specialkomponenter.ruteviser",
-        "specialkomponenter.forside"
+        "specialkomponenter.forside",
+        "specialkomponenter.facebook-og-fotos"
       ]
     }
   }
