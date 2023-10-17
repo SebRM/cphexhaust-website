@@ -2,7 +2,8 @@
   "collectionName": "components_indhold_teksts",
   "info": {
     "displayName": "Tekst",
-    "icon": "layer"
+    "icon": "layer",
+    "description": ""
   },
   "options": {},
   "attributes": {

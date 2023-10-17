@@ -95,7 +95,6 @@
 
 		// Generate the x axis markers.
 		xMarkers = [];
-		console.log(distance);
 		const xMarkerDiff = Math.round(distance / 12);
 		for (let d = 0; d <= distance; d += xMarkerDiff) {
 			xMarkers.push({

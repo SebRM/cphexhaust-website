@@ -1,5 +1,18 @@
 import type { Schema, Attribute } from '@strapi/strapi';
 
+export interface IndholdBanner extends Schema.Component {
+	collectionName: 'components_indhold_banners';
+	info: {
+		displayName: 'Banner';
+		icon: 'quote';
+		description: '';
+	};
+	attributes: {
+		Overskrift: Attribute.String & Attribute.Required;
+		Tekst: Attribute.RichText;
+	};
+}
+
 export interface IndholdOverskrift extends Schema.Component {
 	collectionName: 'components_indhold_overskrifts';
 	info: {
@@ -16,6 +29,7 @@ export interface IndholdTekst extends Schema.Component {
 	info: {
 		displayName: 'Tekst';
 		icon: 'layer';
+		description: '';
 	};
 	attributes: {
 		Tekst: Attribute.RichText;
@@ -63,6 +77,7 @@ export interface SpecialkomponenterRuteviser extends Schema.Component {
 declare module '@strapi/strapi' {
 	export module Shared {
 		export interface Components {
+			'indhold.banner': IndholdBanner;
 			'indhold.overskrift': IndholdOverskrift;
 			'indhold.tekst': IndholdTekst;
 			'specialkomponenter.facebook-og-fotos': SpecialkomponenterFacebookOgFotos;

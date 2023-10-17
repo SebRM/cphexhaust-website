@@ -60,13 +60,13 @@
 		position: absolute;
 		bottom: 0;
 		left: 0;
-		height: 10%;
+		height: clamp(2.5rem, 10%, 4rem);
 		width: 100%;
 
 		display: flex;
 		justify-content: center;
 		align-items: center;
-		gap: 0.375rem;
+		gap: 0.5rem;
 
 		span {
 			margin: 0;
@@ -78,12 +78,22 @@
 		color: var(--text-color);
 
 		opacity: 0;
-		background-color: rgba(255, 255, 255, 0.5);
+		background-color: rgba(255, 255, 255, 0.6);
 		transition: opacity 250ms ease-in;
+		.i {
+			transform: translateX(-0.125rem);
+			transition: transform 100ms ease-out;
+		}
 	}
 
 	.carousel:hover > .hovered {
 		opacity: 1;
+
+		&:hover {
+			.i {
+				transform: translateX(0);
+			}
+		}
 	}
 
 	.image {
@@ -102,6 +112,10 @@
 
 		.image {
 			height: clamp(16rem, 60vw, 30rem);
+		}
+
+		:global(.sc-carousel__arrow-container):first-child {
+			left: 0.3125rem; // Neccessary to not make it not be right up to the left side
 		}
 	}
 </style>

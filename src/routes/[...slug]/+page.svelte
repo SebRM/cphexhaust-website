@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Banner from '$lib/components/indhold/Banner.svelte';
 	import Overskrift from '$lib/components/indhold/Overskrift.svelte';
 	import Tekst from '$lib/components/indhold/Tekst.svelte';
 	import FacebookOgFotos from '$lib/components/specialkomponenter/FacebookOgFotos/FacebookOgFotos.svelte';
@@ -9,13 +10,13 @@
 
 	export let data: PageData;
 
-	const toJson = (tekst: unknown) => JSON.parse(tekst as string);
+	const fromJson = (tekst: unknown) => JSON.parse(tekst as string);
 </script>
 
 <main>
 	{#each data.data[0].attributes.Indhold as i}
 		{#if i.__component === 'indhold.tekst'}
-			<Tekst data={toJson(i.Tekst)} />
+			<Tekst data={fromJson(i.Tekst)} />
 		{:else if i.__component === 'indhold.overskrift'}
 			<Overskrift overskrift={i.Overskrift} />
 		{:else if i.__component === 'specialkomponenter.ruteviser'}
@@ -24,6 +25,8 @@
 			<Forside data={i} />
 		{:else if i.__component === 'specialkomponenter.facebook-og-fotos'}
 			<FacebookOgFotos pics={i.Billeder.data} />
+		{:else if i.__component === 'indhold.banner'}
+			<Banner overskrift={i.Overskrift} data={fromJson(i.Tekst)} />
 		{:else}
 			WARNING: UNSUPPORTED COMPONENT {i.__component}
 		{/if}

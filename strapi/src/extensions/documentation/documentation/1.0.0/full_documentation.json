@@ -14,7 +14,7 @@
       "name": "Apache 2.0",
       "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
     },
-    "x-generation-date": "2023-10-17T17:53:07.714Z"
+    "x-generation-date": "2023-10-17T20:05:59.569Z"
   },
   "x-strapi-config": {
     "path": "/documentation",
@@ -3163,6 +3163,23 @@
                                     }
                                   }
                                 }
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "number"
+                                  },
+                                  "__component": {
+                                    "type": "string"
+                                  },
+                                  "Overskrift": {
+                                    "type": "string"
+                                  },
+                                  "Tekst": {
+                                    "type": "string"
+                                  }
+                                }
                               }
                             ]
                           }
@@ -3335,6 +3352,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/SpecialkomponenterFacebookOgFotosComponent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IndholdBannerComponent"
                     }
                   ]
                 }
@@ -3416,6 +3436,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/SpecialkomponenterFacebookOgFotosComponent"
+                },
+                {
+                  "$ref": "#/components/schemas/IndholdBannerComponent"
                 }
               ]
             }
@@ -5070,6 +5093,23 @@
                 }
               }
             }
+          }
+        }
+      },
+      "IndholdBannerComponent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "__component": {
+            "type": "string"
+          },
+          "Overskrift": {
+            "type": "string"
+          },
+          "Tekst": {
+            "type": "string"
           }
         }
       },
