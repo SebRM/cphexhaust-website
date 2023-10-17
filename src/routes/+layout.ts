@@ -3,7 +3,7 @@ import { PUBLIC_BACKEND } from '$env/static/public';
 import { error } from '@sveltejs/kit';
 
 export const load: LayoutLoad = async ({ fetch }) => {
-	const navRes = await fetch(PUBLIC_BACKEND + 'api/navigation?populate=Sider');
+	const navRes = await fetch(PUBLIC_BACKEND + '/api/navigation?populate=Sider');
 	if (navRes.status !== 200) throw error(navRes.status, navRes.statusText);
 	const navResData = await navRes.json();
 	const headerData = {
@@ -19,7 +19,7 @@ export const load: LayoutLoad = async ({ fetch }) => {
 		),
 	};
 
-	const footerRes = await fetch(PUBLIC_BACKEND + 'api/footer');
+	const footerRes = await fetch(PUBLIC_BACKEND + '/api/footer');
 	if (footerRes.status !== 200) throw error(footerRes.status, footerRes.statusText);
 	const footerResData = await footerRes.json();
 	const footerData = footerResData.data.attributes;
