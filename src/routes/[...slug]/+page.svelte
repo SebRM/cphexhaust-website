@@ -2,6 +2,7 @@
 	import Banner from '$lib/components/indhold/Banner.svelte';
 	import Overskrift from '$lib/components/indhold/Overskrift.svelte';
 	import Tekst from '$lib/components/indhold/Tekst.svelte';
+	import TreKolonner from '$lib/components/indhold/TreKolonner.svelte';
 	import FacebookOgFotos from '$lib/components/specialkomponenter/FacebookOgFotos/FacebookOgFotos.svelte';
 	import Forside from '$lib/components/specialkomponenter/Forside/Forside.svelte';
 	import Ruteviser from '$lib/components/specialkomponenter/Ruteviser/Ruteviser.svelte';
@@ -27,6 +28,8 @@
 			<FacebookOgFotos pics={i.Billeder.data} />
 		{:else if i.__component === 'indhold.banner'}
 			<Banner overskrift={i.Overskrift} data={fromJson(i.Tekst)} />
+		{:else if i.__component === 'indhold.tre-kolonner'}
+			<TreKolonner data={i} />
 		{:else}
 			WARNING: UNSUPPORTED COMPONENT {i.__component}
 		{/if}

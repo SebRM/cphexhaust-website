@@ -14,7 +14,7 @@
       "name": "Apache 2.0",
       "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
     },
-    "x-generation-date": "2023-10-17T20:05:59.569Z"
+    "x-generation-date": "2023-10-18T08:48:31.657Z"
   },
   "x-strapi-config": {
     "path": "/documentation",
@@ -3180,6 +3180,47 @@
                                     "type": "string"
                                   }
                                 }
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "number"
+                                  },
+                                  "__component": {
+                                    "type": "string"
+                                  },
+                                  "Overskrift_1": {
+                                    "type": "string"
+                                  },
+                                  "Overskrift_2": {
+                                    "type": "string"
+                                  },
+                                  "Overskrift_3": {
+                                    "type": "string"
+                                  },
+                                  "Kolonne_1": {
+                                    "type": "string"
+                                  },
+                                  "Kolonne_2": {
+                                    "type": "string"
+                                  },
+                                  "Kolonne_3": {
+                                    "type": "string"
+                                  },
+                                  "Nederst": {
+                                    "type": "string"
+                                  },
+                                  "Farve": {
+                                    "type": "string",
+                                    "enum": [
+                                      "Mørkeblå",
+                                      "Lyseblå",
+                                      "Orange",
+                                      "Hvid"
+                                    ]
+                                  }
+                                }
                               }
                             ]
                           }
@@ -3355,6 +3396,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/IndholdBannerComponent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IndholdTreKolonnerComponent"
                     }
                   ]
                 }
@@ -3439,6 +3483,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/IndholdBannerComponent"
+                },
+                {
+                  "$ref": "#/components/schemas/IndholdTreKolonnerComponent"
                 }
               ]
             }
@@ -5110,6 +5157,47 @@
           },
           "Tekst": {
             "type": "string"
+          }
+        }
+      },
+      "IndholdTreKolonnerComponent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "__component": {
+            "type": "string"
+          },
+          "Overskrift_1": {
+            "type": "string"
+          },
+          "Overskrift_2": {
+            "type": "string"
+          },
+          "Overskrift_3": {
+            "type": "string"
+          },
+          "Kolonne_1": {
+            "type": "string"
+          },
+          "Kolonne_2": {
+            "type": "string"
+          },
+          "Kolonne_3": {
+            "type": "string"
+          },
+          "Nederst": {
+            "type": "string"
+          },
+          "Farve": {
+            "type": "string",
+            "enum": [
+              "Mørkeblå",
+              "Lyseblå",
+              "Orange",
+              "Hvid"
+            ]
           }
         }
       },

@@ -665,7 +665,8 @@ export interface ApiPagePage extends Schema.CollectionType {
 				'specialkomponenter.ruteviser',
 				'specialkomponenter.forside',
 				'specialkomponenter.facebook-og-fotos',
-				'indhold.banner'
+				'indhold.banner',
+				'indhold.tre-kolonner'
 			]
 		>;
 		createdAt: Attribute.DateTime;

@@ -26,7 +26,8 @@
         "specialkomponenter.ruteviser",
         "specialkomponenter.forside",
         "specialkomponenter.facebook-og-fotos",
-        "indhold.banner"
+        "indhold.banner",
+        "indhold.tre-kolonner"
       ]
     }
   }
