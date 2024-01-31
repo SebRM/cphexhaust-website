@@ -11,6 +11,7 @@
 	import EdJsParser from '$lib/components/EdJsParser.svelte';
 	import Chart from './Chart.svelte';
 	import { onMount } from 'svelte';
+	import type { GeoJSONFeature } from 'maplibre-gl';
 
 	export let data: {
 		id: number;
@@ -19,10 +20,26 @@
 		kort: any;
 		ruter: any;
 		bounding_box: any;
+		punkter: { data: any[] };
 	};
 
 	let downloadTrigger: HTMLElement;
 	let layerTrigger: HTMLElement;
+
+	// Generate points layer
+	const points = data.punkter.data.map((e) => {
+		return {
+			type: 'feature',
+			properties: {
+				name: e.attributes.Navn.toUpperCase(),
+				type: e.attributes.Type,
+			},
+			geometry: {
+				coordinates: [e.attributes.Lon, e.attributes.Lat],
+				type: 'Point',
+			},
+		};
+	}) as unknown as GeoJSONFeature[];
 
 	let selectedMap = 0;
 
@@ -83,6 +100,7 @@
 	</div>
 	<Map
 		displayTrack={route.displayTrack}
+		{points}
 		current={chartCoord ? [chartCoord[0], chartCoord[1]] : undefined}
 		mapData={data.kort.data[selectedMap].attributes}
 		bbox={data.bounding_box.data.attributes.bounds}

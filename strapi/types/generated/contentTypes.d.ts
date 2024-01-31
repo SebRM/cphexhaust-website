@@ -677,6 +677,30 @@ export interface ApiPagePage extends Schema.CollectionType {
 	};
 }
 
+export interface ApiPoiPoi extends Schema.CollectionType {
+	collectionName: 'pois';
+	info: {
+		singularName: 'poi';
+		pluralName: 'pois';
+		displayName: 'Punkter';
+		description: '';
+	};
+	options: {
+		draftAndPublish: true;
+	};
+	attributes: {
+		Navn: Attribute.String;
+		Lat: Attribute.Float;
+		Lon: Attribute.Float;
+		Type: Attribute.Enumeration<['V\u00E6skepost', 'St\u00E6vneplads', 'Parkering', 'Bakkespurt']>;
+		createdAt: Attribute.DateTime;
+		updatedAt: Attribute.DateTime;
+		publishedAt: Attribute.DateTime;
+		createdBy: Attribute.Relation<'api::poi.poi', 'oneToOne', 'admin::user'> & Attribute.Private;
+		updatedBy: Attribute.Relation<'api::poi.poi', 'oneToOne', 'admin::user'> & Attribute.Private;
+	};
+}
+
 export interface ApiRouteRoute extends Schema.CollectionType {
 	collectionName: 'route';
 	info: {
@@ -742,6 +766,7 @@ declare module '@strapi/strapi' {
 			'api::map.map': ApiMapMap;
 			'api::navigation.navigation': ApiNavigationNavigation;
 			'api::page.page': ApiPagePage;
+			'api::poi.poi': ApiPoiPoi;
 			'api::route.route': ApiRouteRoute;
 		}
 	}

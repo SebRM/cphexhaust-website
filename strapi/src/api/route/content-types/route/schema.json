@@ -40,7 +40,7 @@
 		"KML": {
 			"allowedTypes": ["files"],
 			"type": "media",
-			"multiple": true
+			"multiple": false
 		},
 		"PDF": {
 			"allowedTypes": ["files"],

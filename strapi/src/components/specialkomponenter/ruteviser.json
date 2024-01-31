@@ -25,6 +25,11 @@
     "Mere_info": {
       "type": "richtext",
       "required": true
+    },
+    "punkter": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::poi.poi"
     }
   }
 }

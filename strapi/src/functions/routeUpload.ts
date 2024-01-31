@@ -6,6 +6,7 @@ import tj from 'togeojson'; // Converts kml and gpx to geojson.
 import { Feature, FeatureCollection } from 'geojson'; // GeoJson types.
 
 const routeUpload = async (data) => {
+	console.log({ ...data });
 	if (!data.id && !data.Navn && !data.Længde) return data; // If published.
 	// Check if GPX and/or KML files exist and convert (preferebly KML) to GeoJson.
 	let geojson: FeatureCollection;
@@ -13,7 +14,9 @@ const routeUpload = async (data) => {
 	else if (!data.KML && data.GPX) geojson = await toGeoJSON(data.GPX);
 	else geojson = await toGeoJSON(data.KML);
 
-	// TODO: Convert GeoJson back to KML/GPX and upload.
+	// Convert GeoJson back to KML/GPX and upload.
+	if (!data.KML) to('kml', geojson, data.Navn);
+	if (!data.GPX) to('gpx', geojson, data.Navn);
 
 	// Check that there is only one geometry in the file.
 	const nFeatures = geojson.features.length;
@@ -37,4 +40,28 @@ const toGeoJSON = async (fileId: number) => {
 	if (ext === '.gpx') return tj.gpx(doc) as FeatureCollection;
 	else if (ext === '.kml') return tj.kml(doc) as FeatureCollection;
 	else throw Error(`Invalid file extention ${ext}`);
+};
+
+// Converts geojson to kml or gpx and uploads it.
+const to = async (format: 'kml' | 'gpx', geojson: FeatureCollection, name: string) => {
+	// Dynamically import togpx or tokml
+	const { default: tofile } = await import(`to${format}`);
+	// Convert geojson to gpx/kml string
+	const str = tofile(geojson);
+	// Create blob from the string
+	const file = new Blob([str], {
+		type: 'application/' + format === 'kml' ? 'vnd.google-earth.kml+xml' : 'gpx+xml',
+	});
+
+	// Wrap in form object to send over http
+	const form = new FormData();
+	form.append('files', file, `${name}.${format}`);
+
+	// Upload
+	const res = await fetch(`${process.env.URL}/api/upload`, {
+		method: 'post',
+		body: form,
+	});
+
+	console.log(res.body);
 };

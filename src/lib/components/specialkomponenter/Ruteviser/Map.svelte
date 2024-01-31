@@ -4,8 +4,7 @@
 	import type { GeoJSONFeature, Map, StyleSpecification } from 'maplibre-gl';
 
 	export let displayTrack: GeoJSONFeature;
-	//export let start: [number, number];
-	//export let finish: [number, number];
+	export let points: GeoJSONFeature[];
 	export let current: [number, number] | undefined;
 	export let mapData: { XYZ: string; minZoom: number; maxZoom: number; tileSize: number };
 	export let bbox: [number, number, number, number];
@@ -18,6 +17,7 @@
 	let style: StyleSpecification;
 	$: style = {
 		version: 8,
+		glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
 		sources: {
 			rasterMap: {
 				type: 'raster',
@@ -29,6 +29,45 @@
 			route: {
 				type: 'geojson',
 				data: displayTrack,
+			},
+			points: {
+				type: 'geojson',
+				data: {
+					type: 'FeatureCollection',
+					features: [
+						...points,
+						{
+							type: 'feature',
+							properties: {
+								name: 'Start',
+								type: 'Start',
+							},
+							geometry: {
+								coordinates: (displayTrack.geometry.type === 'LineString'
+									? displayTrack.geometry.coordinates
+									: [])[0],
+								type: 'Point',
+							},
+						},
+						{
+							type: 'feature',
+							properties: {
+								name: 'Mål',
+								type: 'Mål',
+							},
+							geometry: {
+								coordinates: (displayTrack.geometry.type === 'LineString'
+									? displayTrack.geometry.coordinates
+									: [])[
+									(displayTrack.geometry.type === 'LineString'
+										? displayTrack.geometry.coordinates.length
+										: 0) - 1
+								], // this shit is hacked together to get rid of a typescript error. Just gets last coords in the linestring
+								type: 'Point',
+							},
+						},
+					],
+				},
 			},
 		},
 		layers: [
@@ -52,6 +91,27 @@
 					'line-color': '#ff0000',
 					'line-width': 6,
 					'line-opacity': 0.6,
+				},
+			},
+			{
+				type: 'symbol',
+				id: 'points',
+				source: 'points',
+				layout: {
+					'icon-image': ['get', 'type'],
+					'icon-size': 0.18,
+					'icon-allow-overlap': true,
+					'text-field': ['get', 'name'],
+					'text-anchor': 'bottom',
+					'text-offset': [0, -1],
+					'text-allow-overlap': true,
+				},
+				paint: {
+					'text-halo-color': '#fff',
+					'text-halo-blur': 10,
+					'text-halo-width': 100,
+					'text-color': '#000',
+					'text-opacity': ['interpolate', ['linear'], ['zoom'], 16.5, 0, 17, 1],
 				},
 			},
 		],
@@ -98,6 +158,16 @@ E${Math.round(current[0] * 1000_000) / 1000_000}
 	// Bound to the element to set aspect ratio
 	let mapObj: HTMLElement;
 
+	// Define icon images.
+	const imgs = {
+		Bakkespurt: '/point-icons/bs.png',
+		Parkering: '/point-icons/p.png',
+		Stævneplads: '/point-icons/sp.png',
+		Væskepost: '/point-icons/vp.png',
+		Start: '/point-icons/s.png',
+		Mål: '/point-icons/m.png',
+	} as Record<string, string>;
+
 	onMount(() => {
 		mapObj.style.aspectRatio = `${width} / ${height}`;
 
@@ -109,8 +179,15 @@ E${Math.round(current[0] * 1000_000) / 1000_000}
 		});
 
 		// Set min zoom when map loads to avoid problem with zoom responsibility if zoomed the wrong way.
+		// Also loads icon images for the points.
 		map.on('load', function () {
 			map.setMinZoom(map.getZoom());
+			for (const imgName in imgs) {
+				map.loadImage(imgs[imgName], (err, img) => {
+					if (err) console.log('POINT IMAGE LOADING ERROR', err);
+					map.addImage(imgName, img ?? new HTMLImageElement());
+				});
+			}
 		});
 	});
 </script>

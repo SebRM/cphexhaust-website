@@ -90,6 +90,7 @@ export interface SpecialkomponenterRuteviser extends Schema.Component {
 		ruter: Attribute.Relation<'specialkomponenter.ruteviser', 'oneToMany', 'api::route.route'>;
 		bounding_box: Attribute.Relation<'specialkomponenter.ruteviser', 'oneToOne', 'api::map.map'>;
 		Mere_info: Attribute.RichText & Attribute.Required;
+		punkter: Attribute.Relation<'specialkomponenter.ruteviser', 'oneToMany', 'api::poi.poi'>;
 	};
 }
 
