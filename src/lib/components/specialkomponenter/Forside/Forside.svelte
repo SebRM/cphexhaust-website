@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-
 	export let data: {
 		__component: string;
 		id: number;
@@ -10,43 +8,16 @@
 
 	let bg: HTMLElement;
 
-	const rando = (val: number) => {
-		// Add a random value between -5 and 5
-		val += Math.random() * 10 - 5;
-		// If outside bounds, make it between 0 and 2 away from edge
-		if (val > 100) val = 100 - Math.random() * 2;
-		if (val < 0) val = 0 + Math.random() * 2;
-		// Return percentage
-		return val;
-	};
-
 	let posX = Math.random() * 100;
 	let posY = Math.random() * 100;
-
-	let transition = 'none';
-
-	onMount(() => {
-		transition =
-			'background-position-x 23s cubic-bezier(0.6, 0.15, 0.24, 0.87), background-position-y 13s cubic-bezier(0.6, 0.15, 0.24, 0.87)';
-
-		posX = rando(posX);
-		posY = rando(posY);
-
-		bg.addEventListener('transitionend', (e: TransitionEvent) => {
-			if (e.propertyName === 'background-position-x') {
-				posX = rando(posX);
-			} else if (e.propertyName === 'background-position-y') {
-				posY = rando(posY);
-			}
-		});
-	});
 </script>
 
 <div
 	bind:this={bg}
 	class="background"
-	style="background-position-x: {posX}%; background-position-y: {posY}%; transition: {transition};"
+	style="background-position-x: {posX}%; background-position-y: {posY}%"
 />
+
 <div class="banner">
 	<h1>{data.Overskrift}</h1>
 	<h2>{data.Underoverskrift}</h2>
@@ -92,22 +63,13 @@
 		opacity: 0%;
 		background-size: 600%;
 
-		animation-name: load, scale;
-		animation-duration: 2s, 20s;
-		animation-delay: 0.9s, 0s;
-		animation-direction: normal, alternate;
-		animation-fill-mode: forwards, both;
-		animation-iteration-count: 1, infinite;
-		animation-timing-function: ease-out, cubic-bezier(0.445, 0.05, 0.55, 0.95);
-	}
-
-	@keyframes scale {
-		0% {
-			background-size: 600%;
-		}
-		100% {
-			background-size: 1000%;
-		}
+		animation-name: load;
+		animation-duration: 1.5s;
+		animation-delay: 0.5s;
+		animation-direction: normal;
+		animation-fill-mode: forwards;
+		animation-iteration-count: 1;
+		animation-timing-function: ease-out;
 	}
 
 	@keyframes load {
