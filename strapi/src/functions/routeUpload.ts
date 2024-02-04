@@ -31,7 +31,9 @@ const routeUpload = async (data) => {
 export default routeUpload;
 
 const toGeoJSON = async (fileId: number) => {
-	const fileData = await (await fetch(`${process.env.URL}/api/upload/files/${fileId}`)).json();
+	const fileData = await (
+		await fetch(`${process.env.HOST}:${process.env.PORT}/api/upload/files/${fileId}`)
+	).json();
 	const filePath = 'public' + fileData.url;
 	const ext = fileData.ext;
 
@@ -58,7 +60,7 @@ const to = async (format: 'kml' | 'gpx', geojson: FeatureCollection, name: strin
 	form.append('files', file, `${name}.${format}`);
 
 	// Upload
-	const res = await fetch(`${process.env.URL}/api/upload`, {
+	const res = await fetch(`${process.env.HOST}:${process.env.PORT}/api/upload`, {
 		method: 'post',
 		body: form,
 	});

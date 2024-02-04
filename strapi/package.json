@@ -19,6 +19,7 @@
 		"@types/sharp": "^0.32.0",
 		"better-sqlite3": "8.5.0",
 		"esbuild": "^0.16.17",
+		"mysql": "^2.18.1",
 		"proj4": "^2.9.0",
 		"sharp": "^0.32.4",
 		"strapi-plugin-populate-deep": "^3.0.0",
