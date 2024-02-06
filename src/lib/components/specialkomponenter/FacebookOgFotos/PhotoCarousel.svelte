@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Carousel from 'svelte-carousel';
 	import { browser } from '$app/environment';
-	import { PUBLIC_BACKEND } from '$env/static/public';
 
 	import type { Pic } from './types';
 
@@ -19,7 +18,7 @@
 			pauseOnFocus={true}
 		>
 			{#each pics as pic}
-				<div class="image" style="background-image: url({PUBLIC_BACKEND}{pic.attributes.url});" />
+				<div class="image" style="background-image: url({pic.attributes.url});" />
 			{/each}
 		</Carousel>
 		<a class="hovered" href="/fotos">

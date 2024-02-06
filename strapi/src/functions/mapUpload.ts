@@ -1,6 +1,6 @@
-import { readFile, mkdir } from 'fs/promises';
 import proj4 from 'proj4';
 import sharp from 'sharp';
+import { Storage } from '@google-cloud/storage';
 
 // Define used projections.
 const utm = '+proj=utm +zone=32';
@@ -31,12 +31,11 @@ async function mapUpload(result) {
 		throw new Error(`The worldfile file extention ${result['Worldfile'].ext} is invalid.`);
 
 	// Load worldfile and image.
-	const worldfile = await readFile('public/' + result['Worldfile'].url);
-	const imageBuffer = await readFile('public/' + result['Billede'].url);
+	const worldfile = await (await fetch(result['Worldfile'].url)).text();
+	const imageBuffer = await (await fetch(result['Billede'].url)).arrayBuffer();
 
 	// Convert worldfile Buffer to array of numbers (one for each line, 6 total).
 	const worldValues = worldfile
-		.toString()
 		.split('\n') // Split at new lines
 		.map((line: string) => parseFloat(line)) // convert to float numbers.
 		.slice(0, 6) as [number, number, number, number, number, number]; // Remove last and ensure type.
@@ -45,11 +44,10 @@ async function mapUpload(result) {
 	const metadata = await sharp(imageBuffer).metadata();
 	const imgWidth = metadata.width;
 	const imgHeight = metadata.height;
-
 	const bounds = getBounds(imgWidth, imgHeight, ...worldValues);
 
 	// update the map with bounds, zoom levels, tile size and tile links.
-	const XYZ = `${process.env.URL}/api/tile/${result['Navn']}/{z}/{x}-{y}.png`;
+	const XYZ = `https://storage.googleapis.com/${process.env.GCP_STORAGE_BUCKET}/tile/${result['Navn']}/{z}/{x}-{y}.png`;
 	await strapi.entityService.update(uid, mapId, {
 		data: {
 			bounds: bounds,
@@ -62,8 +60,16 @@ async function mapUpload(result) {
 
 	// Log status.
 	console.log(
-		`\x1b[34m\x1b[1mMAP UPLOAD: \x1b[0m\x1b[94mCalculated bounds and updated tile URL for map ${result.Navn}. Now uploading map tiles.\x1b[97m`
+		`\x1b[34m\x1b[1mMAP UPLOAD: \x1b[0m\x1b[94mCalculated bounds and updated tile URL for map ${result.Navn}. Now generating map tiles.\x1b[97m`
 	);
+
+	// Storage object to upload tiles to GCP Storage Bucket
+	const storage = new Storage({
+		projectId: '',
+		credentials: JSON.parse(process.env.GCP_STORAGE_SERVICE_ACCOUNT),
+	});
+	// GCP Storage bucket name
+	const bucketName = process.env.GCP_STORAGE_BUCKET;
 
 	// For every zoom level between min and max, go through all
 	// tiles betweem sw bounds corner and ne bounds corner.
@@ -71,9 +77,6 @@ async function mapUpload(result) {
 		// Get the tile x and y for both corners at this zoom level.
 		const swTile = getTile(bounds[0], bounds[1], z);
 		const neTile = getTile(bounds[2], bounds[3], z);
-
-		// Make the directory for this zoom level.
-		await mkdir(`public/tile/${result['Navn']}/${z}`, { recursive: true });
 
 		// Make variables for the padding for this zoom level.
 		let padX: number;
@@ -108,7 +111,7 @@ async function mapUpload(result) {
 							.toBuffer();
 					}
 
-					await sharp(extended)
+					const tileBuffer = await sharp(extended)
 						.extract({
 							left: left + padX,
 							top: top + padY,
@@ -116,7 +119,14 @@ async function mapUpload(result) {
 							height: height,
 						})
 						.resize(256, 256, { fit: 'fill' })
-						.toFile(`public/tile/${result['Navn']}/${z}/${x}-${y}.png`);
+						.png()
+						.toBuffer();
+
+					// Upload to GCP Storage.
+					const file = storage.bucket(bucketName).file(`tile/${result['Navn']}/${z}/${x}-${y}.png`);
+					file.save(tileBuffer, {
+						predefinedAcl: 'publicRead',
+					});
 				} catch (err) {
 					console.log({
 						err,
@@ -134,7 +144,7 @@ async function mapUpload(result) {
 	}
 	// Log status.
 	console.log(
-		`\x1b[34m\x1b[1mMAP UPLOAD: \x1b[0m\x1b[94mFinished uploading all map tiles for map ${result.Navn}. They may now be used between zoom levels ${minZoom} and ${maxZoom}. Available at ${XYZ}\x1b[97m`
+		`\x1b[34m\x1b[1mMAP UPLOAD: \x1b[0m\x1b[94mFinished generating and uploading all map tiles for map ${result.Navn}. They may now be used between zoom levels ${minZoom} and ${maxZoom}. Available at ${XYZ}\x1b[97m`
 	);
 }
 

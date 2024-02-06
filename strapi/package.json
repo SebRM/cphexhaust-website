@@ -10,6 +10,8 @@
 		"strapi": "strapi"
 	},
 	"dependencies": {
+		"@google-cloud/storage": "^7.7.0",
+		"@strapi-community/strapi-provider-upload-google-cloud-storage": "^4.10.5",
 		"@strapi/plugin-documentation": "^4.12.1",
 		"@strapi/plugin-i18n": "4.12.1",
 		"@strapi/plugin-users-permissions": "4.12.1",
