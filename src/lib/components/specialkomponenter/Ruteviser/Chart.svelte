@@ -69,6 +69,11 @@
 		sticky = !sticky;
 	};
 
+	const xMarkerDiffGenerate = (dist: number, div: number) => {
+		// divide dist into chunks of roughly div at a multiplum of 500
+		return Math.round(dist / div / 500) * 500;
+	};
+
 	$: {
 		closestCoordinate = undefined;
 		sticky = false;
@@ -95,8 +100,8 @@
 
 		// Generate the x axis markers.
 		xMarkers = [];
-		const xMarkerDiff = Math.round(distance / 12);
-		for (let d = 0; d <= distance; d += xMarkerDiff) {
+		const xMarkerDiff = xMarkerDiffGenerate(distance, 12);
+		for (let d = 0; d <= distance + distance / 24; d += xMarkerDiff) {
 			xMarkers.push({
 				x: AOX + CAW * (d / distance),
 				label: d,

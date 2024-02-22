@@ -1,5 +1,5 @@
 # Use the official Node.js image as a parent image
-FROM node:18.16.0
+FROM node:18.16.0-alpine
 
 # Set the working directory in the container
 WORKDIR /usr/src/app

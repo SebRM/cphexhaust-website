@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { PUBLIC_BACKEND } from '$env/static/public';
+	import { env } from '$env/dynamic/public';
 	import edjsParser from 'editorjs-html';
 
 	interface Block {
@@ -42,7 +42,7 @@
 
 	function imageParser(block: Block) {
 		const d = block.data;
-		return `<img src="${PUBLIC_BACKEND}/${d.file?.url.substring(1)}" alt="${d.caption}" ${
+		return `<img src="${env.PUBLIC_BACKEND}/${d.file?.url.substring(1)}" alt="${d.caption}" ${
 			d.stretched ? 'class="stretched"' : ''
 		}/>`;
 	}

@@ -1,38 +1,53 @@
-# create-svelte
+# Copenhagen Exhaust Trail Website
 
-Everything you need to build a Svelte project, powered by [`create-svelte`](https://github.com/sveltejs/kit/tree/master/packages/create-svelte).
+The website consists of a frontend made with SvelteKit and a backend made with Strapi
 
-## Creating a project
+## Developing locally
 
-If you're seeing this, you've probably already done this step. Congrats!
+To run the app locally, enter `npm run dev` at both `.` and `./strapi`.
 
-```bash
-# create a new project in the current directory
-npm create svelte@latest
+Make sure the client has `PUBLIC_BACKEND=http://localhost:1337` in the .env.
 
-# create a new project in my-app
-npm create svelte@latest my-app
+Please note that this will still use the same database and file storage as in production.
+
+## Running docker containers locally
+
+To test it locally, make both docker images:
+
+```(bash)
+docker build -t cet-website:x.x .
+docker build -t cet-strapi:x.x ./strapi
 ```
 
-## Developing
+then get the IP address of your host machine by running `ipconfig` (windows) and finding the `IPv4 Address` for the adapter you are using (WiFi or Ethernet). You need to use this IP address to run the frontend container:
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```bash
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+```(bash)
+docker run -p 1337:1337 -d cet-strapi:x.x
+docker run -p 8080:8080 -e PUBLIC_BACKEND=http://<ip>:1337 -d cet-website:x.x
 ```
 
-## Building
+where `<ip>` is the address you just got.
 
-To create a production version of your app:
+The website is now accessible at `localhost:8080` and the backend at `localhost:1337/admin`
 
-```bash
-npm run build
+## Deploying docker containers to Google Cloud Run
+
+As in the previous step, start by making the docker images.
+
+Tag the images with the remote image name and tag like
+
+```(bash)
+docker tag cet-strapi:x.x europe-west1-docker.pkg.dev/inner-melody-412909/cet-website/cet-strapi:x.x
+docker tag cet-wesbite:x.x europe-west1-docker.pkg.dev/inner-melody-412909/cet-website/cet-website:x.x
 ```
 
-You can preview the production build with `npm run preview`.
+then push the images with
 
-> To deploy your app, you may need to install an [adapter](https://kit.svelte.dev/docs/adapters) for your target environment.
+```(bash)
+docker push europe-west1-docker.pkg.dev/inner-melody-412909/cet-website/cet-strapi:x.x
+docker push europe-west1-docker.pkg.dev/inner-melody-412909/cet-website/cet-website:x.x
+```
+
+For the steps above to work you must be authenticated with `gcloud auth configure-docker europe-west1-docker.pkg.dev`
+
+Now navigate to Google Cloud Run in the GCP admin console and create cloud run services with each of the two images. Make sure to set the `PUBLIC_BACKEND` environment variable to the URL of the backend from the Container settings when making the cet-website service.

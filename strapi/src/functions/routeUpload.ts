@@ -1,6 +1,5 @@
 import routeParser from './routeParser';
 
-import { readFile } from 'fs/promises';
 import { DOMParser } from 'xmldom';
 import tj from 'togeojson'; // Converts kml and gpx to geojson.
 import { Feature, FeatureCollection } from 'geojson'; // GeoJson types.
@@ -32,12 +31,11 @@ export default routeUpload;
 
 const toGeoJSON = async (fileId: number) => {
 	const fileData = await (
-		await fetch(`${process.env.HOST}:${process.env.PORT}/api/upload/files/${fileId}`)
+		await fetch(`http://${process.env.HOST}:${process.env.PORT}/api/upload/files/${fileId}`)
 	).json();
-	const filePath = 'public' + fileData.url;
+	const file = await (await fetch(fileData.url)).text();
 	const ext = fileData.ext;
 
-	const file = await readFile(filePath, { encoding: 'utf8' });
 	const doc = new DOMParser().parseFromString(file, 'text/xml');
 	if (ext === '.gpx') return tj.gpx(doc) as FeatureCollection;
 	else if (ext === '.kml') return tj.kml(doc) as FeatureCollection;
@@ -60,7 +58,7 @@ const to = async (format: 'kml' | 'gpx', geojson: FeatureCollection, name: strin
 	form.append('files', file, `${name}.${format}`);
 
 	// Upload
-	const res = await fetch(`${process.env.HOST}:${process.env.PORT}/api/upload`, {
+	const res = await fetch(`http://${process.env.HOST}:${process.env.PORT}/api/upload`, {
 		method: 'post',
 		body: form,
 	});

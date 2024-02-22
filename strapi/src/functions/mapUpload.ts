@@ -67,6 +67,9 @@ async function mapUpload(result) {
 	const storage = new Storage({
 		projectId: '',
 		credentials: JSON.parse(process.env.GCP_STORAGE_SERVICE_ACCOUNT),
+		retryOptions: {
+			maxRetries: 15,
+		},
 	});
 	// GCP Storage bucket name
 	const bucketName = process.env.GCP_STORAGE_BUCKET;

@@ -1,7 +1,4 @@
 <script lang="ts">
-	// TODO: Akser på diagrammet med ordentlige markører.
-	// Start, mål og andre waypoints på kortet.
-
 	/* eslint-disable @typescript-eslint/no-explicit-any */
 	import Divider from '$lib/components/Divider.svelte';
 	import Selector from '$lib/components/Selector.svelte';
@@ -54,9 +51,17 @@
 	let moreInfoVisible = false;
 	let fullscreen = false;
 
+	$: if (fullscreen) {
+		window.scrollTo(0, 0);
+	}
+
 	let chartCoord: [number, number, number, number] | undefined;
 
 	let moreInfo: HTMLElement;
+
+	const download = () => {
+		alert('Download af ruterne som filer vil blive tilgængeligt senere.');
+	};
 
 	onMount(() => {
 		const child = moreInfo.firstChild as HTMLElement;
@@ -81,9 +86,15 @@
 		<button class="download" bind:this={downloadTrigger}>
 			<span class="material-icons-round"> download </span>
 			<Dropdown bind:trigger={downloadTrigger}>
-				<button class="d-opts"><span class="material-icons-round">route</span>GPX</button>
-				<button class="d-opts"><span class="material-icons-round">public</span>KML</button>
-				<button class="d-opts"><span class="material-icons-round">description</span>PDF</button>
+				<button class="d-opts" on:click={download}>
+					<span class="material-icons-round">route</span>GPX
+				</button>
+				<button class="d-opts" on:click={download}>
+					<span class="material-icons-round">public</span>KML
+				</button>
+				<button class="d-opts" on:click={download}>
+					<span class="material-icons-round">description</span>PDF
+				</button>
 			</Dropdown>
 		</button>
 		<button bind:this={layerTrigger}>
