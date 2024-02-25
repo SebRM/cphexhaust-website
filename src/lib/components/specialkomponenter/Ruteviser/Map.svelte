@@ -176,7 +176,12 @@ E${Math.round(current[0] * 1000_000) / 1000_000}
 			style,
 			container: 'map',
 			maxBounds: bounds,
+			dragRotate: false, // Disable pitch / rotate with right click.
 		});
+
+		// Disable touch rotation and pitch
+		map.touchZoomRotate.disableRotation();
+		map.touchPitch.disable();
 
 		// Set min zoom when map loads to avoid problem with zoom responsibility if zoomed the wrong way.
 		// Also loads icon images for the points.

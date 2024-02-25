@@ -14,10 +14,9 @@
 
 	let headerElement: HTMLElement;
 	let minHeaderWidth: number;
-	let mobile = false;
-	let shown = false;
-	let transitions = false;
-	let narrow = false;
+	let mobile = false; // True if the nav is in mobile (hamburger) mode
+	let shown = false; // Determines if the nav is shown
+	let narrow = false; // If viewport is narrower than 330 px, the logo will be square
 
 	onMount(() => {
 		checkWidths();
@@ -25,19 +24,26 @@
 		return () => window.removeEventListener('resize', checkWidths);
 	});
 
+	// This function is run at load and every time the window is resized
 	function checkWidths() {
+		// Only run if the header element is loaded
 		if (headerElement) {
+			// Get the width of the Header element, which is the same as the viewport width unless it overflows
 			const headerWidth = headerElement.scrollWidth;
 			const viewportWidth = window.innerWidth;
+
+			// If it is not already set to mobile and the header overflows (too much content for the screen horizontally), the mobile mode is enabled.
 			if (!mobile && headerWidth > viewportWidth) {
 				mobile = true;
-				minHeaderWidth = headerWidth;
-				setTimeout(() => (transitions = true), 0.2);
+				minHeaderWidth = headerWidth; // Set the minHeaderWidth which is used for getting the nav back to normal if the viewport gets wider.
+
+				// If mobile is set and the viewport becomes wide enough again, turn mobile and transitions off and set shown to off to prepare for next time.
 			} else if (mobile && viewportWidth > minHeaderWidth) {
 				mobile = false;
 				shown = false;
-				transitions = false;
 			}
+
+			// If viewport is less than 330 it is narrow and the square logo is used.
 			narrow = viewportWidth < 330;
 		}
 	}
@@ -47,7 +53,7 @@
 	<a class="logo" href="/">
 		<img src={narrow ? '/logo-square.png' : '/logo-long.png'} alt="CPH Exhaust Trail logo" />
 	</a>
-	<nav class:mobile class:shown class:transitions>
+	<nav class:mobile class:shown>
 		<ul>
 			{#each data.pages as page}
 				<li>
@@ -110,22 +116,16 @@
 
 			&.mobile {
 				position: absolute;
+				display: none;
 				z-index: 1000;
 				top: 4.4rem;
 				right: 0;
-				transform: translateX(110%);
-
 				margin: 1px 0 0 0;
 				padding: 0.5rem;
 				background-color: white;
 
-				&.transitions {
-					transition: transform 0.2s ease-in;
-				}
-
 				&.shown {
-					transform: translateX(0%);
-					transition: transform 0.2s ease-out;
+					display: block;
 					box-shadow: -0.3rem 0.3rem 2.5rem -0.5rem rgba(79, 79, 79, 0.75);
 				}
 
@@ -135,40 +135,6 @@
 
 					li {
 						text-align: right;
-					}
-				}
-			}
-
-			&:not(.mobile) {
-				ul > li > a {
-					&::before {
-						content: '';
-						position: absolute;
-						top: 50%;
-						left: 50%;
-						width: calc(60% + 5rem);
-						height: calc(70% + 2rem);
-						background-color: var(--theme-contrast);
-						border-radius: 40%;
-						transform: translate(-50%, -50%);
-						z-index: 10;
-						opacity: 0;
-						transition: opacity 0.2s, filter 0.4s;
-						filter: none;
-					}
-
-					&:hover::before {
-						opacity: 1;
-						transition: opacity 0.2s;
-						filter: blur(4rem);
-					}
-
-					&:active::before {
-						opacity: 1;
-						transition: opacity 0.05s, filter 0.1s;
-						filter: blur(3rem);
-						width: calc(60% + 6rem);
-						height: calc(70% + 3rem);
 					}
 				}
 			}
@@ -201,8 +167,46 @@
 			margin-left: 0.7rem;
 			cursor: pointer;
 			span {
+				color: var(--text-color);
 				font-size: 2.1rem;
 				transform: translate(0, 0.1rem);
+			}
+		}
+	}
+
+	/* Crazy effects not on touch screens */
+	@media (hover: hover) {
+		header > nav:not(.mobile) {
+			ul > li > a {
+				&::before {
+					content: '';
+					position: absolute;
+					top: 50%;
+					left: 50%;
+					width: calc(60% + 5rem);
+					height: calc(70% + 2rem);
+					background-color: var(--theme-contrast);
+					border-radius: 40%;
+					transform: translate(-50%, -50%);
+					z-index: 10;
+					opacity: 0;
+					transition: opacity 0.2s, filter 0.4s;
+					filter: none;
+				}
+
+				&:hover::before {
+					opacity: 1;
+					transition: opacity 0.2s;
+					filter: blur(4rem);
+				}
+
+				&:active::before {
+					opacity: 1;
+					transition: opacity 0.05s, filter 0.1s;
+					filter: blur(3rem);
+					width: calc(60% + 6rem);
+					height: calc(70% + 3rem);
+				}
 			}
 		}
 	}

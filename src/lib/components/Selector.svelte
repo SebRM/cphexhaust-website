@@ -10,6 +10,7 @@
 
 <style lang="scss">
 	button {
+		color: var(--text-color);
 		font-size: 1rem;
 		border: none;
 		background-color: rgba(0, 0, 0, 0);
