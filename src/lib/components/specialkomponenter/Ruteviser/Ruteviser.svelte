@@ -59,8 +59,19 @@
 
 	let moreInfo: HTMLElement;
 
-	const download = () => {
-		alert('Download af ruterne som filer vil blive tilgængeligt senere.');
+	const download = (type: string) => {
+		const fileUrl = route[type].data.attributes.url;
+
+		// The following code downloads the file:
+
+		const anchor = document.createElement('a');
+		anchor.download = '';
+		anchor.href = fileUrl;
+		anchor.target = '_blank';
+		document.body.appendChild(anchor);
+		console.log(anchor);
+		anchor.click();
+		document.body.removeChild(anchor);
 	};
 
 	onMount(() => {
@@ -86,13 +97,13 @@
 		<button class="download" bind:this={downloadTrigger}>
 			<span class="material-icons-round"> download </span>
 			<Dropdown bind:trigger={downloadTrigger}>
-				<button class="d-opts" on:click={download}>
+				<button class="d-opts" on:click={() => download('GPX')}>
 					<span class="material-icons-round">route</span>GPX
 				</button>
-				<button class="d-opts" on:click={download}>
+				<button class="d-opts" on:click={() => download('KML')}>
 					<span class="material-icons-round">public</span>KML
 				</button>
-				<button class="d-opts" on:click={download}>
+				<button class="d-opts" on:click={() => download('PDF')}>
 					<span class="material-icons-round">description</span>PDF
 				</button>
 			</Dropdown>
