@@ -70,9 +70,13 @@
 	<a class="link-icon" href={data.fb}>
 		<img src="/fb-icon.svg" title={data.fbTooltip} alt="Facebook logo icon" />
 	</a>
+	<a class="link-icon" href="https://www.instagram.com/copenhagenexhausttrail">
+		<img src="/ig-icon.svg" title="Instagram" alt="Instagram logo icon" />
+	</a>
 	<a class="link-icon" href={data.st}>
 		<img src="/st-icon.png" title={data.stTooltip} alt="Sportstiming logo icon" />
 	</a>
+
 	{#if mobile}
 		<button on:click={() => (shown = !shown)} class="menubutton">
 			{#if shown}

@@ -7,16 +7,9 @@
 	};
 
 	let bg: HTMLElement;
-
-	let posX = Math.random() * 100;
-	let posY = Math.random() * 100;
 </script>
 
-<div
-	bind:this={bg}
-	class="background"
-	style="background-position-x: {posX}%; background-position-y: {posY}%"
-/>
+<div bind:this={bg} class="background" />
 
 <div class="banner">
 	<h1>{data.Overskrift}</h1>
@@ -33,14 +26,16 @@
 		padding: 1rem;
 		box-sizing: border-box;
 
+		padding-top: 10rem;
+
 		display: flex;
 		flex-flow: column nowrap;
 		align-items: center;
-		justify-content: center;
+		justify-content: start;
 
 		h1 {
 			font-size: clamp(2rem, 6vw, 4rem);
-			max-width: 15em;
+			max-width: 10em;
 			text-align: center;
 			color: var(--theme-dark);
 			animation: text-in 1s forwards ease-out;
@@ -59,9 +54,12 @@
 		width: 100vw;
 		left: 0;
 		overflow: hidden;
-		background-image: url('/baggrund.svg');
+		background-image: url('/baggrund-2025.svg');
 		opacity: 0%;
-		background-size: 600%;
+
+		background-size: cover;
+		background-position-x: center;
+		background-position-y: bottom;
 
 		animation-name: load;
 		animation-duration: 1.5s;
@@ -77,7 +75,7 @@
 			opacity: 0%;
 		}
 		100% {
-			opacity: 30%;
+			opacity: 100%;
 		}
 	}
 
