@@ -5,7 +5,7 @@ export default {
 		event.params.data = await routeUpload(event.params.data);
 	},
 	async beforeUpdate(event) {
-		console.log(event['model']['attributes']);
+		//console.log(event['model']['attributes']);
 		event.params.data = await routeUpload(event.params.data);
 	},
 };

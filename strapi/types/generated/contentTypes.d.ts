@@ -707,13 +707,13 @@ export interface ApiRouteRoute extends Schema.CollectionType {
 		singularName: 'route';
 		pluralName: 'routes';
 		displayName: 'Ruter';
+		description: '';
 	};
 	options: {
 		draftAndPublish: true;
 	};
 	attributes: {
 		Navn: Attribute.String & Attribute.Required & Attribute.Unique;
-		Længde: Attribute.Integer;
 		meter_pr_punkt: Attribute.Integer &
 			Attribute.Required &
 			Attribute.SetMinMax<{
@@ -729,13 +729,14 @@ export interface ApiRouteRoute extends Schema.CollectionType {
 			Attribute.DefaultTo<3>;
 		GPX: Attribute.Media;
 		KML: Attribute.Media;
-		PDF: Attribute.Media & Attribute.Required;
+		PDF: Attribute.Media;
 		displayTrack: Attribute.JSON;
 		dataTrack: Attribute.JSON;
 		distance: Attribute.Decimal;
 		elevation: Attribute.Decimal;
 		startPoint: Attribute.JSON;
 		finishPoint: Attribute.JSON;
+		calculate: Attribute.Boolean & Attribute.Required & Attribute.DefaultTo<true>;
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
 		publishedAt: Attribute.DateTime;

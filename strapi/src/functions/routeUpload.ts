@@ -6,8 +6,11 @@ import { Feature, FeatureCollection } from 'geojson'; // GeoJson types.
 
 const routeUpload = async (data) => {
 	console.log({ ...data });
-	if (!data.id && !data.Navn && !data.Længde) return data; // If published.
-	// Check if GPX and/or KML files exist and convert (preferebly KML) to GeoJson.
+
+	// On a publish event, the data object contains no id or Navn, so skip the route upload and return the data as is, to avoid errors.
+	if (!data.id && !data.Navn) return data;
+
+	// Check if GPX and/or KML files exist and convert (preferably KML) to GeoJson.
 	let geojson: FeatureCollection;
 	if (!data.KML && !data.GPX) throw Error('Route saved with neither KML or GPX file.');
 	else if (!data.KML && data.GPX) geojson = await toGeoJSON(data.GPX);
@@ -23,7 +26,13 @@ const routeUpload = async (data) => {
 		throw new Error(`Input file must contain exactly one member feature. It contains ${nFeatures}`);
 	}
 
-	const newData = await routeParser(geojson.features[0] as Feature, data.meter_pr_punkt);
+	const newData = await routeParser(
+		geojson.features[0] as Feature, 
+		data.meter_pr_punkt, 
+		data.stigningspunkter_pr_datapunkt, 
+		data.calculate
+	);
+	
 	return { ...data, ...newData };
 };
 
@@ -63,5 +72,5 @@ const to = async (format: 'kml' | 'gpx', geojson: FeatureCollection, name: strin
 		body: form,
 	});
 
-	console.log(res.body);
+	//console.log(res.body);
 };

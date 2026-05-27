@@ -28,7 +28,7 @@
 		return {
 			type: 'feature',
 			properties: {
-				name: e.attributes.Navn.toUpperCase(),
+				name: e.attributes.Type,
 				type: e.attributes.Type,
 			},
 			geometry: {
@@ -42,11 +42,12 @@
 
 	let selectedRoute: number;
 	let route: any;
-	let select = (attributes: any) => {
-		selectedRoute = attributes.Længde;
-		route = attributes;
+	let select = (rute: any) => {
+		selectedRoute = rute.id;
+		route = rute.attributes;
 	};
-	select(data.ruter.data[0].attributes);
+
+	select(data.ruter.data[0]);
 
 	let moreInfoVisible = false;
 	let fullscreen = false;
@@ -86,9 +87,9 @@
 		{#each data.ruter.data as rute, i (i)}
 			{#if i !== 0} <Divider /> {/if}
 			<Selector
-				id={rute.attributes.Længde}
+				id={rute.id}
 				selected={selectedRoute}
-				onclick={() => select(rute.attributes)}
+				onclick={() => select(rute)}
 			>
 				{rute.attributes.Navn}
 			</Selector>

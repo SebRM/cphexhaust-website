@@ -4,12 +4,25 @@ import { Feature, LineString, Position } from 'geojson';
 const routeParser = async (
 	displayTrack: Feature,
 	mPerDataPoint = 7,
-	ascentPointsPerDataPoint = 3
+	ascentPointsPerDataPoint = 3,
+	calculate = true
 ) => {
 	if (displayTrack.type !== 'Feature' || displayTrack.geometry.type !== 'LineString')
 		throw Error(
 			`Invalid route file, feature is not of type LineString, rather ${displayTrack.geometry.type}`
 		);
+
+	// If calculate is false, skip elevation and distance calculation and return only start and finish point.
+	if (!calculate) {
+		console.log(
+			`\x1b[34m\x1b[1mROUTE UPLOAD: \x1b[0m\x1b[94mCCalculate option is disabled. Returning without elevation, distance and data_track.\x1b[97m`
+		);
+		return {
+			displayTrack: displayTrack,
+			startPoint: displayTrack.geometry.coordinates[0],
+			finishPoint: displayTrack.geometry.coordinates[displayTrack.geometry.coordinates.length - 1],
+		}
+	}
 
 	// The input LineString
 	const line: LineString = displayTrack.geometry;
@@ -34,10 +47,11 @@ const routeParser = async (
 		const seg = turf.lineString([start.geometry.coordinates, end.geometry.coordinates]);
 		const segLength = turf.distance(start, end, 'meters');
 
-		// Find the length between each interpolated point by dividing the total segment length by the amount of points.
+		// Find the length between each interpolated point by dividing the total segment length by the amount of points in the segment.
+		// Points are equally distributed along the segment, so amount of points is rounded up.
 		const interpolatedLength = segLength / Math.ceil(segLength / mPerPoint);
 
-		// Loop to add additional points every mPerPoint metres.
+		// Loop to add additional points at each interpolated point, roughly every mPerPoint metres.
 		for (let j = 0; j < segLength; j += interpolatedLength) {
 			const interpolatedPoint = turf.along(seg, j, 'meters');
 			coords.push([
@@ -54,12 +68,12 @@ const routeParser = async (
 	// Include last point in the points array.
 	coords.push([line.coordinates[lineLen][0], line.coordinates[lineLen][1], cummulativeLength]);
 
-	// Console log status.
+	// Console log status: amount of points and distance between points.
 	console.log(
 		`\x1b[34m\x1b[1mROUTE UPLOAD: \x1b[0m\x1b[94mCalculating elevation from ${coords.length} total points and saving data for every ${ascentPointsPerDataPoint} points, resulting in a data point roughly every ${mPerDataPoint} metres.\x1b[97m`
 	);
 
-	// The output LineString.
+	// The output LineString, to become dataTrack.
 	const newLine: LineString = {
 		type: 'LineString',
 		coordinates: [],
@@ -151,3 +165,7 @@ async function fetchElevations(pointString: string) {
 		(d: { geop: string; kote: number }) => d.kote
 	) as number[];
 }
+
+// TODO: Refactor code to use GraphQL API DHMHoejdekurver_Referencekurve0_25 using geometric filtering of the whole route as a LineString, like:
+// where: {geometri: {crosses: {wkt: "LINESTRING(718345 6185123, 718365 6185123)", crs: 25832}}}
+// Conversion to EPSG:25832 can be done with proj4.
