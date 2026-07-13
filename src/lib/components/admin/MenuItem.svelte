@@ -1,0 +1,63 @@
+<script lang="ts">
+	import { page } from '$app/state';
+
+	interface Props {
+		icon: string;
+		name: string;
+		href?: string;
+		action?: () => void;
+		end?: boolean;
+	}
+
+	let { icon, name, href = '', action, end = false }: Props = $props();
+
+	let currentPage = $derived(page.url.pathname.split('/')[2]);
+</script>
+
+{#if href && !action}
+	<a {href} class:active={href === currentPage} class:end>
+		<span class="material-icons-round">{icon}</span>
+		<span>{name}</span>
+	</a>
+{:else if action}
+	<button onclick={() => action()} class:end>
+		<span class="material-icons-round">{icon}</span>
+		<span>{name}</span>
+	</button>
+{/if}
+
+<style lang="scss">
+	a,
+	button {
+		display: flex;
+		align-items: center;
+		justify-content: left;
+		gap: 1rem;
+		padding: 0.5rem;
+
+		background-color: white;
+		border: 0px;
+
+		span {
+			font-size: 1.5rem;
+			color: black;
+		}
+
+		&:hover {
+			text-decoration: none;
+			background-color: var(--theme-light);
+			cursor: pointer;
+		}
+
+		&.end {
+			margin-top: auto;
+		}
+	}
+
+	a.active {
+		background-color: var(--theme-dark);
+		span {
+			color: white;
+		}
+	}
+</style>
