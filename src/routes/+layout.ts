@@ -20,7 +20,7 @@ export const load: LayoutLoad = async ({ fetch }) => {
 		),
 	};
 
-	const footerRes = await fetch(env.PUBLIC_BACKEND + '/api/footer');
+	const footerRes = await fetch(env.PUBLIC_BACKEND + '/api/footer?populate=deep');
 	if (footerRes.status !== 200)
 		throw error(footerRes.status as NumericRange<400, 599>, footerRes.statusText);
 	const footerResData = await footerRes.json();

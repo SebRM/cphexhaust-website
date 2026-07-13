@@ -38,7 +38,7 @@ Tag the images with the remote image name and tag like
 
 ```(bash)
 docker tag cet-strapi:x.x europe-west1-docker.pkg.dev/inner-melody-412909/cet-website/cet-strapi:x.x
-docker tag cet-wesbite:x.x europe-west1-docker.pkg.dev/inner-melody-412909/cet-website/cet-website:x.x
+docker tag cet-website:x.x europe-west1-docker.pkg.dev/inner-melody-412909/cet-website/cet-website:x.x
 ```
 
 then push the images with

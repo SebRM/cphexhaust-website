@@ -9,10 +9,30 @@
 		Kolonne_2: string;
 		Kolonne_3: string;
 		Bundtekst: string;
+		Sponsoroverskrift: string;
+		Sponsorer: any;
 	};
+
+	console.log(data);
 </script>
 
 <footer>
+	<div class="sponsors">
+		{#if data.Sponsoroverskrift !== null}
+		<div class="sponsors-h">
+			<h2>{data.Sponsoroverskrift}</h2>
+		</div>
+		{/if}
+		<div class="sponsor-items">
+			{#each data.Sponsorer.data as i}
+				<div class="item">
+					<a href={i.attributes.Link}>
+						<img src={i.attributes.Logo.data.attributes.url} alt={i.attributes.Sponsornavn}>
+					</a>
+				</div>
+			{/each}
+		</div>
+	</div>
 	<div class="footer-cols">
 		<div class="col">
 			<h2 class="col-h">{data.Overskrift_1}</h2>
@@ -45,6 +65,42 @@
 		:global(p),
 		:global(span) {
 			color: white;
+		}
+	}
+
+	.sponsors {
+		padding: 2rem 0;
+		.sponsors-h {
+			display: flex;
+			flex-flow: row nowrap;
+			justify-content: center;
+			h2 {
+				color: black;
+				font-size: 1.5rem;
+				margin-bottom: 0
+			}
+		}
+
+		.sponsor-items {
+			min-width: clamp(1rem, 80vw, 48rem);
+			justify-self: center;
+			display: flex;
+			flex-flow: row wrap;
+			justify-content: space-evenly;
+			gap: 1rem;
+			margin-top: 1rem;
+
+			.item {
+				padding: 0 1rem;
+				display: flex;
+				flex-flow: column nowrap;
+				justify-content: center;
+				a {
+					img {
+						width: 16rem;
+					}
+				}
+			}
 		}
 	}
 

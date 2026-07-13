@@ -4,6 +4,8 @@
 		id: number;
 		Overskrift: string;
 		Underoverskrift: string;
+		Knap: boolean;
+		Knap_link: string;
 	};
 
 	let bg: HTMLElement;
@@ -13,7 +15,11 @@
 
 <div class="banner">
 	<h1>{data.Overskrift}</h1>
+	{#if data.Knap}
+	<a href={data.Knap_link} class="action-btn">👉  {data.Underoverskrift}  👈</a>
+	{:else}
 	<h2>{data.Underoverskrift}</h2>
+	{/if}
 </div>
 
 <style lang="scss">
@@ -26,7 +32,7 @@
 		padding: 1rem;
 		box-sizing: border-box;
 
-		padding-top: 10rem;
+		padding-top: clamp(3rem, 15vh, 10rem);
 
 		display: flex;
 		flex-flow: column nowrap;
@@ -44,6 +50,19 @@
 			font-size: clamp(1.2rem, 2.4vw, 1.7rem);
 			color: var(--theme-light);
 			animation: text-in 1s forwards ease-out;
+		}
+		a.action-btn {
+			font-size: clamp(1.2rem, 2.4vw, 1.7rem);
+			color: white;
+			animation: text-in 1s forwards ease-out;
+			background-color: var(--theme-dark);
+			text-decoration: none;
+			padding: 0.4rem 0.8rem 0.6rem;
+			border-radius: 1.2rem;
+			
+			&:hover {
+					transform: scale(1.08) !important;
+				}
 		}
 	}
 
@@ -69,6 +88,22 @@
 		animation-iteration-count: 1;
 		animation-timing-function: ease-out;
 	}
+
+	@media only screen and (max-width: 650px) {
+		.banner {
+			height: calc(55vh + 25vw);
+		}
+
+		.background {
+			height: calc(55vh + 25vw);
+		}
+	}	
+
+	/*@media only screen and (max-height: 500px) {
+		.banner {
+			padding-top: 3rem;
+		}
+	}	*/
 
 	@keyframes load {
 		0% {

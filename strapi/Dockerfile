@@ -19,6 +19,9 @@ ENV NODE_ENV=production
 # Run the Strapi build command
 RUN npm run build
 
+# Patch admin bundle to replace hardcoded localhost with relative paths (bug in strapi)
+RUN find . -name "*.js" -type f ! -path "*/node_modules/*" -exec sed -i 's|http://localhost:1337|""|g; s|'"'"'http://localhost:1337'"'"'|""|g' {} + 2>/dev/null || true
+
 # Open port 1337
 EXPOSE 1337
 

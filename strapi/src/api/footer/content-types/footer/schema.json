@@ -32,6 +32,14 @@
     },
     "Bundtekst": {
       "type": "string"
+    },
+    "Sponsorer": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::sponsor.sponsor"
+    },
+    "Sponsoroverskrift": {
+      "type": "string"
     }
   }
 }

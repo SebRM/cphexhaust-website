@@ -60,19 +60,24 @@
 
 	let moreInfo: HTMLElement;
 
-	const download = (type: string) => {
+	// Kommer direkte fra chatten men virker til at downloade filer. 
+	const download = async (type: string) => {
 		const fileUrl = route[type].data.attributes.url;
 
-		// The following code downloads the file:
+		const response = await fetch(fileUrl);
+		const blob = await response.blob();
 
-		const anchor = document.createElement('a');
-		anchor.download = '';
-		anchor.href = fileUrl;
-		anchor.target = '_blank';
-		document.body.appendChild(anchor);
-		console.log(anchor);
-		anchor.click();
-		document.body.removeChild(anchor);
+		const objectUrl = URL.createObjectURL(blob);
+
+		const a = document.createElement('a');
+		a.href = objectUrl;
+		a.download = fileUrl.split('/').pop() || 'download.gpx';
+
+		document.body.appendChild(a);
+		a.click();
+		document.body.removeChild(a);
+
+		URL.revokeObjectURL(objectUrl);
 	};
 
 	onMount(() => {
@@ -98,13 +103,13 @@
 		<button class="download" bind:this={downloadTrigger}>
 			<span class="material-icons-round"> download </span>
 			<Dropdown bind:trigger={downloadTrigger}>
-				<button class="d-opts" on:click={() => download('GPX')}>
+				<button class="d-opts" on:click={async () => await download('GPX')}>
 					<span class="material-icons-round">route</span>GPX
 				</button>
-				<button class="d-opts" on:click={() => download('KML')}>
+				<button class="d-opts" on:click={async () => await download('KML')}>
 					<span class="material-icons-round">public</span>KML
 				</button>
-				<button class="d-opts" on:click={() => download('PDF')}>
+				<button class="d-opts" on:click={async () => await download('PDF')}>
 					<span class="material-icons-round">description</span>PDF
 				</button>
 			</Dropdown>

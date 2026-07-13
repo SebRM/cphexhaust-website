@@ -579,6 +579,8 @@ export interface ApiFooterFooter extends Schema.SingleType {
 		Overskrift_2: Attribute.String;
 		Overskrift_3: Attribute.String;
 		Bundtekst: Attribute.String;
+		Sponsorer: Attribute.Relation<'api::footer.footer', 'oneToMany', 'api::sponsor.sponsor'>;
+		Sponsoroverskrift: Attribute.String;
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
 		publishedAt: Attribute.DateTime;
@@ -747,6 +749,30 @@ export interface ApiRouteRoute extends Schema.CollectionType {
 	};
 }
 
+export interface ApiSponsorSponsor extends Schema.CollectionType {
+	collectionName: 'sponsors';
+	info: {
+		singularName: 'sponsor';
+		pluralName: 'sponsors';
+		displayName: 'Sponsorer';
+	};
+	options: {
+		draftAndPublish: true;
+	};
+	attributes: {
+		Sponsornavn: Attribute.String & Attribute.Required;
+		Logo: Attribute.Media;
+		Link: Attribute.String;
+		createdAt: Attribute.DateTime;
+		updatedAt: Attribute.DateTime;
+		publishedAt: Attribute.DateTime;
+		createdBy: Attribute.Relation<'api::sponsor.sponsor', 'oneToOne', 'admin::user'> &
+			Attribute.Private;
+		updatedBy: Attribute.Relation<'api::sponsor.sponsor', 'oneToOne', 'admin::user'> &
+			Attribute.Private;
+	};
+}
+
 declare module '@strapi/strapi' {
 	export module Shared {
 		export interface ContentTypes {
@@ -769,6 +795,7 @@ declare module '@strapi/strapi' {
 			'api::page.page': ApiPagePage;
 			'api::poi.poi': ApiPoiPoi;
 			'api::route.route': ApiRouteRoute;
+			'api::sponsor.sponsor': ApiSponsorSponsor;
 		}
 	}
 }

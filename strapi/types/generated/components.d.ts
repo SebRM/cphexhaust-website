@@ -71,10 +71,13 @@ export interface SpecialkomponenterForside extends Schema.Component {
 	info: {
 		displayName: 'Forside';
 		icon: 'house';
+		description: '';
 	};
 	attributes: {
 		Overskrift: Attribute.String;
 		Underoverskrift: Attribute.String;
+		Knap: Attribute.Boolean & Attribute.Required & Attribute.DefaultTo<false>;
+		Knap_link: Attribute.String;
 	};
 }
 

@@ -5,8 +5,8 @@ FROM node:20.11.0-alpine
 WORKDIR /usr/src/app
 
 # Set port and host to serve the app.
-ENV PORT 8080
-ENV HOST 0.0.0.0
+ENV PORT=8080
+ENV HOST=0.0.0.0
 
 # Copy application dependency manifests to the container image.
 # A wildcard is used to ensure both package.json AND package-lock.json are copied.

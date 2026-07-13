@@ -17,14 +17,15 @@
 		"@strapi/plugin-users-permissions": "4.12.1",
 		"@strapi/strapi": "4.12.1",
 		"@types/geojson": "^7946.0.10",
+		"@types/minimatch": "^3.0.4",
 		"@types/proj4": "^2.5.2",
 		"@types/sharp": "^0.32.0",
-		"@types/minimatch": "^3.0.4",
 		"better-sqlite3": "8.5.0",
 		"esbuild": "^0.16.17",
 		"mysql": "^2.18.1",
 		"proj4": "^2.9.0",
 		"sharp": "^0.32.4",
+		"strapi-plugin-editorjs": "^0.0.1-alpha.2",
 		"strapi-plugin-populate-deep": "^3.0.0",
 		"togeojson": "^0.16.0",
 		"togpx": "^0.5.4",
@@ -46,5 +47,8 @@
 	"devDependencies": {
 		"@types/turf": "^3.5.32",
 		"@types/xmldom": "^0.1.31"
+	},
+	"overrides": {
+		"webpack": "5.88.2"
 	}
 }
