@@ -1,48 +1,48 @@
 import type { Actions, PageServerLoad } from './$types';
 
-import { env } from '$env/dynamic/private'
-import bcrypt from 'bcrypt'
-import crypto from 'crypto';
+import { env } from '$env/dynamic/private';
+import bcrypt from 'bcrypt';
 import { fail, redirect } from '@sveltejs/kit';
+import { createSession, validateSession } from '$lib/server/admin_auth';
 
 // Automatically redirects to admin panel if user is logged on (cookie exists).
-export const load: PageServerLoad = ({ cookies }) => {
-    const session = cookies.get('admin_session');
+export const load: PageServerLoad = async ({ cookies }) => {
+	const session = cookies.get('admin_session');
 
-    if (session === 'todo') {
-        throw redirect(303, 'admin/generelt')
-    }
+	if (session && (await validateSession(session))) {
+		throw redirect(303, 'admin/generelt');
+	}
 };
 
 // Handles logging on to the admin panel.
 export const actions = {
-    default: async ({ request, cookies }) => {
+	default: async ({ request, cookies, getClientAddress }) => {
+		// Gets password from the form
+		const password = (await request.formData()).get('password');
 
-        console.log({ 'admin cookies 1': cookies.getAll() })
+		// Return with failure if password cannot be passed
+		if (typeof password !== 'string') {
+			return fail(400, { error: 'Ugyldig adgangskode: Prøv igen.' });
+		}
 
-        // Gets password from the form
-        const password = (await request.formData()).get('password')
+		const valid = await bcrypt.compare(password, env.ADMIN_PASSWORD_HASH);
 
-        // Return with failure if password cannot be passed
-        if (typeof password !== 'string') {
-            return fail(400, { error: 'Ugyldig adgangskode: Prøv igen.' })
-        }
+		if (!valid) {
+			return fail(401, { error: 'Forkert adgangskode. Prøv igen.' });
+		}
 
-        const valid = await bcrypt.compare(password, env.ADMIN_PASSWORD_HASH)
+		// Create Session in database and get uuid to validate later.
+		const sessionUUID = await createSession(request.headers.get('user-agent'), getClientAddress());
 
-        if (!valid) {
-            return fail(401, { error: 'Forkert adgangskode. Prøv igen.' })
-        }
+		// Sets the session cookie.
+		cookies.set('admin_session', sessionUUID, {
+			path: '/',
+			httpOnly: true,
+			secure: true,
+			sameSite: 'strict'
+		});
 
-        // Sets the session cookie.
-        cookies.set('admin_session', 'todo', {
-            path: '/',
-            httpOnly: true,
-            secure: true,
-            sameSite: 'strict'
-        });
-
-        // If login is succesful, then redirect to admin panel. 
-        throw redirect(303, 'admin/generelt')
-    }
+		// If login is succesful, then redirect to admin panel.
+		throw redirect(303, 'admin/generelt');
+	}
 } satisfies Actions;
