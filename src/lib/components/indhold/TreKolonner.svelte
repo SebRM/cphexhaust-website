@@ -1,7 +1,8 @@
 <script lang="ts">
 	import EdJsParser from '../EdJsParser.svelte';
 
-	export let data: {
+	interface Props {
+		data: {
 		__component: string;
 		id: number;
 		Overskrift_1: string;
@@ -13,9 +14,13 @@
 		Nederst: string;
 		Farve: string;
 	};
+	}
 
-	let bgColor: string;
-	let textColor = 'var(--text-color)';
+	let { data }: Props = $props();
+
+	let bgColor: string = $state("");
+	let textColor = $state('var(--text-color)');
+	// svelte-ignore state_referenced_locally
 	switch (data.Farve) {
 		case 'Mørkeblå':
 			bgColor = 'var(--theme-dark)';

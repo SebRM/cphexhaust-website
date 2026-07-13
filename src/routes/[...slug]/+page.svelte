@@ -9,7 +9,11 @@
 
 	import type { PageData } from './$types';
 
-	export let data: PageData;
+	interface Props {
+		data: PageData;
+	}
+
+	let { data }: Props = $props();
 
 	const fromJson = (tekst: unknown) => JSON.parse(tekst as string);
 </script>

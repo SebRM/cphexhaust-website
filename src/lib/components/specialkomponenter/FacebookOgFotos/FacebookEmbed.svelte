@@ -1,7 +1,6 @@
 <div class="embedded">
 	<h2>Se det nyeste fra vores facebookside</h2>
-	<!-- svelte-ignore a11y-missing-attribute -->
-	<iframe src="/facebook-embed.html" />
+	<iframe title="Facebook feed" src="/facebook-embed.html"></iframe>
 </div>
 
 <style lang="scss">

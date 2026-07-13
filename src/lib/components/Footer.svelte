@@ -1,7 +1,8 @@
 <script lang="ts">
 	import EdJsParser from './EdJsParser.svelte';
 
-	export let data: {
+	interface Props {
+		data: {
 		Overskrift_1: string;
 		Overskrift_2: string;
 		Overskrift_3: string;
@@ -12,8 +13,9 @@
 		Sponsoroverskrift: string;
 		Sponsorer: any;
 	};
+	}
 
-	console.log(data);
+	let { data }: Props = $props();
 </script>
 
 <footer>
@@ -48,9 +50,9 @@
 		</div>
 	</div>
 	<div class="sok-lines">
-		<div class="line y" />
-		<div class="line b" />
-		<div class="line g" />
+		<div class="line y"></div>
+		<div class="line b"></div>
+		<div class="line g"></div>
 	</div>
 	<div class="footer-bottom">
 		<span>{data.Bundtekst}</span>

@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	export let data: {
+	interface Props {
+		data: {
 		fb: string;
 		fbTooltip: string;
 		st: string;
@@ -11,12 +12,15 @@
 			url: string;
 		}[];
 	};
+	}
 
-	let headerElement: HTMLElement;
+	let { data }: Props = $props();
+
+	let headerElement: HTMLElement | undefined = $state();
 	let minHeaderWidth: number;
-	let mobile = false; // True if the nav is in mobile (hamburger) mode
-	let shown = false; // Determines if the nav is shown
-	let narrow = false; // If viewport is narrower than 330 px, the logo will be square
+	let mobile = $state(false); // True if the nav is in mobile (hamburger) mode
+	let shown = $state(false); // Determines if the nav is shown
+	let narrow = $state(false); // If viewport is narrower than 330 px, the logo will be square
 
 	onMount(() => {
 		checkWidths();
@@ -59,7 +63,7 @@
 				<li>
 					<a
 						href={page.url}
-						on:click={() => {
+						onclick={() => {
 							shown = false;
 						}}>{page.title}</a
 					>
@@ -78,7 +82,7 @@
 	</a>
 
 	{#if mobile}
-		<button on:click={() => (shown = !shown)} class="menubutton">
+		<button onclick={() => (shown = !shown)} class="menubutton">
 			{#if shown}
 				<span class="material-icons-round">close</span>
 			{:else}

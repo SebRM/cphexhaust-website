@@ -1,12 +1,6 @@
 <script lang="ts">
-	export let dataTrack: {
-		type: 'Feature';
-		properties: unknown;
-		geometry: {
-			type: 'LineString';
-			coordinates: [number, number, number, number][];
-		};
-	};
+	import { run } from 'svelte/legacy';
+
 
 	// Define constants.
 	const HEIGHT = 400; // Viewbox height
@@ -20,19 +14,24 @@
 	const CAH = HEIGHT - AED - AOY; // Chart area height
 	const CAW = WIDTH - AOX - AED - 3 * AAS; // Chart area width
 
-	let maxElevation: number;
-	let minElevation: number;
-	let length: number;
-	let distance: number;
-	let graph: string[];
-	let d: string;
-	let xMarkers = [] as { x: number; label: number }[];
-	let yMarkers = [] as { y: number; label: number }[];
+	interface Props {
+		dataTrack: {
+			type: 'Feature';
+			properties: unknown;
+			geometry: {
+				type: 'LineString';
+				coordinates: [number, number, number, number][];
+			};
+		};
+		closestCoordinate: [number, number, number, number] | undefined;
+	}
+
+	let { dataTrack, closestCoordinate = $bindable() }: Props = $props();
+
+	let sticky = $state(false);
 
 	let mouseX = 0;
 	let mouseY = 0;
-	export let closestCoordinate: [number, number, number, number] | undefined;
-	let sticky = false;
 
 	const handleMouseMove = (event: MouseEvent) => {
 		if (!sticky) {
@@ -74,57 +73,84 @@
 		return Math.round(dist / div / 500) * 500;
 	};
 
-	$: {
-		closestCoordinate = undefined;
+	$effect(() => {
+		dataTrack;
+
 		sticky = false;
-		maxElevation = 0;
-		minElevation = 9999;
-		length = dataTrack.geometry.coordinates.length;
-		distance = dataTrack.geometry.coordinates[length - 1][3];
-		dataTrack.geometry.coordinates.forEach((c) => {
+		closestCoordinate = undefined;
+	});
+
+	const length = $derived(dataTrack.geometry.coordinates.length);
+	const distance = $derived(dataTrack.geometry.coordinates[length - 1][3]);
+
+	const { maxElevation, minElevation } = $derived.by(() => {
+		let maxElevation = 0;
+		let minElevation = Infinity;
+
+		for (const c of dataTrack.geometry.coordinates) {
 			if (c[2] > maxElevation) maxElevation = c[2];
 			if (c[2] < minElevation) minElevation = c[2];
-		});
+		}
 
-		// Generate the d attribute for the graph.
-		graph = dataTrack.geometry.coordinates.map((c) => {
+		return {
+			maxElevation,
+			minElevation
+		};
+	});
+
+	const d = $derived.by(() => {
+		const graph = dataTrack.geometry.coordinates.map((c) => {
 			return (
 				AOX +
 				(c[3] / distance) * CAW +
-				' ' +
-				(AED + CAH - ((c[2] - minElevation) / (maxElevation - minElevation)) * CAH)
+				" " +
+				(AED +
+					CAH -
+					((c[2] - minElevation) /
+						(maxElevation - minElevation)) *
+						CAH)
 			);
 		});
 
-		d = `M ${AOX} ${HEIGHT - AOY} L ` + graph.join(' L ') + ` L ${CAW + AOX} ${HEIGHT - AOY}`;
+		return `M ${AOX} ${HEIGHT - AOY} L ` + graph.join(" L ") + ` L ${CAW + AOX} ${HEIGHT - AOY}`;
+	});
 
-		// Generate the x axis markers.
-		xMarkers = [];
+	const xMarkers = $derived.by(() => {
+		const markers: { x: number; label: number }[] = [];
 		const xMarkerDiff = xMarkerDiffGenerate(distance, 12);
-		for (let d = 0; d <= distance + distance / 24; d += xMarkerDiff) {
-			xMarkers.push({
-				x: AOX + CAW * (d / distance),
-				label: d,
+
+		for (let markerDistance = 0; markerDistance <= distance + distance / 24; markerDistance += xMarkerDiff) {
+			markers.push({
+				x: AOX + CAW * (markerDistance / distance),
+				label: markerDistance
 			});
 		}
-		// Generate the y axis markers.
-		yMarkers = [];
+
+		return markers;
+	});
+
+	const yMarkers = $derived.by(() => {
+		const markers: { y: number; label: number }[] = [];
 		const topMarker = Math.round(maxElevation - 0.06 * (maxElevation - minElevation));
 		const yMarkerDiff = Math.round((maxElevation - minElevation) / 15);
-		for (let elev = topMarker; elev > minElevation; elev -= yMarkerDiff) {
-			yMarkers.push({
+
+		for (let elev = topMarker; elev > minElevation; elev -= yMarkerDiff	) {
+			markers.push({
 				y: AED + CAH * (1 - (elev - minElevation) / (maxElevation - minElevation)),
-				label: elev,
+				label: elev
 			});
 		}
-	}
+
+		return markers;
+	});
+
 </script>
 
-<!-- svelte-ignore a11y-no-static-element-interactions -->
-<!-- svelte-ignore a11y-click-events-have-key-events -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<!-- svelte-ignore a11y_click_events_have_key_events -->
 <svg
-	on:mousemove={handleMouseMove}
-	on:click={handleMouseClick}
+	onmousemove={handleMouseMove}
+	onclick={handleMouseClick}
 	version="1.1"
 	xmlns="http://www.w3.org/2000/svg"
 	viewBox="0 0 1000 400"

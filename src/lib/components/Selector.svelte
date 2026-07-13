@@ -1,11 +1,21 @@
 <script lang="ts">
-	export let onclick: () => void;
-	export let id: number;
-	export let selected: number;
+	interface Props {
+		onclick: () => void;
+		id: number;
+		selected: number;
+		children?: import('svelte').Snippet;
+	}
+
+	let {
+		onclick,
+		id,
+		selected,
+		children
+	}: Props = $props();
 </script>
 
-<button on:click={onclick} class:selected={selected === id}>
-	<slot />
+<button {onclick} class:selected={selected === id}>
+	{@render children?.()}
 </button>
 
 <style lang="scss">

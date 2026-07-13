@@ -4,7 +4,11 @@
 
 	import type { Pic } from './types';
 
-	export let pics: Pic[];
+	interface Props {
+		pics: Pic[];
+	}
+
+	let { pics }: Props = $props();
 </script>
 
 <div class="carousel">
@@ -18,7 +22,7 @@
 			pauseOnFocus={true}
 		>
 			{#each pics as pic}
-				<div class="image" style="background-image: url({pic.attributes.url});" />
+				<div class="image" style="background-image: url({pic.attributes.url});"></div>
 			{/each}
 		</Carousel>
 		<a class="hovered" href="/fotos">

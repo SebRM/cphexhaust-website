@@ -1,12 +1,16 @@
 <script lang="ts">
 	import EdJsParser from '../EdJsParser.svelte';
 
-	export let overskrift: string;
-	export let data: {
+	interface Props {
+		overskrift: string;
+		data: {
 		time: number;
 		blocks: { type: string; data: object }[];
 		version: string;
 	};
+	}
+
+	let { overskrift, data }: Props = $props();
 </script>
 
 <div class="banner">

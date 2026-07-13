@@ -3,7 +3,11 @@
 	import PhotoCarousel from './PhotoCarousel.svelte';
 	import type { Pic } from './types';
 
-	export let pics: Pic[];
+	interface Props {
+		pics: Pic[];
+	}
+
+	let { pics }: Props = $props();
 
 	function shuffleArray(array: Pic[]) {
 		for (let i = array.length - 1; i > 0; i--) {
@@ -11,6 +15,7 @@
 			[array[i], array[j]] = [array[j], array[i]];
 		}
 	}
+	// svelte-ignore state_referenced_locally
 	shuffleArray(pics);
 </script>
 

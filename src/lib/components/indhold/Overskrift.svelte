@@ -1,5 +1,9 @@
 <script lang="ts">
-	export let overskrift: string;
+	interface Props {
+		overskrift: string;
+	}
+
+	let { overskrift }: Props = $props();
 </script>
 
 <h1>{overskrift}</h1>

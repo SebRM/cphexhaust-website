@@ -22,11 +22,15 @@
 		};
 	}
 
-	export let data: {
-		time: number;
-		blocks: { type: string; data: object }[];
-		version: string;
-	};
+	interface Props {
+		data: {
+			time: number;
+			blocks: { type: string; data: object }[];
+			version: string;
+		}
+	}
+
+	let { data }: Props = $props();
 
 	const parser = edjsParser({
 		image: imageParser,
@@ -37,8 +41,8 @@
 		quote: quoteParser,
 		mediaLib: () => '',
 	});
-	let htmls: string[];
-	$: htmls = parser.parse(data);
+	let htmls: string[] = $derived(parser.parse(data));
+	
 
 	function imageParser(block: Block) {
 		const d = block.data;

@@ -1,5 +1,6 @@
 <script lang="ts">
-	export let data: {
+	interface Props {
+		data: {
 		__component: string;
 		id: number;
 		Overskrift: string;
@@ -7,11 +8,12 @@
 		Knap: boolean;
 		Knap_link: string;
 	};
+	}
 
-	let bg: HTMLElement;
+	let { data }: Props = $props();
 </script>
 
-<div bind:this={bg} class="background" />
+<div class="background"></div>
 
 <div class="banner">
 	<h1>{data.Overskrift}</h1>

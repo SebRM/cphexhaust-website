@@ -10,20 +10,25 @@
 	import { onMount } from 'svelte';
 	import type { GeoJSONFeature } from 'maplibre-gl';
 
-	export let data: {
-		id: number;
-		__component: string;
-		Mere_info: string;
-		kort: any;
-		ruter: any;
-		bounding_box: any;
-		punkter: { data: any[] };
-	};
+	interface Props {
+		data: {
+			id: number;
+			__component: string;
+			Mere_info: string;
+			kort: any;
+			ruter: any;
+			bounding_box: any;
+			punkter: { data: any[] };
+		};
+	}
 
-	let downloadTrigger: HTMLElement;
-	let layerTrigger: HTMLElement;
+	let { data }: Props = $props();
+
+	let downloadTrigger: HTMLElement | undefined = $state();
+	let layerTrigger: HTMLElement | undefined = $state();
 
 	// Generate points layer
+	// svelte-ignore state_referenced_locally
 	const points = data.punkter.data.map((e) => {
 		return {
 			type: 'feature',
@@ -38,27 +43,30 @@
 		};
 	}) as unknown as GeoJSONFeature[];
 
-	let selectedMap = 0;
+	let selectedMap = $state(0);
 
-	let selectedRoute: number;
-	let route: any;
+	let selectedRoute: number = $state(0);
+	let route: any = $state();
 	let select = (rute: any) => {
 		selectedRoute = rute.id;
 		route = rute.attributes;
 	};
 
+	// svelte-ignore state_referenced_locally
 	select(data.ruter.data[0]);
 
-	let moreInfoVisible = false;
-	let fullscreen = false;
+	let moreInfoVisible = $state(false);
+	let fullscreen = $state(false);
 
-	$: if (fullscreen) {
-		window.scrollTo(0, 0);
-	}
+	$effect(() => {
+		if (fullscreen) {
+			window.scrollTo(0, 0);
+		}
+	});
 
-	let chartCoord: [number, number, number, number] | undefined;
+	let chartCoord: [number, number, number, number] | undefined = $state();
 
-	let moreInfo: HTMLElement;
+	let moreInfo: HTMLElement | undefined = $state();
 
 	// Kommer direkte fra chatten men virker til at downloade filer. 
 	const download = async (type: string) => {
@@ -81,8 +89,10 @@
 	};
 
 	onMount(() => {
-		const child = moreInfo.firstChild as HTMLElement;
-		const moreInfoHeight = child.clientHeight + 50;
+		if (!moreInfo) return;
+		const childEl = moreInfo.firstChild as HTMLElement | null;
+		if (!childEl) return;
+		const moreInfoHeight = childEl.clientHeight + 50;
 		document.documentElement.style.setProperty('--max-height', `${moreInfoHeight}px`);
 	});
 </script>
@@ -103,13 +113,13 @@
 		<button class="download" bind:this={downloadTrigger}>
 			<span class="material-icons-round"> download </span>
 			<Dropdown bind:trigger={downloadTrigger}>
-				<button class="d-opts" on:click={async () => await download('GPX')}>
+				<button class="d-opts" onclick={async () => await download('GPX')}>
 					<span class="material-icons-round">route</span>GPX
 				</button>
-				<button class="d-opts" on:click={async () => await download('KML')}>
+				<button class="d-opts" onclick={async () => await download('KML')}>
 					<span class="material-icons-round">public</span>KML
 				</button>
-				<button class="d-opts" on:click={async () => await download('PDF')}>
+				<button class="d-opts" onclick={async () => await download('PDF')}>
 					<span class="material-icons-round">description</span>PDF
 				</button>
 			</Dropdown>
@@ -119,10 +129,10 @@
 		</button>
 		<Dropdown bind:trigger={layerTrigger}>
 			{#each data.kort.data as map, i (i)}
-				<button on:click={() => (selectedMap = i)} class="d-opts">{map.attributes.Navn}</button>
+				<button onclick={() => (selectedMap = i)} class="d-opts">{map.attributes.Navn}</button>
 			{/each}
 		</Dropdown>
-		<button on:click={() => (fullscreen = !fullscreen)}>
+		<button onclick={() => (fullscreen = !fullscreen)}>
 			<span class="material-icons-round"> {fullscreen ? 'fullscreen_exit' : 'fullscreen'} </span>
 		</button>
 	</div>
@@ -141,7 +151,7 @@
 		<span>{Math.round(route.distance)} m</span>
 		<span class="material-symbols-rounded" title="Stigning">elevation</span>
 		<span>{Math.round(route.elevation)} m</span>
-		<button class:visible={moreInfoVisible} on:click={() => (moreInfoVisible = !moreInfoVisible)}
+		<button class:visible={moreInfoVisible} onclick={() => (moreInfoVisible = !moreInfoVisible)}
 			><span class="material-icons-round"
 				>{#if !moreInfoVisible}help{:else}arrow_forward_ios{/if}</span
 			></button
@@ -171,7 +181,9 @@
 		background-color: var(--theme-light);
 		display: flex;
 		align-items: center;
+	}
 
+	@mixin bar-buttons {
 		button {
 			display: flex;
 			align-items: center;
@@ -188,6 +200,7 @@
 
 		.top-bar {
 			@include bar;
+			@include bar-buttons;
 			border-radius: $border-radius $border-radius 0 0;
 
 			button {
@@ -217,6 +230,7 @@
 
 		.info-bar {
 			@include bar;
+			@include bar-buttons;
 
 			gap: 0.2rem;
 

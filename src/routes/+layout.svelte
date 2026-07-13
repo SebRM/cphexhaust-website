@@ -3,7 +3,12 @@
 	import Footer from '$lib/components/Footer.svelte';
 	import type { LayoutData } from './$types';
 
-	export let data: LayoutData;
+	interface Props {
+		data: LayoutData;
+		children?: import('svelte').Snippet;
+	}
+
+	let { data, children }: Props = $props();
 </script>
 
 <svelte:head>
@@ -16,7 +21,7 @@
 
 <div class="container">
 	<Header data={data.headerData} />
-	<slot />
+	{@render children?.()}
 	<Footer data={data.footerData} />
 </div>
 

@@ -1,9 +1,15 @@
+<!-- @migration-task Error while migrating Svelte code: Can't migrate code with afterUpdate. Please migrate by hand. -->
 <script lang="ts">
-	import { onMount, afterUpdate } from 'svelte';
+	import { onMount } from 'svelte';
+
+	interface Props {
+		trigger: HTMLElement;
+		children: any;
+	}
 
 	let dropdown: HTMLElement;
-	export let trigger: HTMLElement;
-	let isOpen = false;
+	let { trigger = $bindable(), children }: Props = $props();
+	let isOpen = $state(false);
 
 	onMount(() => {
 		function handleClick(event: MouseEvent): void {
@@ -21,6 +27,12 @@
 		}
 
 		document.addEventListener('click', handleClick);
+		window.addEventListener('resize', positionDropdown);
+
+		return () => {
+			document.removeEventListener('click', handleClick);
+			window.removeEventListener('resize', positionDropdown);
+		};
 	});
 
 	function handleDropdownClick(event: MouseEvent): void {
@@ -44,18 +56,25 @@
 		}
 	}
 
-	afterUpdate(positionDropdown);
+	// Reactive positioning: run when `isOpen`, `trigger` or `dropdown` change.
+	$effect(() => {
+			if (isOpen && trigger && dropdown) {
+				positionDropdown();
+			}
+		}
+	)
 </script>
 
-<!-- svelte-ignore a11y-no-static-element-interactions -->
-<!-- svelte-ignore a11y-click-events-have-key-events -->
+
+<!-- svelte-ignore a11y_click_events_have_key_events -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
 	class="dropdown-content"
 	bind:this={dropdown}
 	style="display: {isOpen ? 'flex' : 'none'}"
-	on:click={handleDropdownClick}
+	onclick={handleDropdownClick}
 >
-	<slot />
+	{@render children?.()}
 </div>
 
 <style>
