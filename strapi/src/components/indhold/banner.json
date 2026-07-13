@@ -1,18 +1,18 @@
 {
-  "collectionName": "components_indhold_banners",
-  "info": {
-    "displayName": "Banner",
-    "icon": "quote",
-    "description": ""
-  },
-  "options": {},
-  "attributes": {
-    "Overskrift": {
-      "type": "string",
-      "required": true
-    },
-    "Tekst": {
-      "type": "richtext"
-    }
-  }
+	"collectionName": "components_indhold_banners",
+	"info": {
+		"displayName": "Banner",
+		"icon": "quote",
+		"description": ""
+	},
+	"options": {},
+	"attributes": {
+		"Overskrift": {
+			"type": "string",
+			"required": true
+		},
+		"Tekst": {
+			"type": "richtext"
+		}
+	}
 }

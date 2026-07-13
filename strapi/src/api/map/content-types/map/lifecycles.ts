@@ -18,5 +18,5 @@ export default {
 				console.log('Error during map upload: ', error);
 			}
 		}
-	},
+	}
 };

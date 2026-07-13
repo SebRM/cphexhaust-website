@@ -14,13 +14,7 @@
 <div class="carousel">
 	{#if browser}
 		<!-- Sadly the carousel cannot server render because it uses the ResizeObserver API and I cannot figure out how to make the component use the nodejs polyfill on the server. -->
-		<Carousel
-			dots={false}
-			autoplay={true}
-			autoplayDuration={3000}
-			autoplayProgressVisible={true}
-			pauseOnFocus={true}
-		>
+		<Carousel dots={false} autoplay={true} autoplayDuration={3000} autoplayProgressVisible={true} pauseOnFocus={true}>
 			{#each pics as pic}
 				<div class="image" style="background-image: url({pic.attributes.url});"></div>
 			{/each}

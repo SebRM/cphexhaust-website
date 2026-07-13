@@ -8,9 +8,7 @@ const routeParser = async (
 	calculate = true
 ) => {
 	if (displayTrack.type !== 'Feature' || displayTrack.geometry.type !== 'LineString')
-		throw Error(
-			`Invalid route file, feature is not of type LineString, rather ${displayTrack.geometry.type}`
-		);
+		throw Error(`Invalid route file, feature is not of type LineString, rather ${displayTrack.geometry.type}`);
 
 	// If calculate is false, skip elevation and distance calculation and return only start and finish point.
 	if (!calculate) {
@@ -20,8 +18,8 @@ const routeParser = async (
 		return {
 			displayTrack: displayTrack,
 			startPoint: displayTrack.geometry.coordinates[0],
-			finishPoint: displayTrack.geometry.coordinates[displayTrack.geometry.coordinates.length - 1],
-		}
+			finishPoint: displayTrack.geometry.coordinates[displayTrack.geometry.coordinates.length - 1]
+		};
 	}
 
 	// The input LineString
@@ -57,7 +55,7 @@ const routeParser = async (
 			coords.push([
 				interpolatedPoint.geometry.coordinates[0],
 				interpolatedPoint.geometry.coordinates[1],
-				cummulativeLength + j,
+				cummulativeLength + j
 			]);
 		}
 
@@ -76,7 +74,7 @@ const routeParser = async (
 	// The output LineString, to become dataTrack.
 	const newLine: LineString = {
 		type: 'LineString',
-		coordinates: [],
+		coordinates: []
 	};
 
 	// Counter for total ascent.
@@ -111,12 +109,7 @@ const routeParser = async (
 
 			// If point is a data point, add coords, elevation and cummulative length to newLine.
 			if ((i + j) % ascentPointsPerDataPoint === 0) {
-				newLine.coordinates.push([
-					coords[i + j][0],
-					coords[i + j][1],
-					elevations[j],
-					coords[i + j][2],
-				]);
+				newLine.coordinates.push([coords[i + j][0], coords[i + j][1], elevations[j], coords[i + j][2]]);
 			}
 		}
 	}
@@ -124,7 +117,7 @@ const routeParser = async (
 	const dataTrack: Feature = {
 		type: 'Feature',
 		properties: {},
-		geometry: newLine,
+		geometry: newLine
 	};
 
 	return {
@@ -133,7 +126,7 @@ const routeParser = async (
 		distance: coords[coords.length - 1][2],
 		elevation: totalAscent,
 		displayTrack: displayTrack,
-		dataTrack: dataTrack,
+		dataTrack: dataTrack
 	};
 };
 
@@ -143,9 +136,7 @@ export default routeParser;
 // Make sure SDFI_USR and SDFI_PWD env variables are set.
 async function fetchElevations(pointString: string) {
 	// Base url.
-	const url = new URL(
-		'https://services.datafordeler.dk/DHMTerraen/DHMKoter/1.0.0/GEOREST/HentKoter'
-	);
+	const url = new URL('https://services.datafordeler.dk/DHMTerraen/DHMKoter/1.0.0/GEOREST/HentKoter');
 
 	// Add params.
 	url.searchParams.append('username', process.env.SDFI_USR);
@@ -158,12 +149,9 @@ async function fetchElevations(pointString: string) {
 	// Get the response, convert to json and get the kote.
 	// TODO: Implement error handling.
 	const res = await fetch(url);
-	if (!res.ok)
-		console.log(res.status, res.statusText, await res.text(), '- function failed:', pointString);
+	if (!res.ok) console.log(res.status, res.statusText, await res.text(), '- function failed:', pointString);
 	const json = await res.json();
-	return json['HentKoterRespons']['data'].map(
-		(d: { geop: string; kote: number }) => d.kote
-	) as number[];
+	return json['HentKoterRespons']['data'].map((d: { geop: string; kote: number }) => d.kote) as number[];
 }
 
 // TODO: Refactor code to use GraphQL API DHMHoejdekurver_Referencekurve0_25 using geometric filtering of the whole route as a LineString, like:

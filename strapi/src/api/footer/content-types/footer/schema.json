@@ -1,45 +1,45 @@
 {
-  "kind": "singleType",
-  "collectionName": "footers",
-  "info": {
-    "singularName": "footer",
-    "pluralName": "footers",
-    "displayName": "Footer",
-    "description": ""
-  },
-  "options": {
-    "draftAndPublish": true
-  },
-  "pluginOptions": {},
-  "attributes": {
-    "Kolonne_1": {
-      "type": "richtext"
-    },
-    "Kolonne_2": {
-      "type": "richtext"
-    },
-    "Kolonne_3": {
-      "type": "richtext"
-    },
-    "Overskrift_1": {
-      "type": "string"
-    },
-    "Overskrift_2": {
-      "type": "string"
-    },
-    "Overskrift_3": {
-      "type": "string"
-    },
-    "Bundtekst": {
-      "type": "string"
-    },
-    "Sponsorer": {
-      "type": "relation",
-      "relation": "oneToMany",
-      "target": "api::sponsor.sponsor"
-    },
-    "Sponsoroverskrift": {
-      "type": "string"
-    }
-  }
+	"kind": "singleType",
+	"collectionName": "footers",
+	"info": {
+		"singularName": "footer",
+		"pluralName": "footers",
+		"displayName": "Footer",
+		"description": ""
+	},
+	"options": {
+		"draftAndPublish": true
+	},
+	"pluginOptions": {},
+	"attributes": {
+		"Kolonne_1": {
+			"type": "richtext"
+		},
+		"Kolonne_2": {
+			"type": "richtext"
+		},
+		"Kolonne_3": {
+			"type": "richtext"
+		},
+		"Overskrift_1": {
+			"type": "string"
+		},
+		"Overskrift_2": {
+			"type": "string"
+		},
+		"Overskrift_3": {
+			"type": "string"
+		},
+		"Bundtekst": {
+			"type": "string"
+		},
+		"Sponsorer": {
+			"type": "relation",
+			"relation": "oneToMany",
+			"target": "api::sponsor.sponsor"
+		},
+		"Sponsoroverskrift": {
+			"type": "string"
+		}
+	}
 }

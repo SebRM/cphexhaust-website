@@ -32,10 +32,8 @@ export interface AdminPermission extends Schema.CollectionType {
 		role: Attribute.Relation<'admin::permission', 'manyToOne', 'admin::role'>;
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
-		createdBy: Attribute.Relation<'admin::permission', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
-		updatedBy: Attribute.Relation<'admin::permission', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
+		createdBy: Attribute.Relation<'admin::permission', 'oneToOne', 'admin::user'> & Attribute.Private;
+		updatedBy: Attribute.Relation<'admin::permission', 'oneToOne', 'admin::user'> & Attribute.Private;
 	};
 }
 
@@ -174,10 +172,8 @@ export interface AdminApiToken extends Schema.CollectionType {
 		lifespan: Attribute.BigInteger;
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
-		createdBy: Attribute.Relation<'admin::api-token', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
-		updatedBy: Attribute.Relation<'admin::api-token', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
+		createdBy: Attribute.Relation<'admin::api-token', 'oneToOne', 'admin::user'> & Attribute.Private;
+		updatedBy: Attribute.Relation<'admin::api-token', 'oneToOne', 'admin::user'> & Attribute.Private;
 	};
 }
 
@@ -207,10 +203,8 @@ export interface AdminApiTokenPermission extends Schema.CollectionType {
 		token: Attribute.Relation<'admin::api-token-permission', 'manyToOne', 'admin::api-token'>;
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
-		createdBy: Attribute.Relation<'admin::api-token-permission', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
-		updatedBy: Attribute.Relation<'admin::api-token-permission', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
+		createdBy: Attribute.Relation<'admin::api-token-permission', 'oneToOne', 'admin::user'> & Attribute.Private;
+		updatedBy: Attribute.Relation<'admin::api-token-permission', 'oneToOne', 'admin::user'> & Attribute.Private;
 	};
 }
 
@@ -249,19 +243,13 @@ export interface AdminTransferToken extends Schema.CollectionType {
 				minLength: 1;
 			}>;
 		lastUsedAt: Attribute.DateTime;
-		permissions: Attribute.Relation<
-			'admin::transfer-token',
-			'oneToMany',
-			'admin::transfer-token-permission'
-		>;
+		permissions: Attribute.Relation<'admin::transfer-token', 'oneToMany', 'admin::transfer-token-permission'>;
 		expiresAt: Attribute.DateTime;
 		lifespan: Attribute.BigInteger;
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
-		createdBy: Attribute.Relation<'admin::transfer-token', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
-		updatedBy: Attribute.Relation<'admin::transfer-token', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
+		createdBy: Attribute.Relation<'admin::transfer-token', 'oneToOne', 'admin::user'> & Attribute.Private;
+		updatedBy: Attribute.Relation<'admin::transfer-token', 'oneToOne', 'admin::user'> & Attribute.Private;
 	};
 }
 
@@ -288,17 +276,11 @@ export interface AdminTransferTokenPermission extends Schema.CollectionType {
 			Attribute.SetMinMaxLength<{
 				minLength: 1;
 			}>;
-		token: Attribute.Relation<
-			'admin::transfer-token-permission',
-			'manyToOne',
-			'admin::transfer-token'
-		>;
+		token: Attribute.Relation<'admin::transfer-token-permission', 'manyToOne', 'admin::transfer-token'>;
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
-		createdBy: Attribute.Relation<'admin::transfer-token-permission', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
-		updatedBy: Attribute.Relation<'admin::transfer-token-permission', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
+		createdBy: Attribute.Relation<'admin::transfer-token-permission', 'oneToOne', 'admin::user'> & Attribute.Private;
+		updatedBy: Attribute.Relation<'admin::transfer-token-permission', 'oneToOne', 'admin::user'> & Attribute.Private;
 	};
 }
 
@@ -334,8 +316,7 @@ export interface PluginUploadFile extends Schema.CollectionType {
 		provider: Attribute.String & Attribute.Required;
 		provider_metadata: Attribute.JSON;
 		related: Attribute.Relation<'plugin::upload.file', 'morphToMany'>;
-		folder: Attribute.Relation<'plugin::upload.file', 'manyToOne', 'plugin::upload.folder'> &
-			Attribute.Private;
+		folder: Attribute.Relation<'plugin::upload.file', 'manyToOne', 'plugin::upload.folder'> & Attribute.Private;
 		folderPath: Attribute.String &
 			Attribute.Required &
 			Attribute.Private &
@@ -344,10 +325,8 @@ export interface PluginUploadFile extends Schema.CollectionType {
 			}>;
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
-		createdBy: Attribute.Relation<'plugin::upload.file', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
-		updatedBy: Attribute.Relation<'plugin::upload.file', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
+		createdBy: Attribute.Relation<'plugin::upload.file', 'oneToOne', 'admin::user'> & Attribute.Private;
+		updatedBy: Attribute.Relation<'plugin::upload.file', 'oneToOne', 'admin::user'> & Attribute.Private;
 	};
 }
 
@@ -383,10 +362,8 @@ export interface PluginUploadFolder extends Schema.CollectionType {
 			}>;
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
-		createdBy: Attribute.Relation<'plugin::upload.folder', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
-		updatedBy: Attribute.Relation<'plugin::upload.folder', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
+		createdBy: Attribute.Relation<'plugin::upload.folder', 'oneToOne', 'admin::user'> & Attribute.Private;
+		updatedBy: Attribute.Relation<'plugin::upload.folder', 'oneToOne', 'admin::user'> & Attribute.Private;
 	};
 }
 
@@ -419,10 +396,8 @@ export interface PluginI18NLocale extends Schema.CollectionType {
 		code: Attribute.String & Attribute.Unique;
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
-		createdBy: Attribute.Relation<'plugin::i18n.locale', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
-		updatedBy: Attribute.Relation<'plugin::i18n.locale', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
+		createdBy: Attribute.Relation<'plugin::i18n.locale', 'oneToOne', 'admin::user'> & Attribute.Private;
+		updatedBy: Attribute.Relation<'plugin::i18n.locale', 'oneToOne', 'admin::user'> & Attribute.Private;
 	};
 }
 
@@ -445,24 +420,12 @@ export interface PluginUsersPermissionsPermission extends Schema.CollectionType 
 	};
 	attributes: {
 		action: Attribute.String & Attribute.Required;
-		role: Attribute.Relation<
-			'plugin::users-permissions.permission',
-			'manyToOne',
-			'plugin::users-permissions.role'
-		>;
+		role: Attribute.Relation<'plugin::users-permissions.permission', 'manyToOne', 'plugin::users-permissions.role'>;
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
-		createdBy: Attribute.Relation<
-			'plugin::users-permissions.permission',
-			'oneToOne',
-			'admin::user'
-		> &
+		createdBy: Attribute.Relation<'plugin::users-permissions.permission', 'oneToOne', 'admin::user'> &
 			Attribute.Private;
-		updatedBy: Attribute.Relation<
-			'plugin::users-permissions.permission',
-			'oneToOne',
-			'admin::user'
-		> &
+		updatedBy: Attribute.Relation<'plugin::users-permissions.permission', 'oneToOne', 'admin::user'> &
 			Attribute.Private;
 	};
 }
@@ -497,17 +460,11 @@ export interface PluginUsersPermissionsRole extends Schema.CollectionType {
 			'oneToMany',
 			'plugin::users-permissions.permission'
 		>;
-		users: Attribute.Relation<
-			'plugin::users-permissions.role',
-			'oneToMany',
-			'plugin::users-permissions.user'
-		>;
+		users: Attribute.Relation<'plugin::users-permissions.role', 'oneToMany', 'plugin::users-permissions.user'>;
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
-		createdBy: Attribute.Relation<'plugin::users-permissions.role', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
-		updatedBy: Attribute.Relation<'plugin::users-permissions.role', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
+		createdBy: Attribute.Relation<'plugin::users-permissions.role', 'oneToOne', 'admin::user'> & Attribute.Private;
+		updatedBy: Attribute.Relation<'plugin::users-permissions.role', 'oneToOne', 'admin::user'> & Attribute.Private;
 	};
 }
 
@@ -546,17 +503,11 @@ export interface PluginUsersPermissionsUser extends Schema.CollectionType {
 		confirmationToken: Attribute.String & Attribute.Private;
 		confirmed: Attribute.Boolean & Attribute.DefaultTo<false>;
 		blocked: Attribute.Boolean & Attribute.DefaultTo<false>;
-		role: Attribute.Relation<
-			'plugin::users-permissions.user',
-			'manyToOne',
-			'plugin::users-permissions.role'
-		>;
+		role: Attribute.Relation<'plugin::users-permissions.user', 'manyToOne', 'plugin::users-permissions.role'>;
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
-		createdBy: Attribute.Relation<'plugin::users-permissions.user', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
-		updatedBy: Attribute.Relation<'plugin::users-permissions.user', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
+		createdBy: Attribute.Relation<'plugin::users-permissions.user', 'oneToOne', 'admin::user'> & Attribute.Private;
+		updatedBy: Attribute.Relation<'plugin::users-permissions.user', 'oneToOne', 'admin::user'> & Attribute.Private;
 	};
 }
 
@@ -584,10 +535,8 @@ export interface ApiFooterFooter extends Schema.SingleType {
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
 		publishedAt: Attribute.DateTime;
-		createdBy: Attribute.Relation<'api::footer.footer', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
-		updatedBy: Attribute.Relation<'api::footer.footer', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
+		createdBy: Attribute.Relation<'api::footer.footer', 'oneToOne', 'admin::user'> & Attribute.Private;
+		updatedBy: Attribute.Relation<'api::footer.footer', 'oneToOne', 'admin::user'> & Attribute.Private;
 	};
 }
 
@@ -639,10 +588,8 @@ export interface ApiNavigationNavigation extends Schema.SingleType {
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
 		publishedAt: Attribute.DateTime;
-		createdBy: Attribute.Relation<'api::navigation.navigation', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
-		updatedBy: Attribute.Relation<'api::navigation.navigation', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
+		createdBy: Attribute.Relation<'api::navigation.navigation', 'oneToOne', 'admin::user'> & Attribute.Private;
+		updatedBy: Attribute.Relation<'api::navigation.navigation', 'oneToOne', 'admin::user'> & Attribute.Private;
 	};
 }
 
@@ -742,10 +689,8 @@ export interface ApiRouteRoute extends Schema.CollectionType {
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
 		publishedAt: Attribute.DateTime;
-		createdBy: Attribute.Relation<'api::route.route', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
-		updatedBy: Attribute.Relation<'api::route.route', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
+		createdBy: Attribute.Relation<'api::route.route', 'oneToOne', 'admin::user'> & Attribute.Private;
+		updatedBy: Attribute.Relation<'api::route.route', 'oneToOne', 'admin::user'> & Attribute.Private;
 	};
 }
 
@@ -766,10 +711,8 @@ export interface ApiSponsorSponsor extends Schema.CollectionType {
 		createdAt: Attribute.DateTime;
 		updatedAt: Attribute.DateTime;
 		publishedAt: Attribute.DateTime;
-		createdBy: Attribute.Relation<'api::sponsor.sponsor', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
-		updatedBy: Attribute.Relation<'api::sponsor.sponsor', 'oneToOne', 'admin::user'> &
-			Attribute.Private;
+		createdBy: Attribute.Relation<'api::sponsor.sponsor', 'oneToOne', 'admin::user'> & Attribute.Private;
+		updatedBy: Attribute.Relation<'api::sponsor.sponsor', 'oneToOne', 'admin::user'> & Attribute.Private;
 	};
 }
 

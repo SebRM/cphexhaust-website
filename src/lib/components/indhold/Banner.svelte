@@ -4,10 +4,10 @@
 	interface Props {
 		overskrift: string;
 		data: {
-		time: number;
-		blocks: { type: string; data: object }[];
-		version: string;
-	};
+			time: number;
+			blocks: { type: string; data: object }[];
+			version: string;
+		};
 	}
 
 	let { overskrift, data }: Props = $props();

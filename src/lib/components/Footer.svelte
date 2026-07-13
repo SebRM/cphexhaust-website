@@ -3,16 +3,16 @@
 
 	interface Props {
 		data: {
-		Overskrift_1: string;
-		Overskrift_2: string;
-		Overskrift_3: string;
-		Kolonne_1: string;
-		Kolonne_2: string;
-		Kolonne_3: string;
-		Bundtekst: string;
-		Sponsoroverskrift: string;
-		Sponsorer: any;
-	};
+			Overskrift_1: string;
+			Overskrift_2: string;
+			Overskrift_3: string;
+			Kolonne_1: string;
+			Kolonne_2: string;
+			Kolonne_3: string;
+			Bundtekst: string;
+			Sponsoroverskrift: string;
+			Sponsorer: any;
+		};
 	}
 
 	let { data }: Props = $props();
@@ -21,15 +21,15 @@
 <footer>
 	<div class="sponsors">
 		{#if data.Sponsoroverskrift !== null}
-		<div class="sponsors-h">
-			<h2>{data.Sponsoroverskrift}</h2>
-		</div>
+			<div class="sponsors-h">
+				<h2>{data.Sponsoroverskrift}</h2>
+			</div>
 		{/if}
 		<div class="sponsor-items">
 			{#each data.Sponsorer.data as i}
 				<div class="item">
 					<a href={i.attributes.Link}>
-						<img src={i.attributes.Logo.data.attributes.url} alt={i.attributes.Sponsornavn}>
+						<img src={i.attributes.Logo.data.attributes.url} alt={i.attributes.Sponsornavn} />
 					</a>
 				</div>
 			{/each}
@@ -79,7 +79,7 @@
 			h2 {
 				color: black;
 				font-size: 1.5rem;
-				margin-bottom: 0
+				margin-bottom: 0;
 			}
 		}
 

@@ -3,15 +3,15 @@
 
 	interface Props {
 		data: {
-		fb: string;
-		fbTooltip: string;
-		st: string;
-		stTooltip: string;
-		pages: {
-			title: string;
-			url: string;
-		}[];
-	};
+			fb: string;
+			fbTooltip: string;
+			st: string;
+			stTooltip: string;
+			pages: {
+				title: string;
+				url: string;
+			}[];
+		};
 	}
 
 	let { data }: Props = $props();
@@ -198,7 +198,9 @@
 					transform: translate(-50%, -50%);
 					z-index: 10;
 					opacity: 0;
-					transition: opacity 0.2s, filter 0.4s;
+					transition:
+						opacity 0.2s,
+						filter 0.4s;
 					filter: none;
 				}
 
@@ -210,7 +212,9 @@
 
 				&:active::before {
 					opacity: 1;
-					transition: opacity 0.05s, filter 0.1s;
+					transition:
+						opacity 0.05s,
+						filter 0.1s;
 					filter: blur(3rem);
 					width: calc(60% + 6rem);
 					height: calc(70% + 3rem);

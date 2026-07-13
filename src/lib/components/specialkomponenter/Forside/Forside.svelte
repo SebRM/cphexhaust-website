@@ -1,13 +1,13 @@
 <script lang="ts">
 	interface Props {
 		data: {
-		__component: string;
-		id: number;
-		Overskrift: string;
-		Underoverskrift: string;
-		Knap: boolean;
-		Knap_link: string;
-	};
+			__component: string;
+			id: number;
+			Overskrift: string;
+			Underoverskrift: string;
+			Knap: boolean;
+			Knap_link: string;
+		};
 	}
 
 	let { data }: Props = $props();
@@ -18,9 +18,9 @@
 <div class="banner">
 	<h1>{data.Overskrift}</h1>
 	{#if data.Knap}
-	<a href={data.Knap_link} class="action-btn">👉  {data.Underoverskrift}  👈</a>
+		<a href={data.Knap_link} class="action-btn">👉 {data.Underoverskrift} 👈</a>
 	{:else}
-	<h2>{data.Underoverskrift}</h2>
+		<h2>{data.Underoverskrift}</h2>
 	{/if}
 </div>
 
@@ -61,10 +61,10 @@
 			text-decoration: none;
 			padding: 0.4rem 0.8rem 0.6rem;
 			border-radius: 1.2rem;
-			
+
 			&:hover {
-					transform: scale(1.08) !important;
-				}
+				transform: scale(1.08) !important;
+			}
 		}
 	}
 
@@ -99,7 +99,7 @@
 		.background {
 			height: calc(55vh + 25vw);
 		}
-	}	
+	}
 
 	/*@media only screen and (max-height: 500px) {
 		.banner {

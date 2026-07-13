@@ -18,5 +18,5 @@ export default {
 			ctx.status = 404;
 			ctx.body = 'File not found';
 		}
-	},
+	}
 };

@@ -8,9 +8,9 @@ export default ({ env }) => ({
 				uniform: false,
 				serviceAccount: env('GCP_STORAGE_SERVICE_ACCOUNT', {}),
 				baseUrl: 'https://storage.googleapis.com/cet-website-uploads',
-				basePath: 'uploads',
-			},
-		},
-	},
+				basePath: 'uploads'
+			}
+		}
+	}
 	//...
 });

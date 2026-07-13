@@ -1,41 +1,36 @@
 {
-  "collectionName": "components_indhold_tre_kolonners",
-  "info": {
-    "displayName": "tre-kolonner",
-    "icon": "bulletList",
-    "description": ""
-  },
-  "options": {},
-  "attributes": {
-    "Overskrift_1": {
-      "type": "string"
-    },
-    "Overskrift_2": {
-      "type": "string"
-    },
-    "Overskrift_3": {
-      "type": "string"
-    },
-    "Kolonne_1": {
-      "type": "richtext"
-    },
-    "Kolonne_2": {
-      "type": "richtext"
-    },
-    "Kolonne_3": {
-      "type": "richtext"
-    },
-    "Nederst": {
-      "type": "richtext"
-    },
-    "Farve": {
-      "type": "enumeration",
-      "enum": [
-        "Mørkeblå",
-        "Lyseblå",
-        "Orange",
-        "Hvid"
-      ]
-    }
-  }
+	"collectionName": "components_indhold_tre_kolonners",
+	"info": {
+		"displayName": "tre-kolonner",
+		"icon": "bulletList",
+		"description": ""
+	},
+	"options": {},
+	"attributes": {
+		"Overskrift_1": {
+			"type": "string"
+		},
+		"Overskrift_2": {
+			"type": "string"
+		},
+		"Overskrift_3": {
+			"type": "string"
+		},
+		"Kolonne_1": {
+			"type": "richtext"
+		},
+		"Kolonne_2": {
+			"type": "richtext"
+		},
+		"Kolonne_3": {
+			"type": "richtext"
+		},
+		"Nederst": {
+			"type": "richtext"
+		},
+		"Farve": {
+			"type": "enumeration",
+			"enum": ["Mørkeblå", "Lyseblå", "Orange", "Hvid"]
+		}
+	}
 }

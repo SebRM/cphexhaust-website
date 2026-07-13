@@ -1,5 +1,5 @@
 # Use the official alpine linux node image for the latest LTS version.
-FROM node:20.11.0-alpine
+FROM node:26.5.0-alpine
 
 # Create and change to the app directory.
 WORKDIR /usr/src/app

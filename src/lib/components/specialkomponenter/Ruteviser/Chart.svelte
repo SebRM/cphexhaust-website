@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { run } from 'svelte/legacy';
 
-
 	// Define constants.
 	const HEIGHT = 400; // Viewbox height
 	const WIDTH = 1000; // Viewbox width
@@ -103,16 +102,12 @@
 			return (
 				AOX +
 				(c[3] / distance) * CAW +
-				" " +
-				(AED +
-					CAH -
-					((c[2] - minElevation) /
-						(maxElevation - minElevation)) *
-						CAH)
+				' ' +
+				(AED + CAH - ((c[2] - minElevation) / (maxElevation - minElevation)) * CAH)
 			);
 		});
 
-		return `M ${AOX} ${HEIGHT - AOY} L ` + graph.join(" L ") + ` L ${CAW + AOX} ${HEIGHT - AOY}`;
+		return `M ${AOX} ${HEIGHT - AOY} L ` + graph.join(' L ') + ` L ${CAW + AOX} ${HEIGHT - AOY}`;
 	});
 
 	const xMarkers = $derived.by(() => {
@@ -134,7 +129,7 @@
 		const topMarker = Math.round(maxElevation - 0.06 * (maxElevation - minElevation));
 		const yMarkerDiff = Math.round((maxElevation - minElevation) / 15);
 
-		for (let elev = topMarker; elev > minElevation; elev -= yMarkerDiff	) {
+		for (let elev = topMarker; elev > minElevation; elev -= yMarkerDiff) {
 			markers.push({
 				y: AED + CAH * (1 - (elev - minElevation) / (maxElevation - minElevation)),
 				label: elev
@@ -143,7 +138,6 @@
 
 		return markers;
 	});
-
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->

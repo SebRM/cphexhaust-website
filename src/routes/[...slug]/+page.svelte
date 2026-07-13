@@ -35,7 +35,7 @@
 		{:else if i.__component === 'indhold.tre-kolonner'}
 			<TreKolonner data={i} />
 		{:else}
-			<p>WARNING: UNSUPPORTED COMPONENT {i.__component} </p>
+			<p>WARNING: UNSUPPORTED COMPONENT {i.__component}</p>
 		{/if}
 	{/each}
 </main>

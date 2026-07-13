@@ -5,10 +5,10 @@ export default [
 		config: {
 			contentSecurityPolicy: {
 				directives: {
-					'img-src': ['*'],
-				},
-			},
-		},
+					'img-src': ['*']
+				}
+			}
+		}
 	},
 	'strapi::cors',
 	'strapi::poweredBy',
@@ -17,5 +17,5 @@ export default [
 	'strapi::body',
 	'strapi::session',
 	'strapi::favicon',
-	'strapi::public',
+	'strapi::public'
 ];

@@ -3,22 +3,22 @@
 
 	interface Props {
 		data: {
-		__component: string;
-		id: number;
-		Overskrift_1: string;
-		Overskrift_2: string;
-		Overskrift_3: string;
-		Kolonne_1: string;
-		Kolonne_2: string;
-		Kolonne_3: string;
-		Nederst: string;
-		Farve: string;
-	};
+			__component: string;
+			id: number;
+			Overskrift_1: string;
+			Overskrift_2: string;
+			Overskrift_3: string;
+			Kolonne_1: string;
+			Kolonne_2: string;
+			Kolonne_3: string;
+			Nederst: string;
+			Farve: string;
+		};
 	}
 
 	let { data }: Props = $props();
 
-	let bgColor: string = $state("");
+	let bgColor: string = $state('');
 	let textColor = $state('var(--text-color)');
 	// svelte-ignore state_referenced_locally
 	switch (data.Farve) {

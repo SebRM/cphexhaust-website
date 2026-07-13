@@ -6,8 +6,8 @@ export default {
 			handler: 'tile.find',
 			config: {
 				policies: [],
-				middlewares: [],
-			},
-		},
-	],
+				middlewares: []
+			}
+		}
+	]
 };

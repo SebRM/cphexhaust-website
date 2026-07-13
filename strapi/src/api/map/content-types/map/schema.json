@@ -1,57 +1,53 @@
 {
-  "kind": "collectionType",
-  "collectionName": "maps",
-  "info": {
-    "singularName": "map",
-    "pluralName": "maps",
-    "displayName": "Kort",
-    "description": ""
-  },
-  "options": {
-    "draftAndPublish": true
-  },
-  "pluginOptions": {},
-  "attributes": {
-    "Navn": {
-      "type": "string",
-      "required": true
-    },
-    "Billede": {
-      "type": "media",
-      "multiple": false,
-      "required": false,
-      "allowedTypes": [
-        "images"
-      ]
-    },
-    "Worldfile": {
-      "type": "media",
-      "multiple": false,
-      "required": false,
-      "allowedTypes": [
-        "files"
-      ]
-    },
-    "XYZ": {
-      "type": "string"
-    },
-    "minZoom": {
-      "type": "integer",
-      "required": true,
-      "default": 0
-    },
-    "maxZoom": {
-      "type": "integer",
-      "default": 20,
-      "required": true
-    },
-    "tileSize": {
-      "default": 256,
-      "required": true,
-      "type": "integer"
-    },
-    "bounds": {
-      "type": "json"
-    }
-  }
+	"kind": "collectionType",
+	"collectionName": "maps",
+	"info": {
+		"singularName": "map",
+		"pluralName": "maps",
+		"displayName": "Kort",
+		"description": ""
+	},
+	"options": {
+		"draftAndPublish": true
+	},
+	"pluginOptions": {},
+	"attributes": {
+		"Navn": {
+			"type": "string",
+			"required": true
+		},
+		"Billede": {
+			"type": "media",
+			"multiple": false,
+			"required": false,
+			"allowedTypes": ["images"]
+		},
+		"Worldfile": {
+			"type": "media",
+			"multiple": false,
+			"required": false,
+			"allowedTypes": ["files"]
+		},
+		"XYZ": {
+			"type": "string"
+		},
+		"minZoom": {
+			"type": "integer",
+			"required": true,
+			"default": 0
+		},
+		"maxZoom": {
+			"type": "integer",
+			"default": 20,
+			"required": true
+		},
+		"tileSize": {
+			"default": 256,
+			"required": true,
+			"type": "integer"
+		},
+		"bounds": {
+			"type": "json"
+		}
+	}
 }

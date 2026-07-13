@@ -27,7 +27,7 @@
 			time: number;
 			blocks: { type: string; data: object }[];
 			version: string;
-		}
+		};
 	}
 
 	let { data }: Props = $props();
@@ -39,10 +39,9 @@
 		warning: warningParser,
 		table: tableParser,
 		quote: quoteParser,
-		mediaLib: () => '',
+		mediaLib: () => ''
 	});
 	let htmls: string[] = $derived(parser.parse(data));
-	
 
 	function imageParser(block: Block) {
 		const d = block.data;
@@ -66,9 +65,7 @@
 	}
 
 	function warningParser(block: Block) {
-		return `<p><span class="warning">${block.data.title?.toUpperCase()}: </span>${
-			block.data.message
-		}</p>`;
+		return `<p><span class="warning">${block.data.title?.toUpperCase()}: </span>${block.data.message}</p>`;
 	}
 
 	function quoteParser(block: Block) {

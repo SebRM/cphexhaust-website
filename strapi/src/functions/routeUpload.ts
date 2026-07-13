@@ -27,12 +27,12 @@ const routeUpload = async (data) => {
 	}
 
 	const newData = await routeParser(
-		geojson.features[0] as Feature, 
-		data.meter_pr_punkt, 
-		data.stigningspunkter_pr_datapunkt, 
+		geojson.features[0] as Feature,
+		data.meter_pr_punkt,
+		data.stigningspunkter_pr_datapunkt,
 		data.calculate
 	);
-	
+
 	return { ...data, ...newData };
 };
 
@@ -59,7 +59,7 @@ const to = async (format: 'kml' | 'gpx', geojson: FeatureCollection, name: strin
 	const str = tofile(geojson);
 	// Create blob from the string
 	const file = new Blob([str], {
-		type: 'application/' + format === 'kml' ? 'vnd.google-earth.kml+xml' : 'gpx+xml',
+		type: 'application/' + format === 'kml' ? 'vnd.google-earth.kml+xml' : 'gpx+xml'
 	});
 
 	// Wrap in form object to send over http
@@ -69,7 +69,7 @@ const to = async (format: 'kml' | 'gpx', geojson: FeatureCollection, name: strin
 	// Upload
 	const res = await fetch(`http://${process.env.HOST}:${process.env.PORT}/api/upload`, {
 		method: 'post',
-		body: form,
+		body: form
 	});
 
 	//console.log(res.body);

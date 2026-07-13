@@ -1,4 +1,3 @@
-<!-- @migration-task Error while migrating Svelte code: Can't migrate code with afterUpdate. Please migrate by hand. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 
@@ -58,13 +57,11 @@
 
 	// Reactive positioning: run when `isOpen`, `trigger` or `dropdown` change.
 	$effect(() => {
-			if (isOpen && trigger && dropdown) {
-				positionDropdown();
-			}
+		if (isOpen && trigger && dropdown) {
+			positionDropdown();
 		}
-	)
+	});
 </script>
-
 
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->

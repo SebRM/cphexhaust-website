@@ -34,12 +34,12 @@
 			type: 'feature',
 			properties: {
 				name: e.attributes.Type,
-				type: e.attributes.Type,
+				type: e.attributes.Type
 			},
 			geometry: {
 				coordinates: [e.attributes.Lon, e.attributes.Lat],
-				type: 'Point',
-			},
+				type: 'Point'
+			}
 		};
 	}) as unknown as GeoJSONFeature[];
 
@@ -68,7 +68,7 @@
 
 	let moreInfo: HTMLElement | undefined = $state();
 
-	// Kommer direkte fra chatten men virker til at downloade filer. 
+	// Kommer direkte fra chatten men virker til at downloade filer.
 	const download = async (type: string) => {
 		const fileUrl = route[type].data.attributes.url;
 
@@ -100,30 +100,28 @@
 <div class="ruteviser">
 	<div class="top-bar" class:fullscreen>
 		{#each data.ruter.data as rute, i (i)}
-			{#if i !== 0} <Divider /> {/if}
-			<Selector
-				id={rute.id}
-				selected={selectedRoute}
-				onclick={() => select(rute)}
-			>
+			{#if i !== 0}
+				<Divider />
+			{/if}
+			<Selector id={rute.id} selected={selectedRoute} onclick={() => select(rute)}>
 				{rute.attributes.Navn}
 			</Selector>
 		{/each}
 
 		<button class="download" bind:this={downloadTrigger}>
 			<span class="material-icons-round"> download </span>
-			<Dropdown bind:trigger={downloadTrigger}>
-				<button class="d-opts" onclick={async () => await download('GPX')}>
-					<span class="material-icons-round">route</span>GPX
-				</button>
-				<button class="d-opts" onclick={async () => await download('KML')}>
-					<span class="material-icons-round">public</span>KML
-				</button>
-				<button class="d-opts" onclick={async () => await download('PDF')}>
-					<span class="material-icons-round">description</span>PDF
-				</button>
-			</Dropdown>
 		</button>
+		<Dropdown bind:trigger={downloadTrigger}>
+			<button class="d-opts" onclick={async () => await download('GPX')}>
+				<span class="material-icons-round">route</span>GPX
+			</button>
+			<button class="d-opts" onclick={async () => await download('KML')}>
+				<span class="material-icons-round">public</span>KML
+			</button>
+			<button class="d-opts" onclick={async () => await download('PDF')}>
+				<span class="material-icons-round">description</span>PDF
+			</button>
+		</Dropdown>
 		<button bind:this={layerTrigger}>
 			<span class="material-icons-round"> layers </span>
 		</button>
@@ -255,12 +253,16 @@
 			max-height: 0;
 			overflow: hidden;
 
-			transition: max-height 300ms, padding 200ms ease-in; /* up */
+			transition:
+				max-height 300ms,
+				padding 200ms ease-in; /* up */
 
 			&.visible {
 				max-height: var(--max-height, 40rem);
 				padding: 0.7rem;
-				transition: max-height 500ms ease-out, padding 300ms; /* down */
+				transition:
+					max-height 500ms ease-out,
+					padding 300ms; /* down */
 			}
 		}
 

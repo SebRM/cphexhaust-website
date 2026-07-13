@@ -54,8 +54,8 @@ async function mapUpload(result) {
 			minZoom,
 			maxZoom,
 			tileSize: 256,
-			XYZ,
-		},
+			XYZ
+		}
 	});
 
 	// Log status.
@@ -68,8 +68,8 @@ async function mapUpload(result) {
 		projectId: '',
 		credentials: JSON.parse(process.env.GCP_STORAGE_SERVICE_ACCOUNT),
 		retryOptions: {
-			maxRetries: 15,
-		},
+			maxRetries: 15
+		}
 	});
 	// GCP Storage bucket name
 	const bucketName = process.env.GCP_STORAGE_BUCKET;
@@ -109,7 +109,7 @@ async function mapUpload(result) {
 								top: padY,
 								bottom: padY,
 								left: padX,
-								right: padX,
+								right: padX
 							})
 							.toBuffer();
 					}
@@ -119,7 +119,7 @@ async function mapUpload(result) {
 							left: left + padX,
 							top: top + padY,
 							width: width,
-							height: height,
+							height: height
 						})
 						.resize(256, 256, { fit: 'fill' })
 						.png()
@@ -128,7 +128,7 @@ async function mapUpload(result) {
 					// Upload to GCP Storage.
 					const file = storage.bucket(bucketName).file(`tile/${result['Navn']}/${z}/${x}-${y}.png`);
 					file.save(tileBuffer, {
-						predefinedAcl: 'publicRead',
+						predefinedAcl: 'publicRead'
 					});
 				} catch (err) {
 					console.log({
@@ -139,7 +139,7 @@ async function mapUpload(result) {
 						left,
 						top,
 						width,
-						height,
+						height
 					});
 				}
 			}
@@ -200,9 +200,7 @@ function getTile(lng: number, lat: number, zoom: number) {
 
 	const latRad = lat * (Math.PI / 180);
 
-	const yTile = Math.floor(
-		(n * (1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI)) / 2
-	);
+	const yTile = Math.floor((n * (1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI)) / 2);
 
 	return { xTile, yTile };
 }

@@ -16,122 +16,105 @@
 		fullscreen: boolean;
 	}
 
-	let {
-		displayTrack,
-		points,
-		current,
-		mapData,
-		bbox,
-		width,
-		height,
-		fullscreen
-	}: Props = $props();
+	let { displayTrack, points, current, mapData, bbox, width, height, fullscreen }: Props = $props();
 
 	let map: Map | undefined = $state();
 
-	let style: StyleSpecification = $derived(
-		{
-			version: 8,
-			glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
-			sources: {
-				rasterMap: {
-					type: 'raster',
-					tiles: [mapData.XYZ],
-					minzoom: mapData.minZoom,
-					maxzoom: mapData.maxZoom,
-					tileSize: mapData.tileSize,
-				},
-				route: {
-					type: 'geojson',
-					data: displayTrack,
-				},
-				points: {
-					type: 'geojson',
-					data: {
-						type: 'FeatureCollection',
-						features: [
-							...points,
-							{
-								type: 'feature',
-								properties: {
-									name: 'Start',
-									type: 'Start',
-								},
-								geometry: {
-									coordinates: (displayTrack.geometry.type === 'LineString'
-										? displayTrack.geometry.coordinates
-										: [])[0],
-									type: 'Point',
-								},
-							},
-							{
-								type: 'feature',
-								properties: {
-									name: 'Mål',
-									type: 'Mål',
-								},
-								geometry: {
-									coordinates: (displayTrack.geometry.type === 'LineString'
-										? displayTrack.geometry.coordinates
-										: [])[
-										(displayTrack.geometry.type === 'LineString'
-											? displayTrack.geometry.coordinates.length
-											: 0) - 1
-									], // this shit is hacked together to get rid of a typescript error. Just gets last coords in the linestring
-									type: 'Point',
-								},
-							},
-						],
-					},
-				},
+	let style: StyleSpecification = $derived({
+		version: 8,
+		glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
+		sources: {
+			rasterMap: {
+				type: 'raster',
+				tiles: [mapData.XYZ],
+				minzoom: mapData.minZoom,
+				maxzoom: mapData.maxZoom,
+				tileSize: mapData.tileSize
 			},
-			layers: [
-				{
-					type: 'background',
-					id: 'background',
-					paint: {
-						'background-color': '#fff',
-					},
+			route: {
+				type: 'geojson',
+				data: displayTrack
+			},
+			points: {
+				type: 'geojson',
+				data: {
+					type: 'FeatureCollection',
+					features: [
+						...points,
+						{
+							type: 'feature',
+							properties: {
+								name: 'Start',
+								type: 'Start'
+							},
+							geometry: {
+								coordinates: (displayTrack.geometry.type === 'LineString' ? displayTrack.geometry.coordinates : [])[0],
+								type: 'Point'
+							}
+						},
+						{
+							type: 'feature',
+							properties: {
+								name: 'Mål',
+								type: 'Mål'
+							},
+							geometry: {
+								coordinates: (displayTrack.geometry.type === 'LineString' ? displayTrack.geometry.coordinates : [])[
+									(displayTrack.geometry.type === 'LineString' ? displayTrack.geometry.coordinates.length : 0) - 1
+								], // this shit is hacked together to get rid of a typescript error. Just gets last coords in the linestring
+								type: 'Point'
+							}
+						}
+					]
+				}
+			}
+		},
+		layers: [
+			{
+				type: 'background',
+				id: 'background',
+				paint: {
+					'background-color': '#fff'
+				}
+			},
+			{
+				type: 'raster',
+				id: 'rasterMap',
+				source: 'rasterMap'
+			},
+			{
+				type: 'line',
+				id: 'route',
+				source: 'route',
+				paint: {
+					'line-color': '#ff0000',
+					'line-width': 6,
+					'line-opacity': 0.6
+				}
+			},
+			{
+				type: 'symbol',
+				id: 'points',
+				source: 'points',
+				layout: {
+					'icon-image': ['get', 'type'],
+					'icon-size': 0.18,
+					'icon-allow-overlap': true,
+					'text-field': ['get', 'name'],
+					'text-anchor': 'bottom',
+					'text-offset': [0, -1],
+					'text-allow-overlap': true
 				},
-				{
-					type: 'raster',
-					id: 'rasterMap',
-					source: 'rasterMap',
-				},
-				{
-					type: 'line',
-					id: 'route',
-					source: 'route',
-					paint: {
-						'line-color': '#ff0000',
-						'line-width': 6,
-						'line-opacity': 0.6,
-					},
-				},
-				{
-					type: 'symbol',
-					id: 'points',
-					source: 'points',
-					layout: {
-						'icon-image': ['get', 'type'],
-						'icon-size': 0.18,
-						'icon-allow-overlap': true,
-						'text-field': ['get', 'name'],
-						'text-anchor': 'bottom',
-						'text-offset': [0, -1],
-						'text-allow-overlap': true,
-					},
-					paint: {
-						'text-halo-color': '#fff',
-						'text-halo-blur': 10,
-						'text-halo-width': 100,
-						'text-color': '#000',
-						'text-opacity': ['interpolate', ['linear'], ['zoom'], 16.5, 0, 17, 1],
-					},
-				},
-			],
-		}
-	);
+				paint: {
+					'text-halo-color': '#fff',
+					'text-halo-blur': 10,
+					'text-halo-width': 100,
+					'text-color': '#000',
+					'text-opacity': ['interpolate', ['linear'], ['zoom'], 16.5, 0, 17, 1]
+				}
+			}
+		]
+	});
 
 	$effect(() => {
 		if (map) {
@@ -184,7 +167,7 @@
 		Stævneplads: '/point-icons/sp.png',
 		Væskepost: '/point-icons/vp.png',
 		Start: '/point-icons/s.png',
-		Mål: '/point-icons/m.png',
+		Mål: '/point-icons/m.png'
 	} as Record<string, string>;
 
 	onMount(() => {
@@ -195,7 +178,7 @@
 			style,
 			container: 'map',
 			maxBounds: bounds,
-			dragRotate: false, // Disable pitch / rotate with right click.
+			dragRotate: false // Disable pitch / rotate with right click.
 		});
 
 		// Disable touch rotation and pitch
@@ -204,15 +187,12 @@
 
 		// Set min zoom when map loads to avoid problem with zoom responsibility if zoomed the wrong way.
 		// Also loads icon images for the points.
-		map.on('load', function () {
+		map.on('load', async function () {
 			if (map) {
 				map.setMinZoom(map.getZoom());
 				for (const imgName in imgs) {
-					map.loadImage(imgs[imgName], (err, img) => {
-						if (err) console.log('POINT IMAGE LOADING ERROR', err);
-						
-						if (map) map.addImage(imgName, img ?? new HTMLImageElement());
-					});
+					const response = await map.loadImage(imgs[imgName]);
+					map.addImage(imgName, response.data);
 				}
 			}
 		});

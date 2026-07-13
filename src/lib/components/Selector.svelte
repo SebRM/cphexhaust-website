@@ -6,12 +6,7 @@
 		children?: import('svelte').Snippet;
 	}
 
-	let {
-		onclick,
-		id,
-		selected,
-		children
-	}: Props = $props();
+	let { onclick, id, selected, children }: Props = $props();
 </script>
 
 <button {onclick} class:selected={selected === id}>

@@ -1,25 +1,25 @@
 {
-  "collectionName": "components_specialkomponenter_forsides",
-  "info": {
-    "displayName": "Forside",
-    "icon": "house",
-    "description": ""
-  },
-  "options": {},
-  "attributes": {
-    "Overskrift": {
-      "type": "string"
-    },
-    "Underoverskrift": {
-      "type": "string"
-    },
-    "Knap": {
-      "type": "boolean",
-      "default": false,
-      "required": true
-    },
-    "Knap_link": {
-      "type": "string"
-    }
-  }
+	"collectionName": "components_specialkomponenter_forsides",
+	"info": {
+		"displayName": "Forside",
+		"icon": "house",
+		"description": ""
+	},
+	"options": {},
+	"attributes": {
+		"Overskrift": {
+			"type": "string"
+		},
+		"Underoverskrift": {
+			"type": "string"
+		},
+		"Knap": {
+			"type": "boolean",
+			"default": false,
+			"required": true
+		},
+		"Knap_link": {
+			"type": "string"
+		}
+	}
 }
