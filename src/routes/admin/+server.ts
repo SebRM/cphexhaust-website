@@ -12,5 +12,5 @@ export const POST: RequestHandler = async ({ cookies }) => {
 		path: '/'
 	});
 
-	throw redirect(303, '/admin/login');
+	throw redirect(303, '/admin');
 };

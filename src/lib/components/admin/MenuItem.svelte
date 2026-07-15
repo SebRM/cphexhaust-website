@@ -11,11 +11,11 @@
 
 	let { icon, name, href = '', action, end = false }: Props = $props();
 
-	let currentPage = $derived(page.url.pathname.split('/')[2]);
+	let currentPage = $derived(page.url.pathname);
 </script>
 
 {#if href && !action}
-	<a {href} class:active={href === currentPage} class:end>
+	<a {href} class:active={currentPage.startsWith(href)} class:end>
 		<span class="material-icons-round">{icon}</span>
 		<span>{name}</span>
 	</a>

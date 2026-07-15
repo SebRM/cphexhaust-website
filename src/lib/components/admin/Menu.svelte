@@ -15,9 +15,9 @@
 	<img src="/logo-long.png" alt="Copenhagen Exhaust Trail Logo" />
 	<span class="admin">admin</span>
 
-	<MenuItem href="generelt" icon="settings" name="Generelt" />
-	<MenuItem href="sider" icon="library_books" name="Sider" />
-	<MenuItem href="ruter" icon="route" name="Ruter" />
+	<MenuItem href="/admin/generelt" icon="settings" name="Generelt" />
+	<MenuItem href="/admin/sider" icon="library_books" name="Sider" />
+	<MenuItem href="/admin/ruter" icon="route" name="Ruter" />
 
 	<MenuItem action={() => logout()} icon="logout" name="Log ud" end={true}></MenuItem>
 </menu>
