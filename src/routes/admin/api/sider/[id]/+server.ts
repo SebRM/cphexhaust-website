@@ -1,5 +1,5 @@
 import { json, error } from '@sveltejs/kit';
-import { deletePage, createPage, duplicatePage, setPageOrder } from '$lib/server/pages';
+import { deletePage, createPage, duplicatePage, setPageOrder, setPageData } from '$lib/server/pages';
 import type { RequestHandler } from './$types';
 
 // Handles deleting a page by its ID. Expects the page ID to be provided in the URL parameters.
@@ -14,7 +14,7 @@ export const DELETE: RequestHandler = async ({ params }) => {
 };
 
 // Handles changing the order of a page. Expects a JSON body with an "order" field, which should be a number.
-export const PUT: RequestHandler = async ({ params, request }) => {
+export const PATCH: RequestHandler = async ({ params, request }) => {
 	if (!params.id) {
 		throw error(400, 'Missing page id');
 	}
@@ -26,6 +26,19 @@ export const PUT: RequestHandler = async ({ params, request }) => {
 	}
 
 	await setPageOrder(params.id, order);
+
+	return json({ success: true });
+};
+
+// Handles replacing page data when a page is edited. Expects a JSON body with the new page data.
+export const PUT: RequestHandler = async ({ params, request }) => {
+	if (!params.id) {
+		throw error(400, 'Missing page id');
+	}
+
+	const pageData = await request.json();
+
+	await setPageData(params.id, pageData);
 
 	return json({ success: true });
 };

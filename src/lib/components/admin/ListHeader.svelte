@@ -21,6 +21,6 @@
 		align-items: center;
 		gap: 2rem;
 
-		border-bottom: 1px solid var(--theme-dark);
+		border-bottom: 1px solid var(--theme-light);
 	}
 </style>

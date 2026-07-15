@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Button from './ui/Button.svelte';
+
 	import { goto } from '$app/navigation';
 	import ListHeader from './ListHeader.svelte';
 	import ListItem from './ListItem.svelte';
@@ -33,7 +35,7 @@
 	let listItems = $state(initialItems);
 
 	const deleteItem = async (id: string) => {
-		let confirmDelete = window.confirm('Er du sikker på, du vil slette denne indgang?');
+		let confirmDelete = confirm('Er du sikker på, du vil slette denne indgang?');
 
 		if (!confirmDelete) return;
 
@@ -146,7 +148,9 @@
 </div>
 
 <div class="bottom-bar">
-	<button class="bottom-button" onclick={createItem}><span class="material-icons-round">add</span> Tilføj</button>
+	<Button onclick={createItem} buttonColor="var(--theme-contrast)" textColor="var(--theme-contrast)">
+		<span class="material-icons-round">add</span> Tilføj
+	</Button>
 </div>
 
 <style lang="scss">
@@ -160,29 +164,6 @@
 		flex-flow: row nowrap;
 		justify-content: end;
 		margin-top: 0.5rem;
-		height: 2rem;
 		gap: 2rem;
-	}
-
-	.bottom-button {
-		border: 1px solid var(--theme-contrast);
-		border-radius: 0.3rem;
-		color: var(--theme-contrast);
-		background-color: white;
-		padding: 0 0.5rem;
-		// Make text vertically centered in the button
-		display: flex;
-		flex-flow: row nowrap;
-		align-items: center;
-
-		span {
-			vertical-align: middle;
-		}
-
-		&:hover {
-			cursor: pointer;
-			background-color: var(--theme-contrast);
-			color: white;
-		}
 	}
 </style>

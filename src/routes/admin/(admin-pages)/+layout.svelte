@@ -11,6 +11,7 @@
 		rel="stylesheet"
 		href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@48,400,1,0"
 	/>
+	<title>Admin • CPH Exhaust Trail</title>
 </svelte:head>
 
 <div class="container">
@@ -25,10 +26,13 @@
 	.container {
 		display: flex;
 		flex-flow: row, nowrap;
-		min-width: 1024px;
+		height: 100vh;
 
 		.admin-page {
-			padding: 1.5rem;
+			padding: 1.5rem 1.5rem 0 2rem;
+			position: relative; /* Correctly positions save button on edit pages */
+			min-width: 18rem;
+			overflow-y: scroll;
 		}
 	}
 </style>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Title from '$lib/components/admin/Title.svelte';
+	import Title from '$lib/components/admin/ui/Title.svelte';
 	import List from '$lib/components/admin/List.svelte';
 	import type { PageData } from './$types';
 
@@ -17,7 +17,7 @@
 
 	const setPageOrder = async (id: string, order: number) => {
 		const response = await fetch(`/admin/api/sider/${id}`, {
-			method: 'PUT',
+			method: 'PATCH',
 			headers: {
 				'Content-Type': 'application/json'
 			},

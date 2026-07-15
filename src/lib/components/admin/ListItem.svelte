@@ -23,15 +23,15 @@
 	{/each}
 
 	<div class="actions">
-		<button onclick={() => reorderAction('up')} class="up">
+		<button title="Flyt op" onclick={() => reorderAction('up')} class="up">
 			<span class="material-icons-round">arrow_upward</span>
 		</button>
-		<button onclick={() => reorderAction('down')} class="down">
+		<button title="Flyt ned" onclick={() => reorderAction('down')} class="down">
 			<span class="material-icons-round">arrow_downward</span>
 		</button>
-		<a href={editLink} class="edit"><span class="material-icons-round">edit</span></a>
-		<button onclick={duplicateAction}><span class="material-icons-round">content_copy</span></button>
-		<button onclick={deleteAction} class="delete"><span class="material-icons-round">delete</span></button>
+		<a title="Redigér" href={editLink} class="edit"><span class="material-icons-round">edit</span></a>
+		<button title="Duplikér" onclick={duplicateAction}><span class="material-icons-round">content_copy</span></button>
+		<button title="Slet" onclick={deleteAction} class="delete"><span class="material-icons-round">delete</span></button>
 	</div>
 </div>
 
@@ -43,7 +43,7 @@
 		align-items: center;
 		gap: 2rem;
 
-		border-bottom: 1px solid var(--theme-dark);
+		border-bottom: 1px solid var(--theme-light);
 
 		.field {
 			overflow: hidden;

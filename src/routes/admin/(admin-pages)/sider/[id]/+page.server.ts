@@ -1,5 +1,7 @@
+import { getPageById } from '$lib/server/pages';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
-	return { id: params.id };
+	const page = await getPageById(params.id);
+	return page;
 };

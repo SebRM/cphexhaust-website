@@ -1,5 +1,5 @@
 import { db } from './firestore';
-import type { PagesMetadata } from '$lib/types/pages';
+import type { Page, PageMetadata } from '$lib/types/pages';
 
 export const getPagesMetadata = async () => {
 	const snapshot = await db
@@ -11,16 +11,25 @@ export const getPagesMetadata = async () => {
 
 	return snapshot.docs.map((doc) => ({
 		id: doc.id,
-		...(doc.data() as PagesMetadata)
+		...(doc.data() as PageMetadata)
 	}));
 };
 
-export const getPage = async (slug: string) => {
+export const getPageById = async (id: string) => {
+	const doc = await db.collection('pages').doc(id).get();
+
+	return {
+		id: doc.id,
+		...(doc.data() as Page)
+	};
+};
+
+export const getPageBySlug = async (slug: string) => {
 	const snapshot = await db.collection('pages').where('slug', '==', slug).limit(1).get();
 
 	return {
 		id: snapshot.docs[0].id,
-		...snapshot.docs[0].data()
+		...(snapshot.docs[0].data() as Page)
 	};
 };
 
@@ -76,4 +85,8 @@ export const duplicatePage = async (id: string) => {
 
 export const setPageOrder = async (id: string, order: number) => {
 	await db.collection('pages').doc(id).update({ order });
+};
+
+export const setPageData = async (id: string, pageData: Partial<Page>) => {
+	await db.collection('pages').doc(id).update(pageData);
 };
