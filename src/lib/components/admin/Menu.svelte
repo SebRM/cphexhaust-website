@@ -24,10 +24,13 @@
 
 <style lang="scss">
 	menu {
-		min-height: 100vh;
-		width: 10rem;
+		position: sticky;
+		top: 0;
+		height: 100vh;
 		display: flex;
 		flex-flow: column nowrap;
+		overflow-y: auto;
+
 		border-right: 1px solid var(--theme-dark);
 
 		img {

@@ -25,14 +25,12 @@
 <style lang="scss">
 	.container {
 		display: flex;
-		flex-flow: row, nowrap;
-		height: 100vh;
+		align-items: flex-start;
 
 		.admin-page {
-			padding: 1.5rem 1.5rem 0 2rem;
+			padding: 1.5rem 2rem 2rem 2rem;
 			position: relative; /* Correctly positions save button on edit pages */
 			min-width: 18rem;
-			overflow-y: scroll;
 		}
 	}
 </style>

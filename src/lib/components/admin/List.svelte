@@ -139,31 +139,34 @@
 		<ListItem
 			displayFields={listItem.displayFields}
 			{widths}
-			editLink={listItem.editLink}
+			editAction={() => goto(listItem.editLink)}
 			reorderAction={(dir) => reorderItem(listItem.id, dir)}
 			deleteAction={() => deleteItem(listItem.id)}
 			duplicateAction={() => duplicateItem(listItem.id)}
 		/>
 	{/each}
-</div>
 
-<div class="bottom-bar">
-	<Button onclick={createItem} buttonColor="var(--theme-contrast)" textColor="var(--theme-contrast)">
-		<span class="material-icons-round">add</span> Tilføj
-	</Button>
+	<div class="bottom-bar">
+		<Button onclick={createItem} buttonColor="var(--theme-contrast)" textColor="var(--theme-contrast)">
+			<span class="material-icons-round">add</span> Tilføj
+		</Button>
+	</div>
 </div>
 
 <style lang="scss">
 	.list {
 		display: flex;
 		flex-flow: column nowrap;
+
+		border: 1px solid var(--theme-light);
+		border-radius: 0.3rem;
 	}
 
 	.bottom-bar {
 		display: flex;
 		flex-flow: row nowrap;
 		justify-content: end;
-		margin-top: 0.5rem;
+		margin: 0.5rem 0.5rem 0.5rem 0;
 		gap: 2rem;
 	}
 </style>

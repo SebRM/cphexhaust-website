@@ -6,8 +6,5 @@ export interface PageMetadata {
 }
 
 export interface Page extends PageMetadata {
-	content: {
-		component: string;
-		props: Record<string, any>;
-	}[];
+	content: ContentBlock[];
 }

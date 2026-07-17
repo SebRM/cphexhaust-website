@@ -3,24 +3,28 @@
 		displayFields: (string | boolean)[];
 		widths: number[];
 		reorderAction: (dir: 'up' | 'down') => void;
-		editLink: string;
+		editAction: () => void;
 		duplicateAction: () => void;
 		deleteAction: () => void;
 	}
 
-	let { displayFields, widths, reorderAction, editLink, duplicateAction, deleteAction }: Props = $props();
+	let { displayFields, widths, reorderAction, editAction, duplicateAction, deleteAction }: Props = $props();
+
+	const randomId = 'edit-' + Math.random().toString();
 </script>
 
 <div class="list-item">
-	{#each displayFields as field, i}
-		{#if typeof field === 'string'}
-			<span style={`width: ${widths[i]}rem`} class="field" title={field}>{field}</span>
-		{:else}
-			<span style={`width: ${widths[i]}rem`} class="check material-icons-round">
-				{#if field}done{/if}
-			</span>
-		{/if}
-	{/each}
+	<label for={randomId}>
+		{#each displayFields as field, i}
+			{#if typeof field === 'string'}
+				<span style={`width: ${widths[i]}rem`} class="field" title={field}>{field}</span>
+			{:else}
+				<span style={`width: ${widths[i]}rem`} class="check material-icons-round">
+					{#if field}done{/if}
+				</span>
+			{/if}
+		{/each}
+	</label>
 
 	<div class="actions">
 		<button title="Flyt op" onclick={() => reorderAction('up')} class="up">
@@ -29,21 +33,30 @@
 		<button title="Flyt ned" onclick={() => reorderAction('down')} class="down">
 			<span class="material-icons-round">arrow_downward</span>
 		</button>
-		<a title="Redigér" href={editLink} class="edit"><span class="material-icons-round">edit</span></a>
+		<button title="Redigér" onclick={editAction} id={randomId}><span class="material-icons-round">edit</span></button>
 		<button title="Duplikér" onclick={duplicateAction}><span class="material-icons-round">content_copy</span></button>
 		<button title="Slet" onclick={deleteAction} class="delete"><span class="material-icons-round">delete</span></button>
 	</div>
 </div>
 
 <style lang="scss">
-	.list-item {
+	.list-item,
+	label {
 		height: 2rem;
 		display: flex;
 		flex-flow: row nowrap;
 		align-items: center;
 		gap: 2rem;
+	}
 
+	.list-item {
 		border-bottom: 1px solid var(--theme-light);
+
+		padding: 0 0.5rem;
+
+		label {
+			cursor: pointer;
+		}
 
 		.field {
 			overflow: hidden;
@@ -61,7 +74,6 @@
 			align-items: center;
 			gap: 0.5rem;
 
-			a.edit,
 			button {
 				background-color: white;
 				border: none;
@@ -87,15 +99,16 @@
 		}
 	}
 
-	/* Hides the up and down buttons on first and last element. For some reason first index is 2 */
-	.list-item:last-child > .actions > .down {
+	/* Hides the up and down buttons on first and last element. */
+	.list-item:nth-last-child(2) > .actions > .down {
 		display: none;
 	}
 
-	.list-item:last-child > .actions > .up {
+	.list-item:nth-last-child(2) > .actions > .up {
 		margin-right: 3.5rem;
 	}
 
+	/* For some reason first index is 2 */
 	.list-item:nth-child(2) > .actions > .up {
 		display: none;
 	}

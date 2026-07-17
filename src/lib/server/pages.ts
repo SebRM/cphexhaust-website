@@ -18,10 +18,7 @@ export const getPagesMetadata = async () => {
 export const getPageById = async (id: string) => {
 	const doc = await db.collection('pages').doc(id).get();
 
-	return {
-		id: doc.id,
-		...(doc.data() as Page)
-	};
+	return doc.data() as Page;
 };
 
 export const getPageBySlug = async (slug: string) => {
@@ -46,7 +43,7 @@ export const createPage = async () => {
 		slug: '',
 		order: nextOrder,
 		nav: false,
-		content: {}
+		content: []
 	});
 
 	return { id: newPageRef.id, editLink: 'sider/' + newPageRef.id, order: nextOrder };

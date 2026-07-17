@@ -18,8 +18,9 @@
 		height: 2rem;
 		display: flex;
 		flex-flow: row nowrap;
-		align-items: center;
+		align-items: end;
 		gap: 2rem;
+		padding: 0.5rem;
 
 		border-bottom: 1px solid var(--theme-light);
 	}
