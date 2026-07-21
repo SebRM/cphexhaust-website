@@ -65,7 +65,7 @@
 				headers: {
 					'Content-Type': 'application/json'
 				},
-				body: JSON.stringify(page)
+				body: JSON.stringify($state.snapshot(page))
 			});
 		} catch (error) {
 			alert(`Der opstod en fejl under gemning af siden. \n ${error}`);
@@ -106,11 +106,12 @@
 			}}
 			moveBlockDown={() => {
 				if (i === page.content.length - 1) return; // Cannot move down last block
-				page.content.splice(i + 2, 0, $state.snapshot(page.content[i])); // Adds block, one index below
+				page.content.splice(i + 2, 0, $state.snapshot(page.content[i])); // Adds block, two indecies below
 				page.content.splice(i, 1); // Removes old block
 			}}
 			duplicateBlock={() => page.content.splice(i, 0, $state.snapshot(page.content[i]))}
-			deleteBlock={() => page.content.splice(i, 1)}
+			// Adds copy at same index
+			deleteBlock={() => page.content.splice(i, 1)} // Removes block at index.
 		/>
 	{/each}
 </div>

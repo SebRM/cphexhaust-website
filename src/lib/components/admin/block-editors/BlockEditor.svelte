@@ -50,6 +50,7 @@
 
 <style lang="scss">
 	.block-editor {
+		max-width: 60rem;
 		border: 1px solid var(--theme-light);
 		border-left: 0.3rem solid var(--theme-light);
 		border-radius: 0.3rem;

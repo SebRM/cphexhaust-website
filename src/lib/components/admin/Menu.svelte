@@ -16,14 +16,18 @@
 	<span class="admin">admin</span>
 
 	<MenuItem href="/admin/generelt" icon="settings" name="Generelt" />
+	<!--<MenuItem href="/admin/variable" icon="tune" name="Variable" />-->
 	<MenuItem href="/admin/sider" icon="library_books" name="Sider" />
 	<MenuItem href="/admin/ruter" icon="route" name="Ruter" />
+	<MenuItem href="/admin/resultater" icon="table_chart" name="Resultater" />
+	<!--<MenuItem href="/admin/sportstiming" icon="dashboard" name="Sportstiming" />-->
 
 	<MenuItem action={() => logout()} icon="logout" name="Log ud" end={true}></MenuItem>
 </menu>
 
 <style lang="scss">
 	menu {
+		flex-shrink: 0;
 		position: sticky;
 		top: 0;
 		height: 100vh;
@@ -36,6 +40,7 @@
 		img {
 			width: 9rem;
 			margin: 0.5rem;
+			align-self: center;
 		}
 
 		span.admin {

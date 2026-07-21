@@ -11,6 +11,11 @@
 		"format": "prettier --plugin-search-dir . --write ."
 	},
 	"devDependencies": {
+		"@editorjs/delimiter": "^1.4.2",
+		"@editorjs/editorjs": "^2.31.6",
+		"@editorjs/header": "^2.8.9",
+		"@editorjs/list": "^2.0.9",
+		"@editorjs/table": "^2.4.5",
 		"@sveltejs/adapter-node": "^5.5.7",
 		"@sveltejs/kit": "^2.5.27",
 		"@types/bcrypt": "^6.0.0",

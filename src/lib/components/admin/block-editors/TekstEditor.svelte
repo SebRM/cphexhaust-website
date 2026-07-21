@@ -5,4 +5,4 @@
 	let { block = $bindable() }: { block: TekstBlock } = $props();
 </script>
 
-<RichTextField label="Formateret tekstfelt" bind:richText={block.richText} />
+<RichTextField bind:richText={block.richText} />

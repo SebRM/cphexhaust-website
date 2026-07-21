@@ -1,3 +1,7 @@
+import type { OutputData } from '@editorjs/editorjs';
+
+type RichText = OutputData;
+
 // Generic component
 
 export type ContentBlock =
@@ -57,5 +61,3 @@ interface FacebookOgFotosBlock {
 interface RuteviserBlock {
 	type: 'ruteviser';
 }
-
-type RichText = string;
