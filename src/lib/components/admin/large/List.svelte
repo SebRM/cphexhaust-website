@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Button from './ui/Button.svelte';
+	import Button from '$lib/components/admin/ui/Button.svelte';
 
 	import { goto } from '$app/navigation';
 	import ListHeader from './ListHeader.svelte';

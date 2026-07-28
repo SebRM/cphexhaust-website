@@ -1,5 +1,6 @@
 import { mount, unmount } from 'svelte';
 import TableEditor from './EditorjsTableEditor.svelte';
+import type { RichTextTableBlock } from '$lib/types/richText';
 
 export interface TableData {
 	useHeaders: boolean;

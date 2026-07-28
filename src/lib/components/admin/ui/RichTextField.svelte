@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { RichText } from '$lib/types/blocks';
+	import type { RichText } from '$lib/types/richText';
 	import { onMount } from 'svelte';
 
 	interface Props {
@@ -36,7 +36,7 @@
 			tunes: [],
 
 			onChange: async () => {
-				richText = await editor.save();
+				richText = (await editor.save()) as RichText;
 			},
 
 			tools: {

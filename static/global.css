@@ -73,11 +73,12 @@ button {
 	--theme-dark: #002448;
 	--theme-light: #759fc8;
 	--theme-contrast: #ff6600;
+	--theme-alt: #7ed956;
 
 	--link-color: var(--theme-contrast);
 
 	--heading-color: #151515;
-	--text-color: #505050;
+	--text-color: #424242;
 
 	--status-good: #c6efce;
 	--status-bad: #ffc7ce;

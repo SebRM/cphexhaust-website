@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Title from '$lib/components/admin/ui/Title.svelte';
-	import List from '$lib/components/admin/List.svelte';
+	import List from '$lib/components/admin/large/List.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

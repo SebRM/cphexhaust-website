@@ -24,10 +24,7 @@ export const getPageById = async (id: string) => {
 export const getPageBySlug = async (slug: string) => {
 	const snapshot = await db.collection('pages').where('slug', '==', slug).limit(1).get();
 
-	return {
-		id: snapshot.docs[0].id,
-		...(snapshot.docs[0].data() as Page)
-	};
+	return snapshot.docs[0].data() as Page;
 };
 
 export const deletePage = async (id: string) => {

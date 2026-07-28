@@ -1,6 +1,4 @@
-import type { OutputData } from '@editorjs/editorjs';
-
-type RichText = OutputData;
+import { RichText } from './richText';
 
 // Generic component
 
@@ -41,7 +39,7 @@ interface TreKolonnerBlock {
 	column2: RichText;
 	column3: RichText;
 	belowColumns: RichText;
-	colour: 'light' | 'dark' | 'contrast';
+	colour: 'light' | 'dark' | 'contrast' | 'white';
 }
 
 // Specialkomponenter

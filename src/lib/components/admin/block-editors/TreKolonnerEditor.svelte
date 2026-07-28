@@ -13,7 +13,8 @@
 	options={[
 		{ label: 'Mørkeblå', value: 'dark' },
 		{ label: 'Lyseblå', value: 'light' },
-		{ label: 'Orange', value: 'contrast' }
+		{ label: 'Orange', value: 'contrast' },
+		{ label: 'Hvid', value: 'white' }
 	]}
 />
 

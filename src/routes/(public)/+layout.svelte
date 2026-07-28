@@ -2,10 +2,11 @@
 	import Header from '$lib/components/Header.svelte';
 	import Footer from '$lib/components/Footer.svelte';
 	import type { LayoutData } from './$types';
+	import type { Snippet } from 'svelte';
 
 	interface Props {
 		data: LayoutData;
-		children?: import('svelte').Snippet;
+		children?: Snippet;
 	}
 
 	let { data, children }: Props = $props();
@@ -31,9 +32,13 @@
 		flex-flow: column nowrap;
 
 		min-height: 100vh;
-		/*
-		background-image: url(baggrund.svg);
+
+		/*background-image: url(baggrund.svg);
 		background-size: 500%;
 		background-position: 38% 64%;*/
+	}
+
+	:global(:root) {
+		--page-max-width: 1000px;
 	}
 </style>
