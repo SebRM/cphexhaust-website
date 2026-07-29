@@ -1,29 +1,30 @@
 <script lang="ts">
 	interface Props {
 		displayValues: (string | number | boolean | undefined)[];
-		widths: number[];
 		reorderAction: (dir: 'up' | 'down') => void;
 		editAction: () => void;
 		duplicateAction: () => void;
 		deleteAction: () => void;
 	}
 
-	let { displayValues, widths, reorderAction, editAction, duplicateAction, deleteAction }: Props = $props();
+	let { displayValues, reorderAction, editAction, duplicateAction, deleteAction }: Props = $props();
 
 	const randomId = 'edit-' + Math.random().toString();
 </script>
 
 <div class="list-item">
 	<label for={randomId}>
-		{#each displayValues as value, i}
+		{#each displayValues as value}
 			{#if typeof value === 'string'}
-				<span style={`width: ${widths[i]}rem`} class="field" title={value}>{value}</span>
+				<span class="val" title={value}>{value}</span>
 			{:else if typeof value === 'number'}
-				<span style={`width: ${widths[i]}rem`} class="field" title={value.toString()}>{value}</span>
+				<span class="val" title={value.toString()}>{value}</span>
 			{:else if typeof value === 'boolean'}
-				<span style={`width: ${widths[i]}rem`} class="check material-icons-round">
+				<span class="check material-icons-round">
 					{#if value}done{/if}
 				</span>
+			{:else}
+				<span>&nbsp;</span>
 			{/if}
 		{/each}
 	</label>
@@ -42,6 +43,69 @@
 </div>
 
 <style lang="scss">
+	.list-item {
+		height: 2rem;
+		align-items: center;
+		display: grid;
+		grid-template-columns: subgrid;
+		grid-column: 1 / -1;
+
+		padding: 0 0.5rem;
+		border-bottom: 1px solid var(--theme-light);
+
+		label {
+			display: grid;
+			grid-template-columns: subgrid;
+			grid-column: 1 / -2; // all columns except actions
+			cursor: pointer;
+		}
+	}
+
+	.val {
+		min-width: 2rem;
+		max-width: 10rem;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.check {
+		text-align: center;
+		min-width: 0;
+	}
+
+	.actions {
+		display: flex;
+		flex-flow: row nowrap;
+		justify-content: right;
+		align-items: center;
+		gap: 0.5rem;
+
+		button {
+			background-color: white;
+			border: none;
+			color: black;
+
+			display: flex;
+			align-items: center;
+
+			&:hover {
+				color: var(--theme-contrast);
+				cursor: pointer;
+				text-decoration: none;
+			}
+		}
+
+		button.delete:hover {
+			color: red;
+		}
+
+		button.down {
+			margin-right: 1.5rem;
+		}
+	}
+
+	/*
 	.list-item,
 	label {
 		height: 2rem;
@@ -56,9 +120,7 @@
 
 		padding: 0 0.5rem;
 
-		label {
-			cursor: pointer;
-		}
+		
 
 		.field {
 			overflow: hidden;
@@ -66,47 +128,18 @@
 			text-overflow: ellipsis;
 		}
 
-		.check {
-			text-align: center;
-		}
+		
 
-		.actions {
-			display: flex;
-			flex-flow: row nowrap;
-			align-items: center;
-			gap: 0.5rem;
-
-			button {
-				background-color: white;
-				border: none;
-				color: black;
-
-				display: flex;
-				align-items: center;
-
-				&:hover {
-					color: var(--theme-contrast);
-					cursor: pointer;
-					text-decoration: none;
-				}
-			}
-
-			button.delete:hover {
-				color: red;
-			}
-
-			button.down {
-				margin-right: 1.5rem;
-			}
-		}
+		
 	}
+*/
 
 	/* Hides the up and down buttons on first and last element. */
-	.list-item:nth-last-child(2) > .actions > .down {
+	.list-item:nth-last-child(1) > .actions > .down {
 		display: none;
 	}
 
-	.list-item:nth-last-child(2) > .actions > .up {
+	.list-item:nth-last-child(1) > .actions > .up {
 		margin-right: 3.5rem;
 	}
 

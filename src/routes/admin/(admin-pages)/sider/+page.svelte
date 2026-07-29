@@ -55,7 +55,6 @@
 	bind:listItems
 	headings={['Titel', 'URL', 'Navigation']}
 	displayKeys={['title', 'slug', 'nav']}
-	widths={[10, 10, 4.5]}
 	deleteListItem={deletePage}
 	setItemOrder={setPageOrder}
 	duplicateListItem={duplicatePage}

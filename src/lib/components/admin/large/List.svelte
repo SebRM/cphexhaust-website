@@ -10,7 +10,6 @@
 		listItems: ListItemData[];
 		displayKeys: (keyof ListItemData)[];
 		headings: string[];
-		widths: number[];
 		deleteListItem?: (id: string) => Promise<void>;
 		setItemOrder?: (id: string, order: number) => Promise<void>;
 		duplicateListItem?: (id: string) => Promise<{ id: string; order?: number }>;
@@ -22,7 +21,6 @@
 		listItems = $bindable(),
 		displayKeys,
 		headings,
-		widths,
 		deleteListItem,
 		setItemOrder,
 		duplicateListItem,
@@ -140,18 +138,19 @@
 </script>
 
 <div class="list">
-	<ListHeader {headings} {widths} />
+	<div class="list-grid" style={`--column-count: ${headings.length}`}>
+		<ListHeader {headings} />
 
-	{#each listItems as listItem, i}
-		<ListItem
-			displayValues={displayKeys.map((key) => listItem[key])}
-			{widths}
-			editAction={() => editListItem(i)}
-			reorderAction={(dir) => reorderItem(i, dir)}
-			deleteAction={() => deleteItem(i)}
-			duplicateAction={() => duplicateItem(i)}
-		/>
-	{/each}
+		{#each listItems as listItem, i}
+			<ListItem
+				displayValues={displayKeys.map((key) => listItem[key])}
+				editAction={() => editListItem(i)}
+				reorderAction={(dir) => reorderItem(i, dir)}
+				deleteAction={() => deleteItem(i)}
+				duplicateAction={() => duplicateItem(i)}
+			/>
+		{/each}
+	</div>
 
 	<div class="bottom-bar">
 		<Button onclick={createItem} buttonColor="var(--theme-contrast)" textColor="var(--theme-contrast)">
@@ -167,6 +166,12 @@
 
 		border: 1px solid var(--theme-light);
 		border-radius: 0.3rem;
+
+		.list-grid {
+			display: grid;
+			grid-template-columns: repeat(var(--column-count), auto) auto;
+			column-gap: 2rem;
+		}
 	}
 
 	.bottom-bar {

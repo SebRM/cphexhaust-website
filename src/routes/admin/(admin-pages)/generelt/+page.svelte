@@ -100,7 +100,6 @@
 	bind:listItems={general.sponsors}
 	headings={['Sponsor', 'Link', 'Logo', ' Aktiv']}
 	displayKeys={['name', 'link', 'logo', 'active']}
-	widths={[8, 8, 10, 2.25]}
 	editListItem={async (i: number) => {
 		editingSponsor = i;
 	}}
@@ -112,7 +111,7 @@
 			editingSponsor = null;
 		}}
 	>
-		<Subtitle>Rediger sponsor</Subtitle>
+		<Subtitle>Redigér sponsor</Subtitle>
 		<div class="field-cluster sponsor">
 			<TextField label="Navn" bind:value={general.sponsors[editingSponsor].name} />
 			<TextField label="Link" bind:value={general.sponsors[editingSponsor].link} />

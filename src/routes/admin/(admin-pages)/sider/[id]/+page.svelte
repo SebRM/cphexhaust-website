@@ -78,7 +78,7 @@
 </script>
 
 <EditPageTopBar {changesMade} {save}>
-	<Title>Regiér side</Title>
+	<Title>Redigér side</Title>
 	<p class="sub">ID: &nbsp;{data.id}</p>
 	<BackLink href="/admin/sider" />
 </EditPageTopBar>
