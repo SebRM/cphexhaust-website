@@ -1,6 +1,5 @@
 <script lang="ts">
 	import BackLink from '$lib/components/admin/ui/BackLink.svelte';
-	import SaveButton from '$lib/components/admin/ui/SaveButton.svelte';
 	import Title from '$lib/components/admin/ui/Title.svelte';
 	import Subtitle from '$lib/components/admin/ui/Subtitle.svelte';
 	import Button from '$lib/components/admin/ui/Button.svelte';
@@ -12,6 +11,7 @@
 	import type { PageServerData } from './$types';
 	import { beforeNavigate } from '$app/navigation';
 	import { availableContentBlocks } from '$lib/functions/availableContentBlocks';
+	import EditPageTopBar from '$lib/components/admin/large/EditPageTopBar.svelte';
 
 	// Prompt the user if they try to leave the page with unsaved changes on close or reload tab
 	onMount(() => {
@@ -77,14 +77,11 @@
 	};
 </script>
 
-<Title>Redigér side</Title>
-<p>ID: &nbsp;{data.id}</p>
-
-<SaveButton {changesMade} {save}></SaveButton>
-
-<BackLink href={'/admin/sider'} />
-
-<Subtitle>Oplysninger</Subtitle>
+<EditPageTopBar {changesMade} {save}>
+	<Title>Regiér side</Title>
+	<p class="sub">ID: &nbsp;{data.id}</p>
+	<BackLink href="/admin/sider" />
+</EditPageTopBar>
 
 <div class="fields-container">
 	<TextField label="Titel" bind:value={page.title} />
@@ -135,6 +132,9 @@
 </div>
 
 <style lang="scss">
+	.sub {
+		margin-top: 0.5rem;
+	}
 	.fields-container {
 		display: flex;
 		flex-flow: row wrap;

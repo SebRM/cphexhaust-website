@@ -1,0 +1,36 @@
+import type RichText from '$lib/types/richText';
+
+export interface ListItemData {
+	id?: string;
+	order?: number;
+	[key: string]: string | boolean | number | undefined;
+}
+
+export interface General {
+	date: string; // String date in yyyy-mm-dd format (Date strings format)
+	startTime: string; // String time in 24h HH:mm or HH:mm:ss format.
+	integrations: {
+		facebook: string;
+		instagram: string;
+		sportstiming: string;
+	};
+	footer: Footer;
+	sponsors: Sponsor[];
+}
+
+interface Footer {
+	overskrift1: string;
+	overskrift2: string;
+	overskrift3: string;
+	copyright: string;
+	column1: RichText;
+	column2: RichText;
+	column3: RichText;
+}
+
+interface Sponsor extends ListItemData {
+	name: string;
+	link: string;
+	logo: string;
+	active: boolean;
+}

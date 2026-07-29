@@ -6,6 +6,7 @@
 
 <style lang="scss">
 	h1 {
+		height: 2rem;
 		font-size: 2rem;
 		margin-bottom: 0;
 	}

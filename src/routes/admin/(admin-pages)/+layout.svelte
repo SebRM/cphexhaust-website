@@ -28,9 +28,13 @@
 		align-items: flex-start;
 
 		.admin-page {
-			padding: 1.5rem 2rem 2rem 2rem;
+			padding: 2rem;
 			position: relative; /* Correctly positions save button on edit pages */
 			min-width: 18rem;
 		}
+	}
+
+	:global(p) {
+		margin-bottom: 0.5rem;
 	}
 </style>

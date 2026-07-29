@@ -1,5 +1,4 @@
 <script lang="ts">
-	/* eslint-disable @typescript-eslint/no-explicit-any */
 	import Divider from '$lib/components/Divider.svelte';
 	import Selector from '$lib/components/Selector.svelte';
 	import Dropdown from '$lib/components/Dropdown.svelte';

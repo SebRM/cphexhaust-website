@@ -1,0 +1,65 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import type { Snippet } from 'svelte';
+	import Button from '$lib/components/admin/ui/Button.svelte';
+
+	interface Props {
+		children: Snippet;
+		close: () => void;
+	}
+
+	let { children, close }: Props = $props();
+
+	let dialog: HTMLDialogElement;
+
+	onMount(() => {
+		dialog.showModal();
+	});
+
+	const click = (event: MouseEvent) => {
+		if (event.target === dialog) {
+			dialog.close();
+		}
+	};
+</script>
+
+<dialog bind:this={dialog} onclose={close} onclick={click}>
+	<div class="popup">
+		<div class="popup-content">
+			{@render children()}
+		</div>
+		<Button buttonColor="var(--theme-dark)" textColor="var(--theme-dark)" onclick={() => dialog.close()}>Luk</Button>
+	</div>
+</dialog>
+
+<style lang="scss">
+	dialog {
+		padding: 0;
+		border: none;
+		background: transparent;
+		max-width: none;
+		max-height: none;
+		width: 100vw;
+		height: 100vh;
+
+		display: flex;
+		justify-content: center;
+		align-items: center;
+
+		&::backdrop {
+			background: rgba(100, 100, 100, 0.5);
+		}
+	}
+
+	.popup {
+		padding: 2rem;
+		border-radius: 0.3rem;
+		background: white;
+
+		display: flex;
+		flex-flow: column nowrap;
+
+		align-items: end;
+		gap: 2rem;
+	}
+</style>

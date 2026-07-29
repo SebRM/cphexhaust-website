@@ -1,6 +1,6 @@
 <script lang="ts">
 	interface Props {
-		displayFields: (string | boolean)[];
+		displayValues: (string | number | boolean | undefined)[];
 		widths: number[];
 		reorderAction: (dir: 'up' | 'down') => void;
 		editAction: () => void;
@@ -8,19 +8,21 @@
 		deleteAction: () => void;
 	}
 
-	let { displayFields, widths, reorderAction, editAction, duplicateAction, deleteAction }: Props = $props();
+	let { displayValues, widths, reorderAction, editAction, duplicateAction, deleteAction }: Props = $props();
 
 	const randomId = 'edit-' + Math.random().toString();
 </script>
 
 <div class="list-item">
 	<label for={randomId}>
-		{#each displayFields as field, i}
-			{#if typeof field === 'string'}
-				<span style={`width: ${widths[i]}rem`} class="field" title={field}>{field}</span>
-			{:else}
+		{#each displayValues as value, i}
+			{#if typeof value === 'string'}
+				<span style={`width: ${widths[i]}rem`} class="field" title={value}>{value}</span>
+			{:else if typeof value === 'number'}
+				<span style={`width: ${widths[i]}rem`} class="field" title={value.toString()}>{value}</span>
+			{:else if typeof value === 'boolean'}
 				<span style={`width: ${widths[i]}rem`} class="check material-icons-round">
-					{#if field}done{/if}
+					{#if value}done{/if}
 				</span>
 			{/if}
 		{/each}

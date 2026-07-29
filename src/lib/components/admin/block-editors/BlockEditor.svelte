@@ -57,7 +57,7 @@
 		box-shadow: 0.25rem 0.25rem 0.3rem #eeeeee;
 
 		.top-bar {
-			height: 2rem;
+			height: 3rem;
 			padding: 0 0.5rem;
 			display: flex;
 			flex-flow: row nowrap;

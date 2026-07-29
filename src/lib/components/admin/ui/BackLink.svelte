@@ -7,14 +7,17 @@
 </p>
 
 <style lang="scss">
-	.back-link a {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		margin-bottom: 2rem;
+	.back-link {
+		margin-bottom: 0;
 
-		&:hover {
-			text-decoration: none;
+		a {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+
+			&:hover {
+				text-decoration: none;
+			}
 		}
 	}
 </style>

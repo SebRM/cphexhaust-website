@@ -1,69 +1,59 @@
 <script lang="ts">
 	import Button from '$lib/components/admin/ui/Button.svelte';
 
-	import { goto } from '$app/navigation';
 	import ListHeader from './ListHeader.svelte';
 	import ListItem from './ListItem.svelte';
 
+	import type { ListItemData } from '$lib/types/general';
+
 	interface Props {
-		listItems: {
-			displayFields: (string | boolean)[];
-			id: string;
-			editLink: string;
-			order: number;
-		}[];
+		listItems: ListItemData[];
+		displayKeys: (keyof ListItemData)[];
 		headings: string[];
 		widths: number[];
-		deleteListItem: (id: string) => Promise<void>;
-		setItemOrder: (id: string, order: number) => Promise<void>;
-		duplicateListItem: (id: string) => Promise<{ id: string; editLink: string; order: number }>;
-		createListItem: () => Promise<{ id: string; editLink: string; order: number }>;
+		deleteListItem?: (id: string) => Promise<void>;
+		setItemOrder?: (id: string, order: number) => Promise<void>;
+		duplicateListItem?: (id: string) => Promise<{ id: string; order?: number }>;
+		createListItem?: () => Promise<{ id: string; order: number }>;
+		editListItem: (index: number) => Promise<void>;
 	}
 
 	let {
-		listItems: initialItems,
+		listItems = $bindable(),
+		displayKeys,
 		headings,
 		widths,
 		deleteListItem,
 		setItemOrder,
 		duplicateListItem,
-		createListItem
+		createListItem,
+		editListItem
 	}: Props = $props();
 
-	// Creates a local state copy of the listItems prop.
-	// svelte-ignore state_referenced_locally
-	let listItems = $state(initialItems);
-
-	const deleteItem = async (id: string) => {
-		let confirmDelete = confirm('Er du sikker på, du vil slette denne indgang?');
+	const deleteItem = async (index: number) => {
+		const confirmDelete = confirm('Er du sikker på, du vil slette denne indgang?');
 
 		if (!confirmDelete) return;
-
-		// Gets index of element with id
-		const index = listItems.findIndex((item) => item.id === id);
-
-		if (index === -1) return; // Returns if it doesn't exist
 
 		// Get the item
 		const item = listItems[index];
 
-		listItems.splice(index, 1); // Removes element at index i in local state array
+		listItems.splice(index, 1); // Removes element at index i in listItems
 
-		//TODO Call inherited delete function to delete in database.
-		try {
-			await deleteListItem(id);
-		} catch {
-			// Readd the element if the deletion fails.
-			listItems.splice(index, 0, item);
+		// Call inherited delete function if it exists (to delete in database).
+		if (deleteListItem) {
+			try {
+				if (!item.id) throw new Error('Missing id');
+				await deleteListItem(item.id);
+			} catch (err) {
+				console.error(err);
+				// Readd the element if the deletion fails.
+				listItems.splice(index, 0, item);
+			}
 		}
 	};
 
-	const reorderItem = async (id: string, dir: 'up' | 'down') => {
-		// Gets index of element with id
-		const index = listItems.findIndex((item) => item.id === id);
-
-		if (index === -1) return;
-
+	const reorderItem = async (index: number, dir: 'up' | 'down') => {
 		const newIndex = dir === 'up' ? index - 1 : index + 1;
 
 		// Don't move outside the array
@@ -77,72 +67,89 @@
 		listItems[newIndex] = item;
 
 		// Swap order values
-		const oldOrder = item.order;
-		item.order = swappedItem.order;
-		swappedItem.order = oldOrder;
+		let oldOrder = 0;
+		if (item.order !== undefined && swappedItem.order !== undefined) {
+			oldOrder = item.order;
+			item.order = swappedItem.order;
+			swappedItem.order = oldOrder;
+		}
 
 		// Set the item order in the database
-		try {
-			await setItemOrder(item.id, item.order);
-			await setItemOrder(swappedItem.id, swappedItem.order);
-		} catch {
-			// Swap the elements back if the order change fails.
-			listItems[index] = item;
-			listItems[newIndex] = swappedItem;
-			// Also reset the order values
-			swappedItem.order = item.order;
-			item.order = oldOrder;
+		if (setItemOrder) {
+			try {
+				if (!item.id || !swappedItem.id || item.order === undefined || swappedItem.order === undefined)
+					throw new Error('Missing id or order');
+				await setItemOrder(item.id, item.order);
+				await setItemOrder(swappedItem.id, swappedItem.order);
+			} catch (err) {
+				console.error(err);
+				// Swap the elements back if the order change fails.
+				listItems[index] = item;
+				listItems[newIndex] = swappedItem;
+				// Also reset the order values
+				swappedItem.order = item.order;
+				item.order = oldOrder;
+			}
 		}
 	};
 
-	const duplicateItem = async (id: string) => {
-		// Gets index of element with id
-		const index = listItems.findIndex((item) => item.id === id);
+	const duplicateItem = async (index: number) => {
+		// Get a clone of the item
+		const item = $state.snapshot(listItems[index]);
 
-		if (index === -1) return; // Returns if it doesn't exist
+		// Add identical item after the chosen item.
+		listItems.splice(index + 1, 0, item);
 
-		listItems.splice(index, 0, listItems[index]);
-
-		try {
-			const newListItem = await duplicateListItem(id);
-			listItems[index] = { ...listItems[index], ...newListItem };
-		} catch {
-			// Remove the duplicated item if the duplication fails.
-			listItems.splice(index, 1);
+		if (duplicateListItem && item.id) {
+			try {
+				const newListItem = await duplicateListItem(item.id);
+				listItems[index + 1] = { ...listItems[index + 1], ...newListItem }; // Update with id and order from response
+			} catch (err) {
+				console.error(err);
+				// Remove the duplicated item if the duplication fails.
+				listItems.splice(index + 1, 1);
+			}
 		}
 	};
 
 	const createItem = async () => {
-		listItems.push({
-			displayFields: Array(listItems[0].displayFields.length),
-			id: '',
-			editLink: '',
-			order: listItems[listItems.length - 1].order + 100
-		});
+		// Push a new empty object to the ListItems array.
+		const newItem = {} as ListItemData;
+		listItems.push(newItem);
 
-		try {
-			const newListItem = await createListItem();
-			listItems[listItems.length - 1] = { ...listItems[listItems.length - 1], ...newListItem };
+		if (createListItem) {
+			try {
+				const newListItem = await createListItem();
+				// Update newly added list item with id and order from database.
+				listItems[listItems.length - 1] = { ...listItems[listItems.length - 1], ...newListItem };
 
-			goto(newListItem.editLink);
-		} catch {
-			// Remove the created item if the creation fails.
-			listItems.pop();
+				// Edit last indexed item.
+				editListItem(listItems.length - 1);
+			} catch (err) {
+				console.error(err);
+				// Remove the created item if the creation fails.
+				listItems.pop();
+			}
+		} else {
+			// Edit last indexed item.
+			editListItem(listItems.length - 1);
 		}
 	};
+
+	//$inspect(listItems);
 </script>
 
 <div class="list">
 	<ListHeader {headings} {widths} />
 
-	{#each listItems as listItem}
+	{#each listItems as listItem, i}
 		<ListItem
-			displayFields={listItem.displayFields}
+			displayValues={displayKeys.map((key) => listItem[key])}
 			{widths}
-			editAction={() => goto(listItem.editLink)}
-			reorderAction={(dir) => reorderItem(listItem.id, dir)}
-			deleteAction={() => deleteItem(listItem.id)}
-			duplicateAction={() => duplicateItem(listItem.id)}
+			editAction={() => editListItem(i)}
+			reorderAction={(dir) => reorderItem(i, dir)}
+			deleteAction={() => deleteItem(i)}
+			duplicateAction={() => duplicateItem(i)}
 		/>
 	{/each}
 
