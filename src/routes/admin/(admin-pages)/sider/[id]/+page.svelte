@@ -1,4 +1,9 @@
 <script lang="ts">
+	import type { PageServerData } from './$types';
+	import { onMount } from 'svelte';
+	import { beforeNavigate } from '$app/navigation';
+
+	import EditPageTopBar from '$lib/components/admin/large/EditPageTopBar.svelte';
 	import BackLink from '$lib/components/admin/ui/BackLink.svelte';
 	import Title from '$lib/components/admin/ui/Title.svelte';
 	import Subtitle from '$lib/components/admin/ui/Subtitle.svelte';
@@ -7,11 +12,10 @@
 	import TextField from '$lib/components/admin/ui/TextField.svelte';
 	import CheckboxField from '$lib/components/admin/ui/CheckboxField.svelte';
 	import SelectField from '$lib/components/admin/ui/SelectField.svelte';
-	import { onMount } from 'svelte';
-	import type { PageServerData } from './$types';
-	import { beforeNavigate } from '$app/navigation';
+
 	import { availableContentBlocks } from '$lib/functions/availableContentBlocks';
-	import EditPageTopBar from '$lib/components/admin/large/EditPageTopBar.svelte';
+	import { saveData } from '$lib/functions/saveData';
+	import { commitFileActions } from '$lib/functions/fileUpload';
 
 	// Prompt the user if they try to leave the page with unsaved changes on close or reload tab
 	onMount(() => {
@@ -58,19 +62,11 @@
 	const save = async () => {
 		if (!changesMade) return;
 
+		// Upload/delete any pending files to/from cloud storage
+		await commitFileActions();
+
 		// Save the page data to the database
-		try {
-			await fetch(`/admin/api/sider/${data.id}`, {
-				method: 'PUT',
-				headers: {
-					'Content-Type': 'application/json'
-				},
-				body: JSON.stringify($state.snapshot(page))
-			});
-		} catch (error) {
-			alert(`Der opstod en fejl under gemning af siden. \n ${error}`);
-			return;
-		}
+		await saveData(`/admin/api/sider/${data.id}`, $state.snapshot(page));
 
 		// Update the original page data to match the edited page data
 		original = structuredClone($state.snapshot(page));

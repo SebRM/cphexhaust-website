@@ -1,4 +1,5 @@
 import type RichText from '$lib/types/richText';
+import type FileMetadata from '$lib/types/fileMetadata';
 
 export interface ListItemData {
 	id?: string;
@@ -31,6 +32,6 @@ interface Footer {
 interface Sponsor extends ListItemData {
 	name: string;
 	link: string;
-	logo: string;
+	logo: FileMetadata;
 	active: boolean;
 }

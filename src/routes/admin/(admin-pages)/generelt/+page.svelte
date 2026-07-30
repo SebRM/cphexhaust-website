@@ -1,4 +1,6 @@
 <script lang="ts">
+	import type { PageServerData } from './$types';
+
 	import Title from '$lib/components/admin/ui/Title.svelte';
 	import Subtitle from '$lib/components/admin/ui/Subtitle.svelte';
 	import TextField from '$lib/components/admin/ui/TextField.svelte';
@@ -6,11 +8,14 @@
 	import TimeField from '$lib/components/admin/ui/TimeField.svelte';
 	import RichTextField from '$lib/components/admin/ui/RichTextField.svelte';
 
-	import type { PageServerData } from './$types';
 	import EditPageTopBar from '$lib/components/admin/large/EditPageTopBar.svelte';
 	import List from '$lib/components/admin/large/List.svelte';
 	import CheckboxField from '$lib/components/admin/ui/CheckboxField.svelte';
 	import Popup from '$lib/components/admin/ui/Popup.svelte';
+	import FileField from '$lib/components/admin/ui/FileField.svelte';
+
+	import { saveData } from '$lib/functions/saveData';
+	import { commitFileActions } from '$lib/functions/fileUpload';
 
 	interface Props {
 		data: PageServerData;
@@ -36,24 +41,16 @@
 	const save = async () => {
 		if (!changesMade) return;
 
+		// Upload/delete any pending files to/from cloud storage
+		await commitFileActions();
+
 		// Save the general data to the database
-		try {
-			await fetch(`/admin/api/general`, {
-				method: 'PUT',
-				headers: {
-					'Content-Type': 'application/json'
-				},
-				body: JSON.stringify($state.snapshot(general))
-			});
-		} catch (error) {
-			alert(`Der opstod en fejl under gemning af dataene. \n ${error}`);
-			return;
-		}
+		await saveData('/admin/api/general', $state.snapshot(general));
 
 		// Update the original page data to match the edited page data
 		original = structuredClone($state.snapshot(general));
 
-		// Close editing of sponsor if open
+		// Close editing of sponsor if open (shouldn't be possible but better safe than sorry)
 		editingSponsor = null;
 	};
 </script>
@@ -115,7 +112,12 @@
 		<div class="field-cluster sponsor">
 			<TextField label="Navn" bind:value={general.sponsors[editingSponsor].name} />
 			<TextField label="Link" bind:value={general.sponsors[editingSponsor].link} />
-			<TextField label="Logo" value="example.png" />
+			<FileField
+				label="Logo"
+				bind:file={general.sponsors[editingSponsor].logo}
+				path="uploads/sponsor-logos/"
+				accept="image/*"
+			/>
 			<CheckboxField
 				label="Aktiv?"
 				indepth="Vis sponsor på siden?"
