@@ -26,6 +26,8 @@
 	.container {
 		display: flex;
 		align-items: flex-start;
+		--theme-background: #f8f8f8;
+		background-color: var(--theme-background);
 
 		.admin-page {
 			padding: 2rem;

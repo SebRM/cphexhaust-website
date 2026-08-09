@@ -50,7 +50,7 @@
 		position: sticky;
 		top: 0;
 		margin: -2rem -2rem 0 -2rem;
-		background-color: white;
+		background-color: var(--theme-background);
 		z-index: 100;
 
 		&.scrolled::after {

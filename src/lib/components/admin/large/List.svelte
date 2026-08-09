@@ -166,6 +166,7 @@
 
 		border: 1px solid var(--theme-light);
 		border-radius: 0.3rem;
+		background-color: white;
 
 		.list-grid {
 			display: grid;

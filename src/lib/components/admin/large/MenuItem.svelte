@@ -35,7 +35,7 @@
 		gap: 1rem;
 		padding: 0.5rem;
 
-		background-color: white;
+		background-color: inherit;
 		border: 0px;
 
 		span {

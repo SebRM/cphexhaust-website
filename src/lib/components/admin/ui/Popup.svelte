@@ -54,7 +54,7 @@
 	.popup {
 		padding: 2rem;
 		border-radius: 0.3rem;
-		background: white;
+		background: var(--theme-background);
 
 		display: flex;
 		flex-flow: column nowrap;
