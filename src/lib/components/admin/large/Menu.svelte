@@ -19,7 +19,7 @@
 	<!--<MenuItem href="/admin/variable" icon="tune" name="Variable" />-->
 	<MenuItem href="/admin/sider" icon="library_books" name="Sider" />
 	<MenuItem href="/admin/ruter" icon="route" name="Ruter" />
-	<MenuItem href="/admin/resultater" icon="table_chart" name="Resultater" />
+	<!-- <MenuItem href="/admin/resultater" icon="table_chart" name="Resultater" /> -->
 	<!--<MenuItem href="/admin/sportstiming" icon="dashboard" name="Sportstiming" />-->
 
 	<MenuItem action={() => logout()} icon="logout" name="Log ud" end={true}></MenuItem>

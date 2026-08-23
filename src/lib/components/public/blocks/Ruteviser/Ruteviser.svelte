@@ -4,7 +4,7 @@
 	import Dropdown from '$lib/components/Dropdown.svelte';
 
 	import Map from './Map.svelte';
-	import EdJsParser from '$lib/components/EdJsParser.svelte';
+	import RichText from '$lib/components/public/large/RichText.svelte';
 	import Chart from './Chart.svelte';
 	import { onMount } from 'svelte';
 	import type { GeoJSONFeature } from 'maplibre-gl';

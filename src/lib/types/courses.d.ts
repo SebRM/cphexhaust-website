@@ -1,0 +1,17 @@
+import { FileMetadata } from './fileMetadata';
+
+export interface Course {
+	name: string; // F.eks. '6 km'
+	year: number; // F.eks. 2026
+	gpx: FileMetadata; // GPX filen for ruten (ikke påkrævet hvis kml uploades)
+	kml: FileMetadata; // KML filen for ruten (ikke påkrævet hvis gpx uploades)
+	pdf: FileMetadata; // PDF filen for ruten
+
+	// The following fields are generated when the user uploads a file and clicks "Beregn" in the admin interface.
+	distance?: number; // Distance in metres
+	elevation?: number; // Elevation gain in metres
+	displayTrack?: string; // A GEOJSON LineString representing the track to be displayed on the map.
+	dataTrack?: string; // A GEOJSON LineString representing the track to be used for showing the elevation graph.
+	startPoint?: number[]; // An array of numbers where 0: lng, 1: lat.
+	endPoint?: number[]; // An array of numbers where 0: lng, 1: lat.
+}

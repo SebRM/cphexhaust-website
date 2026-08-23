@@ -1,7 +1,5 @@
 <script lang="ts">
 	import type { PageServerData } from './$types';
-	import { onMount } from 'svelte';
-	import { beforeNavigate } from '$app/navigation';
 
 	import EditPageTopBar from '$lib/components/admin/large/EditPageTopBar.svelte';
 	import BackLink from '$lib/components/admin/ui/BackLink.svelte';
@@ -15,67 +13,27 @@
 
 	import { availableContentBlocks } from '$lib/functions/availableContentBlocks';
 	import { saveData } from '$lib/functions/saveData';
-	import { commitFileActions } from '$lib/functions/fileUpload';
-
-	// Prompt the user if they try to leave the page with unsaved changes on close or reload tab
-	onMount(() => {
-		const beforeUnload = (event: BeforeUnloadEvent) => {
-			if (!changesMade) return;
-
-			event.preventDefault();
-			event.returnValue = ''; // Deprecated but still required for some browsers
-		};
-
-		window.addEventListener('beforeunload', beforeUnload);
-
-		return () => {
-			window.removeEventListener('beforeunload', beforeUnload);
-		};
-	});
-
-	// Prompt the user if they try to leave the page with unsaved changes on navigation
-	beforeNavigate((navigation) => {
-		if (!changesMade) return;
-
-		if (!confirm('OBS! Alle ugemte ændringer vil gå tabt!\nEr du sikker på, du vil forlade siden?')) {
-			navigation.cancel();
-		}
-	});
+	import { createEditSession } from '$lib/functions/createEditSession.svelte';
 
 	let { data }: { data: PageServerData } = $props();
 
-	// Create a copy of the page data
-	// svelte-ignore state_referenced_locally
-	let original = $state(structuredClone(data.page));
+	const edit = createEditSession(
+		// svelte-ignore state_referenced_locally
+		data,
+		async (d) => {
+			await saveData(`/admin/api/sider/${d.id}`, $state.snapshot(d.page));
+		}
+	);
 
-	// Create another copy of the page data to be used for editing
-	// svelte-ignore state_referenced_locally
-	let page = $state(structuredClone(data.page));
-
-	// Derive whether changes have been made by comparing the original and edited page data
-	let changesMade = $derived(JSON.stringify(original) !== JSON.stringify(page));
+	let page = $derived(edit.data.page);
 
 	// Sets default selected block to add as the first available content block.
 	let selectedBlockToAdd = $state(Object.keys(availableContentBlocks)[0]);
-
-	// Action for the save button
-	const save = async () => {
-		if (!changesMade) return;
-
-		// Upload/delete any pending files to/from cloud storage
-		await commitFileActions();
-
-		// Save the page data to the database
-		await saveData(`/admin/api/sider/${data.id}`, $state.snapshot(page));
-
-		// Update the original page data to match the edited page data
-		original = structuredClone($state.snapshot(page));
-	};
 </script>
 
-<EditPageTopBar {changesMade} {save}>
+<EditPageTopBar changesMade={edit.changesMade} save={edit.save}>
 	<Title>Redigér side</Title>
-	<p class="sub">ID: &nbsp;{data.id}</p>
+	<p class="sub">ID: &nbsp;{edit.data.id}</p>
 	<BackLink href="/admin/sider" />
 </EditPageTopBar>
 

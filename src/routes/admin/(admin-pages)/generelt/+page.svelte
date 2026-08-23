@@ -15,53 +15,34 @@
 	import FileField from '$lib/components/admin/ui/FileField.svelte';
 
 	import { saveData } from '$lib/functions/saveData';
-	import { commitFileActions } from '$lib/functions/fileUpload';
+	import { createEditSession } from '$lib/functions/createEditSession.svelte';
 
-	interface Props {
-		data: PageServerData;
-	}
+	let { data }: { data: PageServerData } = $props();
 
-	let { data }: Props = $props();
-
-	// Create a copy of the general data
-	// svelte-ignore state_referenced_locally
-	let original = $state(structuredClone(data));
-
-	// Create another copy of the general data to be used for editing
-	// svelte-ignore state_referenced_locally
-	let general = $state(structuredClone(data));
-
-	// Derive whether changes have been made by comparing the original and edited general data
-	let changesMade = $derived(JSON.stringify(original) !== JSON.stringify(general));
+	const edit = createEditSession(
+		// svelte-ignore state_referenced_locally
+		data,
+		async (d) => {
+			// Save the general data to the database
+			await saveData('/admin/api/general', d);
+			// Close editing of sponsor if open (shouldn't be possible but better safe than sorry)
+			editingSponsor = null;
+		}
+	);
 
 	// Decide if a popup should be shown for a sponsor at given index
 	let editingSponsor: number | null = $state(null);
 
-	// Action for the save button
-	const save = async () => {
-		if (!changesMade) return;
-
-		// Upload/delete any pending files to/from cloud storage
-		await commitFileActions();
-
-		// Save the general data to the database
-		await saveData('/admin/api/general', $state.snapshot(general));
-
-		// Update the original page data to match the edited page data
-		original = structuredClone($state.snapshot(general));
-
-		// Close editing of sponsor if open (shouldn't be possible but better safe than sorry)
-		editingSponsor = null;
-	};
+	let general = $derived(edit.data);
 </script>
 
-<EditPageTopBar {changesMade} {save}>
+<EditPageTopBar changesMade={edit.changesMade} save={edit.save}>
 	<Title>Generelt</Title>
 </EditPageTopBar>
 
 <div class="field-cluster">
 	<DateField label="Løbsdato" bind:value={general.date} />
-	<TimeField label="Stævnestart" value="10:00" />
+	<TimeField label="Stævnestart" bind:value={general.startTime} />
 </div>
 <p class="sub">Grunddata for det aktive (netop overståede eller kommende) løb</p>
 
