@@ -78,11 +78,6 @@
 			fileMetadata = emptyFileMetadata;
 		}
 	};
-
-	onDestroy(() => {
-		removeUploader();
-		removeDeleter();
-	});
 </script>
 
 <label>

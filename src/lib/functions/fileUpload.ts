@@ -28,14 +28,34 @@ export const commitFileActions = async () => {
 
 // Uploads a file to cloud storage.
 export const uploadFile = async (address: string, file: File) => {
-	// TODO
-	console.log('Uploaded file ' + file.name + ' to ' + address);
+	const formData = new FormData();
+	formData.append('file', file);
+	formData.append('address', address);
+
+	const response = await fetch('/admin/api/files', {
+		method: 'POST',
+		body: formData
+	});
+
+	if (!response.ok) {
+		const errorData = await response.json();
+		throw new Error(errorData.error || 'Unknown error occurred during file upload.');
+	}
+
 	return;
 };
 
-// Deletes a file to cloud storage.
+// Deletes a file from cloud storage.
 export const deleteFile = async (address: string) => {
-	// TODO
-	console.log('Deleted file from ' + address);
+	const response = await fetch('/admin/api/files', {
+		method: 'DELETE',
+		body: JSON.stringify({ address })
+	});
+
+	if (!response.ok) {
+		const errorData = await response.json();
+		throw new Error(errorData.error || 'Unknown error occurred during file deletion.');
+	}
+
 	return;
 };

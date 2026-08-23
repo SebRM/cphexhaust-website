@@ -22,6 +22,15 @@
 
 		return () => window.removeEventListener('scroll', update);
 	});
+
+	let saving = $state(false);
+
+	const processSave = async () => {
+		if (saving || !changesMade) return;
+		saving = true;
+		await save();
+		saving = false;
+	};
 </script>
 
 <div class="top" class:scrolled>
@@ -34,9 +43,13 @@
 			textColor={changesMade ? 'white' : 'gray'}
 			solid={changesMade}
 			disabled={!changesMade}
-			onclick={save}
+			onclick={processSave}
 		>
-			<span class="material-icons-round save-icon">save</span> &nbsp; Gem
+			{#if saving}
+				<span class="btn-txt loading material-icons-round save-icon">loop</span>
+			{:else}
+				<span class="btn-txt"><span class="material-icons-round save-icon">save</span> Gem</span>
+			{/if}
 		</Button>
 	</div>
 </div>
@@ -61,6 +74,27 @@
 			bottom: 0;
 			border-bottom: 1px solid var(--theme-contrast);
 			pointer-events: none;
+		}
+	}
+
+	.btn-txt {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		width: 4rem;
+	}
+
+	.loading {
+		animation: rotate 1.2s linear infinite;
+		justify-content: center;
+	}
+
+	@keyframes rotate {
+		from {
+			transform: rotate(0deg);
+		}
+		to {
+			transform: rotate(360deg);
 		}
 	}
 </style>
