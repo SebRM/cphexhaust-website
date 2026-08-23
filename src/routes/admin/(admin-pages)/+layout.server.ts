@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
-import { validateSession } from '$lib/server/admin_auth';
+import { validateSession } from '$lib/server/adminAuth';
 
 export const load: LayoutServerLoad = async ({ cookies }) => {
 	const session = cookies.get('admin_session');

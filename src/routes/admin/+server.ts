@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { deleteSession } from '$lib/server/admin_auth';
+import { deleteSession } from '$lib/server/adminAuth';
 
 // Handles logout request by deleting session cookie and throwing redirect.
 export const POST: RequestHandler = async ({ cookies }) => {
