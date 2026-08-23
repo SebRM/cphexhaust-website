@@ -1,11 +1,12 @@
 <script lang="ts">
-	import Header from '$lib/components/Header.svelte';
-	import Footer from '$lib/components/Footer.svelte';
-	import type { LayoutData } from './$types';
+	import Header from '$lib/components/public/large/Header.svelte';
+	import Footer from '$lib/components/public/large/Footer.svelte';
+	import type { LayoutServerData } from './$types';
 	import type { Snippet } from 'svelte';
+	import Sponsors from '$lib/components/public/large/Sponsors.svelte';
 
 	interface Props {
-		data: LayoutData;
+		data: LayoutServerData;
 		children?: Snippet;
 	}
 
@@ -21,9 +22,13 @@
 </svelte:head>
 
 <div class="container">
-	<Header data={data.headerData} />
-	{@render children?.()}
-	<Footer data={data.footerData} />
+	<Header navigablePages={data.navigablePages} date={data.date} integrations={data.integrations} />
+	<main>
+		{@render children?.()}
+
+		<Sponsors sponsors={data.sponsors} />
+	</main>
+	<Footer footer={data.footer} />
 </div>
 
 <style>
@@ -33,9 +38,12 @@
 
 		min-height: 100vh;
 
-		/*background-image: url(baggrund.svg);
-		background-size: 500%;
-		background-position: 38% 64%;*/
+		main {
+			padding: 1rem 0;
+			width: 100%;
+			flex-grow: 1;
+			background-color: white;
+		}
 	}
 
 	:global(:root) {

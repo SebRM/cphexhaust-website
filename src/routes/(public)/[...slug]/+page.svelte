@@ -7,23 +7,15 @@
 
 <svelte:head>
 	{#if data.slug === '/'}
-		<title>Copenhagen Exhaust Trail</title>
+		<title>CPH Exhaust Trail</title>
 	{:else}
 		<title>{data.title} • CPH Exhaust Trail</title>
 	{/if}
 </svelte:head>
 
-<main>
-	{#each data.content as block}
-		<Content {block} />
-	{/each}
-</main>
+{#each data.content as block}
+	<Content {block} />
+{/each}
 
 <style lang="scss">
-	main {
-		padding: 1rem 0;
-		width: 100%;
-		flex-grow: 1;
-		background-color: white;
-	}
 </style>

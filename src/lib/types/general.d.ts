@@ -1,5 +1,5 @@
-import type RichText from '$lib/types/richText';
-import type FileMetadata from '$lib/types/fileMetadata';
+import type { RichText } from '$lib/types/richText';
+import type { FileMetadata } from '$lib/types/fileMetadata';
 
 export interface ListItemData {
 	id?: string;
@@ -10,16 +10,12 @@ export interface ListItemData {
 export interface General {
 	date: string; // String date in yyyy-mm-dd format (Date strings format)
 	startTime: string; // String time in 24h HH:mm or HH:mm:ss format.
-	integrations: {
-		facebook: string;
-		instagram: string;
-		sportstiming: string;
-	};
+	integrations: Integrations;
 	footer: Footer;
 	sponsors: Sponsor[];
 }
 
-interface Footer {
+export interface Footer {
 	overskrift1: string;
 	overskrift2: string;
 	overskrift3: string;
@@ -29,9 +25,15 @@ interface Footer {
 	column3: RichText;
 }
 
-interface Sponsor extends ListItemData {
+export interface Sponsor extends ListItemData {
 	name: string;
 	link: string;
 	logo: FileMetadata;
 	active: boolean;
+}
+
+export interface Integrations {
+	facebook: string;
+	instagram: string;
+	sportstiming: string;
 }

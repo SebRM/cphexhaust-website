@@ -1,20 +1,18 @@
 <script lang="ts">
+	import type { PageMetadata } from '$lib/types/pages';
+	import type { Integrations } from '$lib/types/general';
 	import { onMount } from 'svelte';
 
 	interface Props {
-		data: {
-			fb: string;
-			fbTooltip: string;
-			st: string;
-			stTooltip: string;
-			pages: {
-				title: string;
-				url: string;
-			}[];
-		};
+		navigablePages: PageMetadata[];
+		date: string;
+		integrations: Integrations;
 	}
 
-	let { data }: Props = $props();
+	let { navigablePages, date, integrations }: Props = $props();
+
+	// svelte-ignore state_referenced_locally
+	const year = new Date(date).getFullYear();
 
 	let headerElement: HTMLElement | undefined = $state();
 	let minHeaderWidth: number;
@@ -59,10 +57,10 @@
 	</a>
 	<nav class:mobile class:shown>
 		<ul>
-			{#each data.pages as page}
+			{#each navigablePages as page}
 				<li>
 					<a
-						href={page.url}
+						href={page.slug}
 						onclick={() => {
 							shown = false;
 						}}>{page.title}</a
@@ -71,14 +69,14 @@
 			{/each}
 		</ul>
 	</nav>
-	<a class="link-icon" href={data.fb}>
-		<img src="/fb-icon.svg" title={data.fbTooltip} alt="Facebook logo icon" />
+	<a class="link-icon" href={'https://facebook.com/' + integrations.facebook}>
+		<img src="/fb-icon.svg" title="Facebook" alt="Facebook logo icon" />
 	</a>
-	<a class="link-icon" href="https://www.instagram.com/copenhagenexhausttrail">
+	<a class="link-icon" href={'https://www.instagram.com/' + integrations.instagram}>
 		<img src="/ig-icon.svg" title="Instagram" alt="Instagram logo icon" />
 	</a>
-	<a class="link-icon" href={data.st}>
-		<img src="/st-icon.png" title={data.stTooltip} alt="Sportstiming logo icon" />
+	<a class="link-icon" href={'https://www.sportstiming.dk/event/' + integrations.sportstiming}>
+		<img src="/st-icon.png" title={'Sportstiming ' + year} alt="Sportstiming logo icon" />
 	</a>
 
 	{#if mobile}
