@@ -15,5 +15,5 @@ export interface Course {
 	displayTrack?: string; // A GEOJSON LineString representing the track to be displayed on the map.
 	dataTrack?: string; // A GEOJSON LineString representing the track to be used for showing the elevation graph.
 	startPoint?: number[]; // An array of numbers where 0: lng, 1: lat.
-	endPoint?: number[]; // An array of numbers where 0: lng, 1: lat.
+	finishPoint?: number[]; // An array of numbers where 0: lng, 1: lat.
 }

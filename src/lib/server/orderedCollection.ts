@@ -7,6 +7,22 @@ export const getDocumentById = async (collection: string, id: string) => {
 	return doc.data();
 };
 
+export const getDocuments = async (collection: string, fields?: string[]) => {
+	// Get the requested fields (or all fields if not present).
+	const snapshot = fields
+		? await db
+				.collection(collection)
+				.select(...fields, 'order')
+				.orderBy('order')
+				.get()
+		: await db.collection(collection).orderBy('order').get();
+
+	return snapshot.docs.map((doc) => ({
+		id: doc.id,
+		...(doc.data() as Record<string, any>)
+	}));
+};
+
 export const deleteDocument = async (collection: string, id: string) => {
 	await db.collection(collection).doc(id).delete();
 };

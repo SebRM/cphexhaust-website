@@ -21,7 +21,7 @@
 		// svelte-ignore state_referenced_locally
 		data,
 		async (d) => {
-			await saveData(`/admin/api/sider/${d.id}`, $state.snapshot(d.page));
+			await saveData(`/admin/api/pages/${d.id}`, $state.snapshot(d.page));
 		}
 	);
 

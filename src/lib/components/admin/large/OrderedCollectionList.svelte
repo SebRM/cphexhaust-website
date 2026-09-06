@@ -52,8 +52,8 @@
 
 <List
 	bind:listItems
-	headings={['Titel', 'URL', 'Navigation']}
-	displayKeys={['title', 'slug', 'nav']}
+	{headings}
+	{displayKeys}
 	deleteListItem={deleteDocument}
 	setItemOrder={setDocumentOrder}
 	duplicateListItem={duplicateDocument}

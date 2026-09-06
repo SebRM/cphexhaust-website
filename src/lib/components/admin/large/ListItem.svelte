@@ -18,7 +18,7 @@
 			{#if typeof value === 'string'}
 				<span class="val" title={value}>{value}</span>
 			{:else if typeof value === 'number'}
-				<span class="val" title={value.toString()}>{value}</span>
+				<span class="val" title={Math.round(value).toString()}>{Math.round(value).toString()}</span>
 			{:else if typeof value === 'boolean'}
 				<span class="check material-icons-round">
 					{#if value}done{/if}

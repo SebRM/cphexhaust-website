@@ -12,6 +12,7 @@
 	import FileField from '$lib/components/admin/ui/FileField.svelte';
 	import Button from '$lib/components/admin/ui/Button.svelte';
 	import CheckboxField from '$lib/components/admin/ui/CheckboxField.svelte';
+	import courseCalculator from '$lib/functions/courses/courseCalculator';
 
 	let { data }: { data: PageServerData } = $props();
 
@@ -26,6 +27,38 @@
 	let course = $derived(edit.data.course);
 
 	let calculatedAtDateObject = $derived(new Date(course.calculatedAt ?? 0));
+	let isCalculating = $state(false);
+	let calculationLogs = $state<string[]>([]);
+
+	const calculate = async () => {
+		isCalculating = true;
+		calculationLogs = [];
+
+		const log = (message: string) => {
+			calculationLogs.push(message);
+		};
+
+		try {
+			if (edit.changesMade) {
+				log('Uploader eventuelle filer og gemmer ændringer...');
+				await edit.save();
+				log('Gemt. Starter beregning...');
+			} else {
+				log('Starter beregning...');
+			}
+
+			edit.data.course = await courseCalculator(course, log);
+
+			log('Beregning færdig. Gemmer ændringer...');
+			await edit.save();
+			log('Ændringer gemt.');
+		} catch (error) {
+			log(`Der opstod en fejl: ${error instanceof Error ? error.message : String(error)}`);
+			console.error(error);
+		} finally {
+			isCalculating = false;
+		}
+	};
 </script>
 
 <EditPageTopBar {...edit}>
@@ -39,6 +72,14 @@
 	<NumberField label="År" bind:value={course.year} />
 	<CheckboxField label="Aktiv dette år?" bind:value={course.active} indepth="Indgår ruten i info mv.?" />
 </div>
+
+<div class="spacing-05"></div>
+
+<p class="max m0">
+	Navn er det, som vises i rutevisere på den offentlige side. År er blot til at holde dem adskilt internt. Hvis du
+	klikker af i "Aktiv dette år" indgår denne rute i de variable, som bruges på forsiden og infosiden (feature findes
+	ikke endnu)
+</p>
 
 <div class="spacing-2"></div>
 
@@ -54,7 +95,7 @@
 
 <div class="spacing-05"></div>
 
-<p class="m2-below">
+<p class="max m2-below">
 	Det er kun nødvendigt at uploade en GPX <i><u>eller</u></i> en KML fil, <br />
 	da den anden genereres når du trykker på "Beregn" herunder.
 </p>
@@ -63,33 +104,60 @@
 
 <div class="spacing-05"></div>
 
-<Button buttonColor="var(--theme-contrast)" textColor="var(--theme-contrast)">
-	<span class="material-icons-round">bar_chart</span> &nbsp; Beregn højdedata og generér graf
+<Button
+	buttonColor={!isCalculating ? 'var(--theme-contrast)' : 'gray'}
+	textColor={!isCalculating ? 'var(--theme-contrast)' : 'gray'}
+	onclick={calculate}
+	disabled={isCalculating}
+>
+	{#if isCalculating}
+		<span class="material-icons-round loading">loop</span>
+	{:else}
+		<span class="material-icons-round">bar_chart</span>
+	{/if}
+
+	&nbsp; Beregn højdedata og generér graf
 </Button>
 
 <div class="spacing-05"></div>
 
-<p>
+<p class="max">
 	Når du trykker på knappen indlæses den uploadede kml-fil (eller alternativt gpx-fil), og hvis kun én af de to formater
 	er til stede, genereres og uploades den anden.
 </p>
 
-<p>
+<p class="max">
 	Herefter hentes data fra Danmarks Højdemodel fra Klimadatastyrelsens systemer, og et beregningsprogram regner den
 	præcise stigning for ruten ud fra 25-cm-kurver.
 </p>
 
-<p>
+<p class="m2-below max">
 	Samtidig laves et datasæt af punkter med den kommulative afstand fra start sammen med punktes højde over havet, som
 	bruges til at vise grafen i ruteviseren.
 </p>
+
+{#if calculationLogs.length > 0}
+	<code class="max">
+		{#each calculationLogs as log}
+			> {log} <br />
+		{/each}
+	</code>
+
+	<div class="spacing-05"></div>
+
+	<Button buttonColor="var(--theme-contrast)" textColor="var(--theme-contrast)" onclick={() => (calculationLogs = [])}>
+		Ryd loggen
+	</Button>
+
+	<div class="spacing-2"></div>
+{/if}
 
 {#if course.calculatedAt}
 	{@const date = calculatedAtDateObject.toLocaleDateString('da-DK', { dateStyle: 'short' })}
 	{@const time = calculatedAtDateObject.toLocaleTimeString('da-DK', { timeStyle: 'short' })}
 	<p class="m2-below calc-status">Sidste beregning foretaget {date} kl. {time}.</p>
 {:else}
-	<p class="m2-below calc-status">Ingen beregning foretaget endnu.</p>
+	<p class="calc-status">Ingen beregning foretaget endnu.</p>
 {/if}
 
 {#if course.distance && course.elevation}
@@ -101,8 +169,15 @@
 {/if}
 
 <style lang="scss">
-	p.m2-below {
+	.max {
+		max-width: 40rem;
+	}
+	.m2-below {
 		margin-bottom: 2rem;
+	}
+
+	.m0 {
+		margin: 0;
 	}
 
 	.spacing-2 {
@@ -121,5 +196,19 @@
 		display: flex;
 		flex-flow: row wrap;
 		gap: 2rem;
+	}
+
+	.loading {
+		animation: rotate 1.2s linear infinite;
+		justify-content: center;
+	}
+
+	@keyframes rotate {
+		from {
+			transform: rotate(0deg);
+		}
+		to {
+			transform: rotate(360deg);
+		}
 	}
 </style>
