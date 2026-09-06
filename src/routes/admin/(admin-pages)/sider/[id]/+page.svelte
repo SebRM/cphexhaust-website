@@ -11,7 +11,7 @@
 	import CheckboxField from '$lib/components/admin/ui/CheckboxField.svelte';
 	import SelectField from '$lib/components/admin/ui/SelectField.svelte';
 
-	import { availableContentBlocks } from '$lib/functions/availableContentBlocks';
+	import { availableContentBlocks } from '$lib/objects/availableContentBlocks';
 	import { saveData } from '$lib/functions/saveData';
 	import { createEditSession } from '$lib/functions/createEditSession.svelte';
 
