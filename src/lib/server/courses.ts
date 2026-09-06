@@ -6,3 +6,7 @@ export const getCourseById = async (id: string) => {
 
 	return course.data() as Course;
 };
+
+export const setCourseData = async (id: string, data: Course) => {
+	await db.collection('courses').doc(id).set(data);
+};
