@@ -19,7 +19,7 @@
 		// svelte-ignore state_referenced_locally
 		data,
 		async (d) => {
-			await saveData(`/admin/api/ruter/${d.id}`, $state.snapshot(d.course));
+			await saveData(`/admin/api/courses/${d.id}`, $state.snapshot(d.course));
 		}
 	);
 
