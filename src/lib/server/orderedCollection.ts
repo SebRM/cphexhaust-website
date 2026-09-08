@@ -1,33 +1,45 @@
 import { db } from './firestore';
 import { orderedCollections } from '$lib/objects/orderedCollections';
+import { FieldPath } from 'firebase-admin/firestore';
+
+export const isOrderedCollection = (collection: string) => {
+	return Object.keys(orderedCollections).includes(collection);
+};
 
 export const getDocumentById = async (collection: string, id: string) => {
+	if (!isOrderedCollection(collection)) throw `Collection ${collection} is not an ordered collection`;
 	const doc = await db.collection(collection).doc(id).get();
 
 	return doc.data();
 };
 
-export const getDocuments = async (collection: string, fields?: string[]) => {
-	// Get the requested fields (or all fields if not present).
-	const snapshot = fields
-		? await db
-				.collection(collection)
-				.select(...fields, 'order')
-				.orderBy('order')
-				.get()
-		: await db.collection(collection).orderBy('order').get();
+/** Get the requested fields (or all fields if not present) of the documents with provided ids (or all if ids is not present).
+ *
+ * ids must contain no more than 30 ids due to limitations in Firestore.
+ */
+export const getDocuments = async (collection: string, fields?: string[], ids?: string[]) => {
+	if (!isOrderedCollection(collection)) throw `Collection ${collection} is not an ordered collection`;
+	const hasFields = fields && fields.length !== 0;
+	const hasIds = ids && ids.length !== 0;
+	const col = db.collection(collection);
+	const selection = hasFields ? col.select(...fields, 'order') : col;
+	const orderedSelection = selection.orderBy('order');
+	const limitedSelection = hasIds ? orderedSelection.where(FieldPath.documentId(), 'in', ids) : orderedSelection;
+	const snapshot = await limitedSelection.get();
 
 	return snapshot.docs.map((doc) => ({
-		id: doc.id,
-		...(doc.data() as Record<string, any>)
+		...(doc.data() as Record<string, unknown>),
+		id: doc.id
 	}));
 };
 
 export const deleteDocument = async (collection: string, id: string) => {
+	if (!isOrderedCollection(collection)) throw `Collection ${collection} is not an ordered collection`;
 	await db.collection(collection).doc(id).delete();
 };
 
 export const createDocument = async (collection: string) => {
+	if (!isOrderedCollection(collection)) throw `Collection ${collection} is not an ordered collection`;
 	const nextOrder =
 		(await db.collection(collection).orderBy('order', 'desc').limit(1).get()).docs[0]?.data().order + 100 || 100;
 
@@ -42,6 +54,7 @@ export const createDocument = async (collection: string) => {
 };
 
 export const duplicateDocument = async (collection: string, id: string) => {
+	if (!isOrderedCollection(collection)) throw `Collection ${collection} is not an ordered collection`;
 	// Get the document to duplicate
 	const documentToDuplicate = await db.collection(collection).doc(id).get();
 
@@ -73,9 +86,11 @@ export const duplicateDocument = async (collection: string, id: string) => {
 };
 
 export const setDocumentOrder = async (collection: string, id: string, order: number) => {
+	if (!isOrderedCollection(collection)) throw `Collection ${collection} is not an ordered collection`;
 	await db.collection(collection).doc(id).update({ order });
 };
 
 export const setDocumentData = async (collection: string, id: string, documentData: Partial<any>) => {
+	if (!isOrderedCollection(collection)) throw `Collection ${collection} is not an ordered collection`;
 	await db.collection(collection).doc(id).update(documentData);
 };

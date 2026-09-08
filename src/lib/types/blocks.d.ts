@@ -58,4 +58,5 @@ interface FacebookOgFotosBlock {
 
 interface RuteviserBlock {
 	type: 'ruteviser';
+	courseIds: string[];
 }

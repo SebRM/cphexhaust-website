@@ -163,6 +163,7 @@
 	.list {
 		display: flex;
 		flex-flow: column nowrap;
+		width: fit-content;
 
 		border: 1px solid var(--theme-light);
 		border-radius: 0.3rem;
@@ -170,6 +171,7 @@
 
 		.list-grid {
 			display: grid;
+			width: fit-content;
 			grid-template-columns: repeat(var(--column-count), auto) auto;
 			column-gap: 2rem;
 		}

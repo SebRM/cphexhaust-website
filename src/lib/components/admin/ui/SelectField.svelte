@@ -1,8 +1,10 @@
 <script lang="ts">
+	type Value = unknown;
+
 	interface Props {
 		label?: string;
-		value: string;
-		options: { value: string; label: string }[];
+		value: Value;
+		options: { value: Value; label: string }[];
 	}
 
 	let { label, value = $bindable(), options }: Props = $props();
