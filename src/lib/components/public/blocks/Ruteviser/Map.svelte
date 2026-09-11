@@ -1,37 +1,32 @@
 <script lang="ts">
-	import { run } from 'svelte/legacy';
-
 	import { onMount } from 'svelte';
 	import maplibregl from 'maplibre-gl';
-	import type { GeoJSONFeature, Map, StyleSpecification } from 'maplibre-gl';
+	import type { GeoJSONFeature, Map, StyleSpecification, SourceSpecification } from 'maplibre-gl';
+	import type { Feature, LineString, Point } from 'geojson';
+	import { getAspectRatio } from './helpers';
 
 	interface Props {
-		displayTrack: GeoJSONFeature;
-		points: GeoJSONFeature[];
-		current: [number, number] | undefined;
-		mapData: { XYZ: string; minZoom: number; maxZoom: number; tileSize: number };
-		bbox: [number, number, number, number];
-		width: number;
-		height: number;
+		displayTrack: Feature<LineString>; // LineString
+		points: Feature<Point>[];
+		selectedPoint: [number, number, number, number] | undefined;
+		mapSource: SourceSpecification;
+		bounds: [number, number, number, number]; // West, south, east, north (Decimal degrees)
 		fullscreen: boolean;
 	}
 
-	let { displayTrack, points, current, mapData, bbox, width, height, fullscreen }: Props = $props();
+	let { displayTrack, points, selectedPoint, mapSource, bounds, fullscreen }: Props = $props();
 
 	let map: Map | undefined = $state();
+
+	// The aspect ratio to determine the size of the containing html element
+	let aspectRatio = $derived.by(() => getAspectRatio(bounds));
 
 	let style: StyleSpecification = $derived({
 		version: 8,
 		glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
 		sources: {
-			rasterMap: {
-				type: 'raster',
-				tiles: [mapData.XYZ],
-				minzoom: mapData.minZoom,
-				maxzoom: mapData.maxZoom,
-				tileSize: mapData.tileSize
-			},
-			route: {
+			mapSource,
+			course: {
 				type: 'geojson',
 				data: displayTrack
 			},
@@ -42,7 +37,7 @@
 					features: [
 						...points,
 						{
-							type: 'feature',
+							type: 'Feature',
 							properties: {
 								name: 'Start',
 								type: 'Start'
@@ -53,7 +48,7 @@
 							}
 						},
 						{
-							type: 'feature',
+							type: 'Feature',
 							properties: {
 								name: 'Mål',
 								type: 'Mål'
@@ -79,13 +74,13 @@
 			},
 			{
 				type: 'raster',
-				id: 'rasterMap',
-				source: 'rasterMap'
+				id: 'mapSource',
+				source: 'mapSource'
 			},
 			{
 				type: 'line',
-				id: 'route',
-				source: 'route',
+				id: 'course',
+				source: 'course',
 				paint: {
 					'line-color': '#ff0000',
 					'line-width': 6,
@@ -116,21 +111,22 @@
 		]
 	});
 
+	// Whenever style specification (eg. course layer) changes, reset the style of the map to include changes.
 	$effect(() => {
 		if (map) {
 			map.setStyle(style);
 		}
 	});
 
-	let currentMarker: maplibregl.Marker | undefined = $state();
+	let selectedPointMarker: maplibregl.Marker | undefined = $state();
 
-	// Reactively listen to changes in 'current' and render them on the map
+	// Reactively listen to changes in the selected point and render them on the map
 	$effect(() => {
-		if (map && current) {
-			// If there's an existing marker, remove it
-			if (currentMarker) {
-				currentMarker.addTo(map);
-				currentMarker.setLngLat(current);
+		if (map && selectedPoint) {
+			// If there's an existing marker, move it
+			if (selectedPointMarker) {
+				selectedPointMarker.addTo(map);
+				selectedPointMarker.setLngLat(selectedPoint.slice(0, 2) as [number, number]);
 			} else {
 				// Make an element as marker.
 				const el = document.createElement('div');
@@ -139,26 +135,21 @@
 				el.style.borderRadius = '50%';
 				el.style.backgroundColor = 'var(--theme-light)';
 				el.style.border = '2px solid black';
-				el.title = `N${Math.round(current[1] * 1000_000) / 1000_000}, E${Math.round(current[0] * 1000_000) / 1000_000}`;
+				el.title = `N${Math.round(selectedPoint[1] * 1000_000) / 1000_000}, E${Math.round(selectedPoint[0] * 1000_000) / 1000_000}`;
 
-				// Add the new 'current' point as a marker on the map
-				currentMarker = new maplibregl.Marker({ element: el }).setLngLat(current).addTo(map);
+				// Add the new selected point as a marker on the map
+				selectedPointMarker = new maplibregl.Marker({ element: el })
+					.setLngLat(selectedPoint.slice(0, 2) as [number, number])
+					.addTo(map);
 			}
-		} else if (map && currentMarker) {
-			currentMarker.remove();
+		} else if (map && selectedPointMarker) {
+			// If no point is selected and the map and marker are still in scope, remove the marker.
+			selectedPointMarker.remove();
 		}
 	});
 
-	// Define the bounds
-	const bounds = new maplibregl.LngLatBounds(
-		// svelte-ignore state_referenced_locally
-		new maplibregl.LngLat(bbox[0], bbox[1]),
-		// svelte-ignore state_referenced_locally
-		new maplibregl.LngLat(bbox[2], bbox[3])
-	);
-
 	// Bound to the element to set aspect ratio
-	let mapObj: HTMLElement | undefined = $state();
+	let mapElement: HTMLElement | undefined = $state();
 
 	// Define icon images.
 	const imgs = {
@@ -170,13 +161,14 @@
 		Mål: '/point-icons/m.png'
 	} as Record<string, string>;
 
-	onMount(() => {
-		if (mapObj) mapObj.style.aspectRatio = `${width} / ${height}`;
+	onMount(async () => {
+		if (mapElement) mapElement.style.aspectRatio = await aspectRatio;
 
 		// Initiate map with settings and layers.
 		map = new maplibregl.Map({
 			style,
 			container: 'map',
+			attributionControl: false,
 			maxBounds: bounds,
 			dragRotate: false // Disable pitch / rotate with right click.
 		});
@@ -187,7 +179,7 @@
 
 		// Set min zoom when map loads to avoid problem with zoom responsibility if zoomed the wrong way.
 		// Also loads icon images for the points.
-		map.on('load', async function () {
+		map.on('load', async () => {
 			if (map) {
 				map.setMinZoom(map.getZoom());
 				for (const imgName in imgs) {
@@ -203,7 +195,7 @@
 	<link href="https://unpkg.com/maplibre-gl@latest/dist/maplibre-gl.css" rel="stylesheet" />
 </svelte:head>
 
-<div id="map" class:fullscreen bind:this={mapObj}></div>
+<div id="map" class:fullscreen bind:this={mapElement}></div>
 
 <style lang="scss">
 	#map.fullscreen {
@@ -212,5 +204,9 @@
 		width: 100vw;
 		top: 2.2rem;
 		left: 0;
+	}
+
+	:global(body:has(#map.fullscreen)) {
+		overflow: hidden;
 	}
 </style>

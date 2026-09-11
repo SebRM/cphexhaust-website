@@ -2,80 +2,157 @@
 	import Divider from '$lib/components/Divider.svelte';
 	import Selector from '$lib/components/Selector.svelte';
 	import Dropdown from '$lib/components/Dropdown.svelte';
+	import RichText from '$lib/components/public/large/RichText.svelte';
 
 	import Map from './Map.svelte';
-	import RichText from '$lib/components/public/large/RichText.svelte';
 	import Chart from './Chart.svelte';
-	import { onMount } from 'svelte';
-	import type { GeoJSONFeature } from 'maplibre-gl';
 
+	import { onMount } from 'svelte';
+
+	import type { SourceSpecification } from 'maplibre-gl';
+	import type { Feature, Point } from 'geojson';
 	import type { RuteviserBlock } from '$lib/types/blocks';
+	import type { Course } from '$lib/types/courses';
+	import { getOrderedDocuments } from '$lib/functions/getOrderedDocuments';
+	import { downloadCourse } from './helpers';
 
 	let { block }: { block: RuteviserBlock } = $props();
 
+	// Define trigger button elements for download and map layer selectors
 	let downloadTrigger: HTMLElement | undefined = $state();
 	let layerTrigger: HTMLElement | undefined = $state();
 
-	// Generate points layer
-	// svelte-ignore state_referenced_locally
-	const points = data.punkter.data.map((e) => {
-		return {
-			type: 'feature',
-			properties: {
-				name: e.attributes.Type,
-				type: e.attributes.Type
-			},
-			geometry: {
-				coordinates: [e.attributes.Lon, e.attributes.Lat],
-				type: 'Point'
-			}
-		};
-	}) as unknown as GeoJSONFeature[];
+	// Declare placeholders for the data to be retrieved and showed on the map
+	let courses: Course[] = $state([]);
+	let maps: SourceSpecification[] = $state([]);
+	let points: Feature<Point>[] = $state([]);
 
-	let selectedMap = $state(0);
+	// temp
+	maps = [
+		{
+			type: 'raster',
+			minzoom: 12,
+			maxzoom: 19,
+			tiles: ['https://storage.googleapis.com/cet-website/tiles/Orienteringskort 2026/{z}/{x}/{y}.png'],
+			tileSize: 256
+		},
+		{
+			type: 'raster',
+			minzoom: 13,
+			maxzoom: 19,
+			tiles: ['https://storage.googleapis.com/cet-website-uploads/tile/Orienteringskort/{z}/{x}-{y}.png'],
+			tileSize: 256
+		},
+		{
+			type: 'raster',
+			minzoom: 0,
+			maxzoom: 20,
+			tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+			tileSize: 256
+		},
+		{
+			type: 'raster',
+			minzoom: 0,
+			maxzoom: 20,
+			tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
+			tileSize: 256
+		},
+		{
+			type: 'raster',
+			minzoom: 0,
+			maxzoom: 20,
+			tiles: [
+				'https://services.datafordeler.dk/GeoDanmarkOrto/orto_foraar_webm/1.0.0/WMTS?username=WNGJLETIUM&password=v9Ti_D_0W3p8tV.hG4&SERVICE=WMTS&REQUEST=GetTile&TILEMATRIXSET=DFD_GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image%2Fjpeg&STYLE=default&VERSION=1.0.0&Layer=orto_foraar_webm'
+			],
+			tileSize: 256
+		},
+		{
+			type: 'raster',
+			minzoom: 0,
+			maxzoom: 20,
+			tiles: ['https://mt1.google.com/vt/lyrs=r&x={x}&y={y}&z={z}'],
+			tileSize: 256
+		},
+		{
+			type: 'raster',
+			minzoom: 0,
+			maxzoom: 20,
+			tiles: ['https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}'],
+			tileSize: 256
+		},
+		{
+			type: 'raster',
+			minzoom: 0,
+			maxzoom: 20,
+			tiles: ['https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}'],
+			tileSize: 256
+		}
+	];
+	points = [
+		{
+			type: 'Feature',
+			properties: { name: 'Bakkespurt', type: 'Bakkespurt' },
+			geometry: { coordinates: [12.486611366271973, 55.80694580078125], type: 'Point' }
+		},
+		{
+			type: 'Feature',
+			properties: { name: 'Parkering', type: 'Parkering' },
+			geometry: { coordinates: [12.510723114013672, 55.80906677246094], type: 'Point' }
+		},
+		{
+			type: 'Feature',
+			properties: { name: 'Stævneplads 2026', type: 'Stævneplads' },
+			geometry: { coordinates: [12.513099670410156, 55.80799865722656], type: 'Point' }
+		},
+		{
+			type: 'Feature',
+			properties: { name: 'Væskepost 1 (2026-)', type: 'Væskepost' },
+			geometry: { coordinates: [12.513099670410156, 55.8047981262207], type: 'Point' }
+		},
+		{
+			type: 'Feature',
+			properties: { name: 'Væskepost 2', type: 'Væskepost' },
+			geometry: { coordinates: [12.498085975646973, 55.8037223815918], type: 'Point' }
+		},
+		{
+			type: 'Feature',
+			properties: { name: 'Væskepost 3', type: 'Væskepost' },
+			geometry: { coordinates: [12.486538887023926, 55.80653381347656], type: 'Point' }
+		}
+	];
 
-	let selectedRoute: number = $state(0);
-	let route: any = $state();
-	let select = (rute: any) => {
-		selectedRoute = rute.id;
-		route = rute.attributes;
+	// Define and invoke function to get data for the component for the variables declared above
+	const dataPromise = (async () => {
+		courses = await getOrderedDocuments<Course>('courses', undefined, block.courseIds);
+
+		// TODO: Get maps and points data
+	})();
+
+	// Declare state for the index of the currently selected course and map layer.
+	let selectedMap: number = $state(0);
+	let selectedCourse: number = $state(0);
+	let course: Course = $derived(courses[selectedCourse]);
+
+	let select = (courseIndex: number) => {
+		selectedCourse = courseIndex;
 	};
 
-	// svelte-ignore state_referenced_locally
-	select(data.ruter.data[0]);
-
+	// Define boolean state for wheter more info is shown and wheter fullscreen mode is enabled.
 	let moreInfoVisible = $state(false);
 	let fullscreen = $state(false);
 
+	// Avoids issue with map being shown on only part of page when full screen is selected.
 	$effect(() => {
 		if (fullscreen) {
 			window.scrollTo(0, 0);
 		}
 	});
 
-	let chartCoord: [number, number, number, number] | undefined = $state();
+	// The point selected on the chart and shown on the map ([lng, lat] in decimal degrees)
+	let selectedPoint: [number, number, number, number] | undefined = $state();
 
+	// Binding target for "moreInfo" element, in order to set max height for smooth animation.
 	let moreInfo: HTMLElement | undefined = $state();
-
-	// Kommer direkte fra chatten men virker til at downloade filer.
-	const download = async (type: string) => {
-		const fileUrl = route[type].data.attributes.url;
-
-		const response = await fetch(fileUrl);
-		const blob = await response.blob();
-
-		const objectUrl = URL.createObjectURL(blob);
-
-		const a = document.createElement('a');
-		a.href = objectUrl;
-		a.download = fileUrl.split('/').pop() || 'download.gpx';
-
-		document.body.appendChild(a);
-		a.click();
-		document.body.removeChild(a);
-
-		URL.revokeObjectURL(objectUrl);
-	};
 
 	onMount(() => {
 		if (!moreInfo) return;
@@ -88,26 +165,30 @@
 
 <div class="ruteviser">
 	<div class="top-bar" class:fullscreen>
-		{#each data.ruter.data as rute, i (i)}
-			{#if i !== 0}
-				<Divider />
-			{/if}
-			<Selector id={rute.id} selected={selectedRoute} onclick={() => select(rute)}>
-				{rute.attributes.Navn}
-			</Selector>
-		{/each}
+		{#await dataPromise}
+			Henter ruter...
+		{:then}
+			{#each courses as courseToDisplay, i (i)}
+				{#if i !== 0}
+					<Divider />
+				{/if}
+				<Selector id={i} selected={selectedCourse} onclick={() => select(i)}>
+					{courseToDisplay.name}
+				</Selector>
+			{/each}
+		{/await}
 
 		<button class="download" bind:this={downloadTrigger}>
 			<span class="material-icons-round"> download </span>
 		</button>
 		<Dropdown bind:trigger={downloadTrigger}>
-			<button class="d-opts" onclick={async () => await download('GPX')}>
+			<button class="d-opts" onclick={async () => await downloadCourse(course, 'GPX')}>
 				<span class="material-icons-round">route</span>GPX
 			</button>
-			<button class="d-opts" onclick={async () => await download('KML')}>
+			<button class="d-opts" onclick={async () => await downloadCourse(course, 'KML')}>
 				<span class="material-icons-round">public</span>KML
 			</button>
-			<button class="d-opts" onclick={async () => await download('PDF')}>
+			<button class="d-opts" onclick={async () => await downloadCourse(course, 'PDF')}>
 				<span class="material-icons-round">description</span>PDF
 			</button>
 		</Dropdown>
@@ -115,45 +196,51 @@
 			<span class="material-icons-round"> layers </span>
 		</button>
 		<Dropdown bind:trigger={layerTrigger}>
-			{#each data.kort.data as map, i (i)}
-				<button onclick={() => (selectedMap = i)} class="d-opts">{map.attributes.Navn}</button>
+			{#each maps as map, i (i)}
+				<button onclick={() => (selectedMap = i)} class="d-opts">Placeholder {map}</button>
 			{/each}
 		</Dropdown>
 		<button onclick={() => (fullscreen = !fullscreen)}>
 			<span class="material-icons-round"> {fullscreen ? 'fullscreen_exit' : 'fullscreen'} </span>
 		</button>
 	</div>
-	<Map
-		displayTrack={route.displayTrack}
-		{points}
-		current={chartCoord ? [chartCoord[0], chartCoord[1]] : undefined}
-		mapData={data.kort.data[selectedMap].attributes}
-		bbox={data.bounding_box.data.attributes.bounds}
-		width={data.bounding_box.data.attributes.Billede.data.attributes.width}
-		height={data.bounding_box.data.attributes.Billede.data.attributes.height}
-		{fullscreen}
-	/>
-	<div class="info-bar">
-		<span class="material-icons-round" title="Længde">straighten</span>
-		<span>{Math.round(route.distance)} m</span>
-		<span class="material-symbols-rounded" title="Stigning">elevation</span>
-		<span>{Math.round(route.elevation)} m</span>
-		<button class:visible={moreInfoVisible} onclick={() => (moreInfoVisible = !moreInfoVisible)}
-			><span class="material-icons-round"
-				>{#if !moreInfoVisible}help{:else}arrow_forward_ios{/if}</span
-			></button
-		>
-	</div>
-	<div bind:this={moreInfo} class="more-info" class:visible={moreInfoVisible}>
-		<EdJsParser data={JSON.parse(data.Mere_info)} />
-	</div>
-	<Chart dataTrack={route.dataTrack} bind:closestCoordinate={chartCoord} />
+	{#await dataPromise then _}
+		<Map
+			displayTrack={JSON.parse(course.displayTrack ?? '')}
+			{points}
+			{selectedPoint}
+			mapSource={maps[selectedMap]}
+			bounds={block.bounds}
+			{fullscreen}
+		/>
+
+		<div class="info-bar">
+			<span class="material-icons-round" title="Længde">straighten</span>
+			<span>{course?.distance ? Math.round(course.distance) + ' m' : ''}</span>
+			<span class="material-symbols-rounded" title="Stigning">elevation</span>
+			<span>{course?.elevation ? Math.round(course.elevation) + ' m' : ''}</span>
+			<button class:visible={moreInfoVisible} onclick={() => (moreInfoVisible = !moreInfoVisible)}>
+				<span class="material-icons-round">
+					{#if !moreInfoVisible}
+						help
+					{:else}
+						arrow_forward_ios
+					{/if}
+				</span>
+			</button>
+		</div>
+		<div bind:this={moreInfo} class="more-info" class:visible={moreInfoVisible}>
+			<RichText richText={{ time: 0, version: '', blocks: [] }} />
+		</div>
+
+		<Chart dataTrack={JSON.parse(course.dataTrack ?? '{}')} bind:closestCoordinate={selectedPoint} />
+	{/await}
 	<div class="bottom-bar">
-		{#if chartCoord}
+		{#if selectedPoint}
 			<span class="material-icons-round"> straighten </span>
-			<span>{Math.round(chartCoord[3])} m</span>
+			<span>{Math.round(selectedPoint[3])} m</span>
 			<span class="material-symbols-rounded"> landscape </span>
-			<span>{Math.round(chartCoord[2])} m.o.h.</span>
+			<span>{Math.round(selectedPoint[2])} m.o.h.</span>
 		{/if}
 	</div>
 </div>
@@ -175,6 +262,7 @@
 			display: flex;
 			align-items: center;
 			background-color: transparent;
+			color: black;
 			border: none;
 			font-size: 1rem;
 			cursor: pointer;
@@ -182,6 +270,9 @@
 	}
 
 	.ruteviser {
+		max-width: var(--page-max-width);
+		padding: 0 1rem;
+
 		margin: 0.5rem auto;
 		border-radius: $border-radius;
 

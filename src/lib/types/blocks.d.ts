@@ -59,4 +59,5 @@ interface FacebookOgFotosBlock {
 interface RuteviserBlock {
 	type: 'ruteviser';
 	courseIds: string[];
+	bounds: [number, number, number, number]; // lng_west, lat_south, lng_east, lat_north
 }

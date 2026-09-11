@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { run } from 'svelte/legacy';
-
 	// Define constants.
 	const HEIGHT = 400; // Viewbox height
 	const WIDTH = 1000; // Viewbox width
@@ -224,7 +222,7 @@
 		}
 
 		text {
-			font: 0.8rem cabin;
+			font-size: 0.9rem;
 		}
 	}
 </style>
