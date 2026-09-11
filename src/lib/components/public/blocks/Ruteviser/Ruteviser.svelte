@@ -123,7 +123,7 @@
 
 	// Define and invoke function to get data for the component for the variables declared above
 	const dataPromise = (async () => {
-		courses = await getOrderedDocuments<Course>('courses', undefined, block.courseIds);
+		courses = await getOrderedDocuments<Course>('courses', undefined, block.courseIds, true);
 
 		// TODO: Get maps and points data
 	})();

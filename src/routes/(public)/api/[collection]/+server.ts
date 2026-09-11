@@ -14,7 +14,9 @@ export const GET: RequestHandler = async ({ params, url }) => {
 	const fields = url.searchParams.getAll('fields');
 	const ids = url.searchParams.getAll('ids');
 
-	const documents = await getDocuments(collection, fields, ids);
+	const orderByIds = url.searchParams?.get('orderByIds') === 'true';
+
+	const documents = await getDocuments(collection, fields, ids, orderByIds);
 
 	return json({
 		success: true,

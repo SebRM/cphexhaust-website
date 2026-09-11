@@ -17,13 +17,18 @@ export const getDocumentById = async (collection: string, id: string) => {
  *
  * ids must contain no more than 30 ids due to limitations in Firestore.
  */
-export const getDocuments = async (collection: string, fields?: string[], ids?: string[]) => {
+export const getDocuments = async (
+	collection: string,
+	fields?: string[],
+	ids?: string[],
+	orderByIds: boolean = false
+) => {
 	if (!isOrderedCollection(collection)) throw `Collection ${collection} is not an ordered collection`;
 	const hasFields = fields && fields.length !== 0;
 	const hasIds = ids && ids.length !== 0;
 	const col = db.collection(collection);
 	const selection = hasFields ? col.select(...fields, 'order') : col;
-	const orderedSelection = selection.orderBy('order');
+	const orderedSelection = !orderByIds ? selection.orderBy('order') : selection;
 	const limitedSelection = hasIds ? orderedSelection.where(FieldPath.documentId(), 'in', ids) : orderedSelection;
 	const snapshot = await limitedSelection.get();
 

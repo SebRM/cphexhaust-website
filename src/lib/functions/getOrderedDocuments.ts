@@ -1,4 +1,9 @@
-export const getOrderedDocuments = async <T>(collection: string, fields?: string[], ids?: string[]) => {
+export const getOrderedDocuments = async <T>(
+	collection: string,
+	fields?: string[],
+	ids?: string[],
+	orderByIds: boolean = false
+) => {
 	const params = new URLSearchParams();
 
 	if (fields) {
@@ -11,6 +16,10 @@ export const getOrderedDocuments = async <T>(collection: string, fields?: string
 		for (const id of ids) {
 			params.append('ids', id);
 		}
+	}
+
+	if (orderByIds) {
+		params.append('orderByIds', 'true');
 	}
 
 	const response = await fetch(`/api/${collection}?${params}`);
