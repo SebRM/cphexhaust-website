@@ -95,7 +95,12 @@
 					'icon-image': ['get', 'type'],
 					'icon-size': 0.18,
 					'icon-allow-overlap': true,
-					'text-field': ['get', 'name'],
+					'text-field': [
+						'case',
+						['==', ['get', 'displayName'], ''],
+						['get', 'name'],
+						['coalesce', ['get', 'displayName'], ['get', 'name']]
+					], // displayName ?? name
 					'text-anchor': 'bottom',
 					'text-offset': [0, -1],
 					'text-allow-overlap': true

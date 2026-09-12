@@ -5,7 +5,7 @@ interface Point extends Feature<GeojsonPoint> {
 	properties: {
 		name: string;
 		displayName?: string;
-		type: 'Bakkespurt' | 'Stævneplads' | 'Væskepost';
+		type: 'Bakkespurt' | 'Stævneplads' | 'Væskepost' | 'Parkering';
 	};
 	geometry: GeojsonPoint;
 }

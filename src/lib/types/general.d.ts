@@ -1,10 +1,9 @@
 import type { RichText } from '$lib/types/richText';
 import type { FileMetadata } from '$lib/types/fileMetadata';
 
-export interface ListItemData {
+export interface OrderedDocument {
 	id?: string;
 	order?: number;
-	[key: string]: string | boolean | number | undefined;
 }
 
 export interface General {
@@ -25,7 +24,7 @@ export interface Footer {
 	column3: RichText;
 }
 
-export interface Sponsor extends ListItemData {
+export interface Sponsor extends OrderedDocument {
 	name: string;
 	link: string;
 	logo: FileMetadata;

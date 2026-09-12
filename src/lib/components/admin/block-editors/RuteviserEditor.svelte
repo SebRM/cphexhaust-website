@@ -1,90 +1,75 @@
 <script lang="ts">
-	import { getOrderedDocuments } from '$lib/functions/getOrderedDocuments';
 	import type { RuteviserBlock } from '$lib/types/blocks';
 	import type { Course } from '$lib/types/courses';
-	import List from '$lib/components/admin/large/List.svelte';
-	import Popup from '$lib/components/admin/ui/Popup.svelte';
-	import SelectField from '$lib/components/admin/ui/SelectField.svelte';
-	import Button from '$lib/components/admin/ui/Button.svelte';
+	import type { MapLayer } from '$lib/types/maps';
+	import type { Point } from '$lib/types/points';
+
 	import { goto } from '$app/navigation';
+
 	import BoundsField from '$lib/components/admin/ui/BoundsField.svelte';
+	import DocumentReferenceList from '$lib/components/admin/large/DocumentReferenceList.svelte';
+	import type { NestedKeyOf } from '$lib/types/NestedKeyOf';
 
 	let { block = $bindable() }: { block: RuteviserBlock } = $props();
 
 	if (!block.courseIds) block.courseIds = [];
-
-	let allCourses: Course[] = $state([]);
-	let selectedCourses: Course[] = $state([]);
-
-	let initialized = $state(false);
-
-	$effect(() => {
-		if (!initialized) return;
-		block.courseIds = selectedCourses.map((course) => course.id).filter((id): id is string => id !== undefined);
-	});
-
-	const getSelectedCourses = async () => {
-		allCourses = (await getOrderedDocuments('courses', ['name', 'year', 'distance', 'elevation'])) as Course[];
-		selectedCourses = block.courseIds.map((id: string) => {
-			return allCourses.filter((course: Course) => course.id === id)[0];
-		});
-		initialized = true;
-	};
-
-	let editingCourse: null | number = $state(null);
+	if (!block.mapLayerIds) block.mapLayerIds = [];
+	if (!block.pointIds) block.pointIds = [];
 </script>
 
 <BoundsField label="Bounds" bind:bounds={block.bounds} />
 
 <div class="spacing-2"></div>
 
-<p><b>Ruter</b></p>
+<DocumentReferenceList
+	bind:ids={block.courseIds}
+	collection="courses"
+	fields={['name', 'year', 'distance', 'elevation']}
+	headings={['Navn', 'År', 'Længde', 'Stigning']}
+	displayKeys={['name', 'year', 'distance', 'elevation'] as NestedKeyOf<Course>[]}
+	label="Ruter"
+	loadingText="Henter tilgængelige ruter..."
+	popupLabel="Vælg rute"
+	optionLabel={(course: Course) => `${course.name} (${course.year})`}
+	editDocument={(course: Course) => goto(`../ruter/${course.id}`)}
+/>
 
-{#await getSelectedCourses()}
-	<p>Henter tilgængelige ruter...</p>
-{:then _}
-	<List
-		bind:listItems={selectedCourses}
-		headings={['Navn', 'År', 'Længde', 'Stigning']}
-		displayKeys={['name', 'year', 'distance', 'elevation']}
-		editListItem={async (i: number) => {
-			editingCourse = i;
-		}}
-	/>
-{/await}
+<div class="spacing-2"></div>
 
-{#if editingCourse !== null}
-	<Popup
-		close={() => {
-			editingCourse = null;
-		}}
-	>
-		{@const options = allCourses.map((course: Course) => {
-			return { value: course, label: `${course.name} (${course.year})` };
-		})}
-		<div class="popup-contents">
-			<SelectField label="Vælg rute" bind:value={selectedCourses[editingCourse]} {options} />
+<DocumentReferenceList
+	bind:ids={block.pointIds}
+	collection="points"
+	fields={[]}
+	headings={['Navn', 'Type']}
+	displayKeys={['properties.name', 'properties.type'] as NestedKeyOf<Point>[]}
+	label="Punkter"
+	loadingText="Henter tilgængelige punkter..."
+	popupLabel="Vælg punkt"
+	optionLabel={(point: Point) => point.properties.name}
+	editDocument={(point: Point) => goto(`../ruter/punkter/${point.id}`)}
+/>
 
-			<Button
-				buttonColor="var(--theme-light)"
-				textColor="var(--theme-dark)"
-				onclick={() => goto(`../ruter/${selectedCourses[editingCourse ?? 0].id}`)}
-			>
-				<span class="material-icons-round">open_in_new</span> &nbsp; Redigér rute
-			</Button>
-		</div>
-	</Popup>
-{/if}
+<div class="spacing-2"></div>
+
+<DocumentReferenceList
+	bind:ids={block.mapLayerIds}
+	collection="maps"
+	fields={['name', 'source']}
+	headings={['Navn', 'Tiles']}
+	displayKeys={['name', 'source.tiles.0'] as NestedKeyOf<MapLayer>[]}
+	label="Kort"
+	loadingText="Henter tilgængelige kort..."
+	popupLabel="Vælg kort"
+	optionLabel={(map: MapLayer) => map.name}
+	editDocument={(map) => goto(`../ruter/kort/${map.id}`)}
+/>
+
+<div class="spacing-2"></div>
+
+<p>Hvis punkter eller kort er tomme, vises alle tilgængelige punkter eller kort.</p>
 
 <style lang="scss">
 	.spacing-2 {
 		height: 2rem;
-	}
-
-	.popup-contents {
-		display: flex;
-		flex-flow: column wrap;
-		gap: 0.5rem;
-		align-items: start;
 	}
 </style>

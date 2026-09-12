@@ -28,17 +28,31 @@
 	let points: Feature<Point>[] = $state([]);
 
 	// Define and invoke function to get data for the component for the variables declared above
-	const dataPromise = (async () => {
+	const loadData = async (courseIds: string[], mapLayerIds: string[], pointIds: string[]) => {
 		const [newCourses, newMaps, newPoints] = await Promise.all([
-			getOrderedDocuments<Course>('courses', undefined, block.courseIds, true),
-			getOrderedDocuments<MapLayer>('maps', undefined, block.mapLayerIds, true),
-			getOrderedDocuments<Feature<Point>>('points', undefined, block.pointIds, true)
+			getOrderedDocuments<Course>('courses', undefined, courseIds, true),
+			getOrderedDocuments<MapLayer>('maps', undefined, mapLayerIds, true),
+			getOrderedDocuments<Feature<Point>>('points', undefined, pointIds, true)
 		]);
 
 		courses = newCourses;
 		maps = newMaps;
 		points = newPoints;
-	})();
+
+		selectedCourse = 0;
+		selectedMap = 0;
+	};
+
+	// svelte-ignore state_referenced_locally
+	let dataPromise = $state(loadData(block.courseIds, block.mapLayerIds, block.pointIds));
+
+	$effect(() => {
+		const courseIds = block.courseIds;
+		const mapLayerIds = block.mapLayerIds;
+		const pointIds = block.pointIds;
+
+		dataPromise = loadData(courseIds, mapLayerIds, pointIds);
+	});
 
 	// Declare state for the index of the currently selected course and map layer.
 	let selectedMap: number = $state(0);

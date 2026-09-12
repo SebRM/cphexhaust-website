@@ -25,7 +25,10 @@ export const orderedCollections: Record<string, { adminLink: string; emptyDocume
 		emptyDocument: {
 			order: -1,
 			name: '',
-			source: {}
+			source: {
+				tiles: [],
+				tileSize: 256
+			}
 		}
 	},
 	points: {
@@ -34,10 +37,13 @@ export const orderedCollections: Record<string, { adminLink: string; emptyDocume
 			order: -1,
 			type: 'Feature',
 			properties: {
-				name: 'string',
+				name: '',
 				type: ''
 			},
-			geometry: {}
+			geometry: {
+				type: 'Point',
+				coordinates: []
+			}
 		}
 	}
 } as const;

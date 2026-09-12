@@ -3,23 +3,7 @@
 	import ListHeader from './ListHeader.svelte';
 	import ListItem from './ListItem.svelte';
 	import { getNestedProperty } from '$lib/functions/getNestedProperty';
-
-	type Primitive = string | number | boolean | undefined;
-
-	type NestedKeyOf<T> = {
-		[K in keyof T & string]: T[K] extends Primitive
-			? K
-			: T[K] extends readonly (infer U)[]
-				? `${K}.${number}` | (U extends object ? `${K}.${number}.${NestedKeyOf<U>}` : never)
-				: T[K] extends object
-					? K | `${K}.${NestedKeyOf<T[K]>}`
-					: K;
-	}[keyof T & string];
-
-	type ListItemBase = {
-		id?: string;
-		order?: number;
-	};
+	import type { ListItemBase, NestedKeyOf } from '$lib/types/NestedKeyOf';
 
 	interface Props<T extends object> {
 		listItems: (T & ListItemBase)[];
@@ -156,6 +140,12 @@
 	<div class="list-grid" style={`--column-count: ${headings.length}`}>
 		<ListHeader {headings} />
 
+		{#if listItems.length === 0}
+			<div class="empty">
+				<span>Listen er tom</span>
+			</div>
+		{/if}
+
 		{#each listItems as listItem, i}
 			<ListItem
 				displayValues={displayKeys.map((key) => getNestedProperty(key, listItem))}
@@ -189,6 +179,10 @@
 			width: fit-content;
 			grid-template-columns: repeat(var(--column-count), auto) auto;
 			column-gap: 2rem;
+		}
+
+		.empty {
+			padding: 0.5rem;
 		}
 	}
 

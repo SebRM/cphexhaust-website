@@ -1,19 +1,8 @@
-<script lang="ts" generics="T extends object">
+<script lang="ts" generics="T extends { id: string }">
 	import List from '$lib/components/admin/large/List.svelte';
 	import { goto } from '$app/navigation';
 	import { orderedCollections } from '$lib/objects/orderedCollections';
-
-	type Primitive = string | number | boolean | undefined;
-
-	type NestedKeyOf<T> = {
-		[K in keyof T & string]: T[K] extends Primitive
-			? K
-			: T[K] extends readonly (infer U)[]
-				? `${K}.${number}` | (U extends object ? `${K}.${number}.${NestedKeyOf<U>}` : never)
-				: T[K] extends object
-					? K | `${K}.${NestedKeyOf<T[K]>}`
-					: K;
-	}[keyof T & string];
+	import type { NestedKeyOf } from '$lib/types/NestedKeyOf';
 
 	interface Props<T extends object> {
 		listItems: T[];

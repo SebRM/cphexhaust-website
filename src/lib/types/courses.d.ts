@@ -1,7 +1,7 @@
 import { FileMetadata } from './fileMetadata';
-import type { ListItemData } from './general';
+import type { OrderedDocument } from './general';
 
-export interface Course extends ListItemData {
+export interface Course extends OrderedDocument {
 	name: string; // F.eks. '6 km'
 	year: number; // F.eks. 2026
 	active: boolean; // Whether the course is part of the current event.
