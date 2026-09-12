@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Title from '$lib/components/admin/ui/Title.svelte';
+	import Subtitle from '$lib/components/admin/ui/Subtitle.svelte';
 	import type { PageData } from './$types';
 	import OrderedCollectionList from '$lib/components/admin/large/OrderedCollectionList.svelte';
 
@@ -10,9 +10,7 @@
 	let listItems = $state($state.snapshot(data.listItems));
 </script>
 
-<Title>Redigér ruter</Title>
-
-<div class="spacer"></div>
+<Subtitle>Ruter</Subtitle>
 
 <OrderedCollectionList
 	bind:listItems
@@ -20,9 +18,3 @@
 	displayKeys={['name', 'year', 'distance', 'elevation', 'active']}
 	collection="courses"
 />
-
-<style lang="scss">
-	.spacer {
-		height: 0.5rem;
-	}
-</style>

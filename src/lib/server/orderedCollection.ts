@@ -23,7 +23,10 @@ export const getDocuments = async (
 	ids?: string[],
 	orderByIds: boolean = false
 ) => {
-	if (!isOrderedCollection(collection)) throw `Collection ${collection} is not an ordered collection`;
+	if (!isOrderedCollection(collection)) {
+		throw `Collection ${collection} is not an ordered collection`;
+	}
+
 	const hasFields = fields && fields.length !== 0;
 	const hasIds = ids && ids.length !== 0;
 	const col = db.collection(collection);
@@ -32,10 +35,17 @@ export const getDocuments = async (
 	const limitedSelection = hasIds ? orderedSelection.where(FieldPath.documentId(), 'in', ids) : orderedSelection;
 	const snapshot = await limitedSelection.get();
 
-	return snapshot.docs.map((doc) => ({
+	const documents = snapshot.docs.map((doc) => ({
 		...(doc.data() as Record<string, unknown>),
 		id: doc.id
 	}));
+
+	if (orderByIds && ids) {
+		const idOrder = new Map(ids.map((id, index) => [id, index]));
+		documents.sort((a, b) => idOrder.get(a.id)! - idOrder.get(b.id)!);
+	}
+
+	return documents;
 };
 
 export const deleteDocument = async (collection: string, id: string) => {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	interface Props {
 		label?: string;
-		value: number;
+		value?: number;
 	}
 
 	let { label, value = $bindable() }: Props = $props();

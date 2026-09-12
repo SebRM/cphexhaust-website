@@ -1,6 +1,6 @@
-export const orderedCollections: Record<string, { danish: string; emptyDocument: object }> = {
+export const orderedCollections: Record<string, { adminLink: string; emptyDocument: object }> = {
 	courses: {
-		danish: 'ruter',
+		adminLink: 'ruter',
 		emptyDocument: {
 			order: -1,
 			name: '',
@@ -11,13 +11,33 @@ export const orderedCollections: Record<string, { danish: string; emptyDocument:
 		}
 	},
 	pages: {
-		danish: 'sider',
+		adminLink: 'sider',
 		emptyDocument: {
 			order: -1,
 			title: '',
 			slug: '',
 			nav: false,
 			content: []
+		}
+	},
+	maps: {
+		adminLink: 'ruter/kort',
+		emptyDocument: {
+			order: -1,
+			name: '',
+			source: {}
+		}
+	},
+	points: {
+		adminLink: 'ruter/punkter',
+		emptyDocument: {
+			order: -1,
+			type: 'Feature',
+			properties: {
+				name: 'string',
+				type: ''
+			},
+			geometry: {}
 		}
 	}
 } as const;

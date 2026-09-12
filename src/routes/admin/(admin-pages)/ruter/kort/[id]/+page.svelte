@@ -1,0 +1,66 @@
+<script lang="ts">
+	import type { PageServerData } from './$types';
+
+	import { saveData } from '$lib/functions/saveData';
+	import { createEditSession } from '$lib/functions/createEditSession.svelte';
+	import Title from '$lib/components/admin/ui/Title.svelte';
+	import EditPageTopBar from '$lib/components/admin/large/EditPageTopBar.svelte';
+	import BackLink from '$lib/components/admin/ui/BackLink.svelte';
+	import TextField from '$lib/components/admin/ui/TextField.svelte';
+	import NumberField from '$lib/components/admin/ui/NumberField.svelte';
+	import BoundsField from '$lib/components/admin/ui/BoundsField.svelte';
+
+	let { data }: { data: PageServerData } = $props();
+
+	const edit = createEditSession(
+		// svelte-ignore state_referenced_locally
+		data,
+		async (d) => {
+			await saveData(`/admin/api/maps/${d.id}`, $state.snapshot(d.map));
+		}
+	);
+
+	let map = $derived(edit.data.map);
+</script>
+
+<EditPageTopBar {...edit}>
+	<Title>Redigér kort</Title>
+	<p class="sub">ID: &nbsp;{edit.data.id}</p>
+	<BackLink href="/admin/ruter/kort" />
+</EditPageTopBar>
+
+<div class="fields">
+	<TextField label="Navn" bind:value={map.name} />
+	<TextField label="Navn som vises" bind:value={map.displayName} placeholder={map.name} />
+</div>
+
+<div class="spacing-2"></div>
+
+<div class="fields">
+	<TextField label="Adresse for tiles" bind:value={map.source.tiles[0]} double />
+	<NumberField label="Tilestørrelse (px)" bind:value={map.source.tileSize} />
+</div>
+
+<div class="spacing-2"></div>
+
+<div class="fields">
+	<NumberField label="Minimum zoom" bind:value={map.source.minzoom} />
+	<NumberField label="Maximum zoom" bind:value={map.source.maxzoom} />
+	<BoundsField label="Bounds" bind:bounds={map.source.bounds} />
+</div>
+
+<style lang="scss">
+	.fields {
+		display: flex;
+		flex-flow: row wrap;
+		gap: 2rem;
+	}
+
+	.sub {
+		margin-top: 0.5rem;
+	}
+
+	.spacing-2 {
+		height: 2rem;
+	}
+</style>

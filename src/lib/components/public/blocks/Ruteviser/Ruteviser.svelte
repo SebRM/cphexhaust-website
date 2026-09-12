@@ -9,12 +9,12 @@
 
 	import { onMount } from 'svelte';
 
-	import type { SourceSpecification } from 'maplibre-gl';
 	import type { Feature, Point } from 'geojson';
 	import type { RuteviserBlock } from '$lib/types/blocks';
 	import type { Course } from '$lib/types/courses';
 	import { getOrderedDocuments } from '$lib/functions/getOrderedDocuments';
 	import { downloadCourse } from './helpers';
+	import type { MapLayer } from '$lib/types/maps';
 
 	let { block }: { block: RuteviserBlock } = $props();
 
@@ -24,108 +24,20 @@
 
 	// Declare placeholders for the data to be retrieved and showed on the map
 	let courses: Course[] = $state([]);
-	let maps: SourceSpecification[] = $state([]);
+	let maps: MapLayer[] = $state([]);
 	let points: Feature<Point>[] = $state([]);
-
-	// temp
-	maps = [
-		{
-			type: 'raster',
-			minzoom: 12,
-			maxzoom: 19,
-			tiles: ['https://storage.googleapis.com/cet-website/tiles/Orienteringskort 2026/{z}/{x}/{y}.png'],
-			tileSize: 256
-		},
-		{
-			type: 'raster',
-			minzoom: 13,
-			maxzoom: 19,
-			tiles: ['https://storage.googleapis.com/cet-website-uploads/tile/Orienteringskort/{z}/{x}-{y}.png'],
-			tileSize: 256
-		},
-		{
-			type: 'raster',
-			minzoom: 0,
-			maxzoom: 20,
-			tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-			tileSize: 256
-		},
-		{
-			type: 'raster',
-			minzoom: 0,
-			maxzoom: 20,
-			tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
-			tileSize: 256
-		},
-		{
-			type: 'raster',
-			minzoom: 0,
-			maxzoom: 20,
-			tiles: [
-				'https://services.datafordeler.dk/GeoDanmarkOrto/orto_foraar_webm/1.0.0/WMTS?username=WNGJLETIUM&password=v9Ti_D_0W3p8tV.hG4&SERVICE=WMTS&REQUEST=GetTile&TILEMATRIXSET=DFD_GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image%2Fjpeg&STYLE=default&VERSION=1.0.0&Layer=orto_foraar_webm'
-			],
-			tileSize: 256
-		},
-		{
-			type: 'raster',
-			minzoom: 0,
-			maxzoom: 20,
-			tiles: ['https://mt1.google.com/vt/lyrs=r&x={x}&y={y}&z={z}'],
-			tileSize: 256
-		},
-		{
-			type: 'raster',
-			minzoom: 0,
-			maxzoom: 20,
-			tiles: ['https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}'],
-			tileSize: 256
-		},
-		{
-			type: 'raster',
-			minzoom: 0,
-			maxzoom: 20,
-			tiles: ['https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}'],
-			tileSize: 256
-		}
-	];
-	points = [
-		{
-			type: 'Feature',
-			properties: { name: 'Bakkespurt', type: 'Bakkespurt' },
-			geometry: { coordinates: [12.486611366271973, 55.80694580078125], type: 'Point' }
-		},
-		{
-			type: 'Feature',
-			properties: { name: 'Parkering', type: 'Parkering' },
-			geometry: { coordinates: [12.510723114013672, 55.80906677246094], type: 'Point' }
-		},
-		{
-			type: 'Feature',
-			properties: { name: 'Stævneplads 2026', type: 'Stævneplads' },
-			geometry: { coordinates: [12.513099670410156, 55.80799865722656], type: 'Point' }
-		},
-		{
-			type: 'Feature',
-			properties: { name: 'Væskepost 1 (2026-)', type: 'Væskepost' },
-			geometry: { coordinates: [12.513099670410156, 55.8047981262207], type: 'Point' }
-		},
-		{
-			type: 'Feature',
-			properties: { name: 'Væskepost 2', type: 'Væskepost' },
-			geometry: { coordinates: [12.498085975646973, 55.8037223815918], type: 'Point' }
-		},
-		{
-			type: 'Feature',
-			properties: { name: 'Væskepost 3', type: 'Væskepost' },
-			geometry: { coordinates: [12.486538887023926, 55.80653381347656], type: 'Point' }
-		}
-	];
 
 	// Define and invoke function to get data for the component for the variables declared above
 	const dataPromise = (async () => {
-		courses = await getOrderedDocuments<Course>('courses', undefined, block.courseIds, true);
+		const [newCourses, newMaps, newPoints] = await Promise.all([
+			getOrderedDocuments<Course>('courses', undefined, block.courseIds, true),
+			getOrderedDocuments<MapLayer>('maps', undefined, block.mapLayerIds, true),
+			getOrderedDocuments<Feature<Point>>('points', undefined, block.pointIds, true)
+		]);
 
-		// TODO: Get maps and points data
+		courses = newCourses;
+		maps = newMaps;
+		points = newPoints;
 	})();
 
 	// Declare state for the index of the currently selected course and map layer.
@@ -153,7 +65,6 @@
 
 	// Binding target for "moreInfo" element, in order to set max height for smooth animation.
 	let moreInfo: HTMLElement | undefined = $state();
-
 	onMount(() => {
 		if (!moreInfo) return;
 		const childEl = moreInfo.firstChild as HTMLElement | null;
@@ -197,7 +108,7 @@
 		</button>
 		<Dropdown bind:trigger={layerTrigger}>
 			{#each maps as map, i (i)}
-				<button onclick={() => (selectedMap = i)} class="d-opts">Placeholder {map}</button>
+				<button onclick={() => (selectedMap = i)} class="d-opts">{map.displayName || map.name}</button>
 			{/each}
 		</Dropdown>
 		<button onclick={() => (fullscreen = !fullscreen)}>
@@ -209,7 +120,7 @@
 			displayTrack={JSON.parse(course.displayTrack ?? '')}
 			{points}
 			{selectedPoint}
-			mapSource={maps[selectedMap]}
+			mapSource={maps[selectedMap].source}
 			bounds={block.bounds}
 			{fullscreen}
 		/>

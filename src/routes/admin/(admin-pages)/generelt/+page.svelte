@@ -16,6 +16,7 @@
 
 	import { saveData } from '$lib/functions/saveData';
 	import { createEditSession } from '$lib/functions/createEditSession.svelte';
+	import Sponsors from '$lib/components/public/large/Sponsors.svelte';
 
 	let { data }: { data: PageServerData } = $props();
 
@@ -77,7 +78,7 @@
 <List
 	bind:listItems={general.sponsors}
 	headings={['Sponsor', 'Link', 'Logo', ' Aktiv']}
-	displayKeys={['name', 'link', 'logo', 'active']}
+	displayKeys={['name', 'link', 'logo.filename', 'active']}
 	editListItem={async (i: number) => {
 		editingSponsor = i;
 	}}

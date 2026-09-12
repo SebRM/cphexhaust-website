@@ -1,10 +1,12 @@
 <script lang="ts">
 	interface Props {
 		label?: string;
-		value: string;
+		value?: string;
+		placeholder?: string;
+		double?: boolean;
 	}
 
-	let { label, value = $bindable() }: Props = $props();
+	let { label, value = $bindable(), placeholder = $bindable(), double = false }: Props = $props();
 </script>
 
 <label>
@@ -12,7 +14,7 @@
 		<span><b>{label}</b></span>
 	{/if}
 
-	<input bind:value />
+	<input class:double bind:value {placeholder} />
 </label>
 
 <style lang="scss">
@@ -31,6 +33,14 @@
 			&:focus {
 				border-color: var(--theme-dark);
 				outline: 1px solid var(--theme-dark);
+			}
+
+			&::placeholder {
+				color: #bbb;
+			}
+
+			&.double {
+				width: calc(2 * 175px + 2px + 3rem);
 			}
 		}
 	}

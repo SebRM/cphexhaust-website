@@ -1,14 +1,29 @@
-<script lang="ts">
+<script lang="ts" generics="T extends object">
 	import Button from '$lib/components/admin/ui/Button.svelte';
-
 	import ListHeader from './ListHeader.svelte';
 	import ListItem from './ListItem.svelte';
+	import { getNestedProperty } from '$lib/functions/getNestedProperty';
 
-	import type { ListItemData } from '$lib/types/general';
+	type Primitive = string | number | boolean | undefined;
 
-	interface Props {
-		listItems: ListItemData[];
-		displayKeys: (keyof ListItemData)[];
+	type NestedKeyOf<T> = {
+		[K in keyof T & string]: T[K] extends Primitive
+			? K
+			: T[K] extends readonly (infer U)[]
+				? `${K}.${number}` | (U extends object ? `${K}.${number}.${NestedKeyOf<U>}` : never)
+				: T[K] extends object
+					? K | `${K}.${NestedKeyOf<T[K]>}`
+					: K;
+	}[keyof T & string];
+
+	type ListItemBase = {
+		id?: string;
+		order?: number;
+	};
+
+	interface Props<T extends object> {
+		listItems: (T & ListItemBase)[];
+		displayKeys: NestedKeyOf<T>[];
 		headings: string[];
 		deleteListItem?: (id: string) => Promise<void>;
 		setItemOrder?: (id: string, order: number) => Promise<void>;
@@ -26,7 +41,7 @@
 		duplicateListItem,
 		createListItem,
 		editListItem
-	}: Props = $props();
+	}: Props<T> = $props();
 
 	const deleteItem = async (index: number) => {
 		const confirmDelete = confirm('Er du sikker på, du vil slette denne indgang?');
@@ -93,7 +108,7 @@
 
 	const duplicateItem = async (index: number) => {
 		// Get a clone of the item
-		const item = $state.snapshot(listItems[index]);
+		const item = { ...listItems[index] };
 
 		// Add identical item after the chosen item.
 		listItems.splice(index + 1, 0, item);
@@ -112,7 +127,7 @@
 
 	const createItem = async () => {
 		// Push a new empty object to the ListItems array.
-		const newItem = {} as ListItemData;
+		const newItem = {} as T;
 		listItems.push(newItem);
 
 		if (createListItem) {
@@ -143,7 +158,7 @@
 
 		{#each listItems as listItem, i}
 			<ListItem
-				displayValues={displayKeys.map((key) => listItem[key])}
+				displayValues={displayKeys.map((key) => getNestedProperty(key, listItem))}
 				editAction={() => editListItem(i)}
 				reorderAction={(dir) => reorderItem(i, dir)}
 				deleteAction={() => deleteItem(i)}
