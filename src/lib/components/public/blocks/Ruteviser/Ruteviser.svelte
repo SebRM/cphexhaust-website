@@ -155,7 +155,28 @@
 			</button>
 		</div>
 		<div bind:this={moreInfo} class="more-info" class:visible={moreInfoVisible}>
-			<RichText richText={{ time: 0, version: '', blocks: [] }} />
+			<!-- TODO: Make this editable in admin panel -->
+			<!-- <RichText richText={{ time: 0, version: '', blocks: [] }} /> -->
+			 {#if ['OpenStreetMap', 'OpenTopoMap'].includes(maps[selectedMap].name)}
+				<p>&copy; OpenStreetMap bidragsydere. </p>
+			{/if}
+			<p>
+				Ruterne er de endelige ruter, som løbes d. 20. juni 2026. Brug download-knappen i øverste højre hjørne til at downloade den 
+				valgte rute som GPX, KML og PDF.
+			</p>
+			<p>
+				<b>Signaturforklaring<br/></b>
+				<img src="/point-icons/p.png" class="point-icon" alt="Parkering" /> Parkering<br/>
+				<img src="/point-icons/sp.png" class="point-icon" alt="Stævneplads" /> Stævneplads<br/>
+				<img src="/point-icons/bs.png" class="point-icon" alt="Ballespurt" /> Bakkespurt<br/>
+				<img src="/point-icons/vp.png" class="point-icon" alt="Væskepost" /> Væskeposter<br/>
+				<img src="/point-icons/s.png" class="point-icon" alt="Start" /> Start<br/>
+				<img src="/point-icons/m.png" class="point-icon" alt="Mål" /> Mål
+			</p>
+			<p>Zoom ind for at se navne på punkterne.</p>
+			<p>21 km-ruten løber to omgange i det østlige Ravnholm og to omgange i Geel Skov.</p>
+			<p>Hold musen henover højdeprofilen herunder for at få markeret lokationen på kortet. Tryk med musen for at få den til at blive.&nbsp;</p>
+			<p>Kort og højdeprofil virker bedst på computeren.</p>
 		</div>
 
 		<Chart dataTrack={JSON.parse(course.dataTrack ?? '{}')} bind:closestCoordinate={selectedPoint} />
@@ -268,6 +289,14 @@
 				transition:
 					max-height 500ms ease-out,
 					padding 300ms; /* down */
+
+				p {
+					color: black;
+				}
+
+				.point-icon {
+					height: 1rem;
+				}
 			}
 		}
 

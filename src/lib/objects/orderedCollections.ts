@@ -26,6 +26,7 @@ export const orderedCollections: Record<string, { adminLink: string; emptyDocume
 			order: -1,
 			name: '',
 			source: {
+				type: 'raster',
 				tiles: [],
 				tileSize: 256
 			}

@@ -6,6 +6,6 @@ export const load: LayoutServerLoad = async ({ cookies }) => {
 	const session = cookies.get('admin_session');
 
 	if (!session || !(await validateSession(session))) {
-		throw redirect(303, '/admin/generelt');
+		throw redirect(303, '/admin');
 	}
 };

@@ -3,7 +3,7 @@ import { validateSession } from '$lib/server/adminAuth';
 
 // This hooks runs for all requests to the server. It checks if the user is authenticated for admin routes and returns a 401 Unauthorized response if not.
 export const handle: Handle = async ({ event, resolve }) => {
-	if (event.url.pathname.startsWith('/admin/')) {
+	if (event.url.pathname.startsWith('/admin/api/')) {
 		const session = event.cookies.get('admin_session');
 
 		if (!session) {
