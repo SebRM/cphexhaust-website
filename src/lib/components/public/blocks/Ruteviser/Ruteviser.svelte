@@ -283,20 +283,20 @@
 				max-height 300ms,
 				padding 200ms ease-in; /* up */
 
+			p {
+					color: black;
+				}
+
+			.point-icon {
+				height: 1rem;
+			}
+
 			&.visible {
 				max-height: var(--max-height, 40rem);
 				padding: 0.7rem;
 				transition:
 					max-height 500ms ease-out,
 					padding 300ms; /* down */
-
-				p {
-					color: black;
-				}
-
-				.point-icon {
-					height: 1rem;
-				}
 			}
 		}
 
