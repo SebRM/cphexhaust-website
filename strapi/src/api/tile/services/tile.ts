@@ -1,5 +1,0 @@
-/**
- * tile service
- */
-
-export default () => ({});
