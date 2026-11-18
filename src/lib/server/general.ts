@@ -1,5 +1,5 @@
 import { db } from './firestore';
-import type { General } from '$lib/types/general';
+import type { General } from '#lib/types/general.js';
 
 export const getGeneralData = async () => {
 	const doc = await db.collection('general').doc('latest').get();

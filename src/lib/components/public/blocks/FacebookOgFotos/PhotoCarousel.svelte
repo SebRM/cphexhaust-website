@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Carousel from 'svelte-carousel';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 
 	interface Props {
 		picUrls: string[];

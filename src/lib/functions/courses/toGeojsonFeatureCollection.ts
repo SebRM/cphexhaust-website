@@ -1,9 +1,9 @@
-import { PUBLIC_GCS_BUCKET_URL } from '$env/static/public';
+import { PUBLIC_GCS_BUCKET_URL } from '$app/env/public';
 
 import { DOMParser } from '@xmldom/xmldom';
 import { gpx, kml } from '@tmcw/togeojson'; // Converts kml and gpx to geojson.
 import type { FeatureCollection } from 'geojson'; // GeoJson types.
-import type { FileMetadata } from '$lib/types/fileMetadata';
+import type { FileMetadata } from '#lib/types/fileMetadata.js';
 
 export const toGeojsonFeatureCollection = async (fileMetadata: FileMetadata) => {
 	const fileString = await (await fetch(PUBLIC_GCS_BUCKET_URL + fileMetadata.address + '?v=1')).text();

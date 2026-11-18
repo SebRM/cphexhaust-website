@@ -1,19 +1,19 @@
 <script lang="ts">
 	import type { PageServerData } from './$types';
 
-	import EditPageTopBar from '$lib/components/admin/large/EditPageTopBar.svelte';
-	import BackLink from '$lib/components/admin/ui/BackLink.svelte';
-	import Title from '$lib/components/admin/ui/Title.svelte';
-	import Subtitle from '$lib/components/admin/ui/Subtitle.svelte';
-	import Button from '$lib/components/admin/ui/Button.svelte';
-	import BlockEditor from '$lib/components/admin/block-editors/BlockEditor.svelte';
-	import TextField from '$lib/components/admin/ui/TextField.svelte';
-	import CheckboxField from '$lib/components/admin/ui/CheckboxField.svelte';
-	import SelectField from '$lib/components/admin/ui/SelectField.svelte';
+	import EditPageTopBar from '#lib/components/admin/large/EditPageTopBar.svelte';
+	import BackLink from '#lib/components/admin/ui/BackLink.svelte';
+	import Title from '#lib/components/admin/ui/Title.svelte';
+	import Subtitle from '#lib/components/admin/ui/Subtitle.svelte';
+	import Button from '#lib/components/admin/ui/Button.svelte';
+	import BlockEditor from '#lib/components/admin/block-editors/BlockEditor.svelte';
+	import TextField from '#lib/components/admin/ui/TextField.svelte';
+	import CheckboxField from '#lib/components/admin/ui/CheckboxField.svelte';
+	import SelectField from '#lib/components/admin/ui/SelectField.svelte';
 
-	import { availableContentBlocks } from '$lib/objects/availableContentBlocks';
-	import { saveData } from '$lib/functions/saveData';
-	import { createEditSession } from '$lib/functions/createEditSession.svelte';
+	import { availableContentBlocks } from '#lib/objects/availableContentBlocks.ts';
+	import { saveData } from '#lib/functions/saveData.ts';
+	import { createEditSession } from '#lib/functions/createEditSession.svelte.ts';
 
 	let { data }: { data: PageServerData } = $props();
 

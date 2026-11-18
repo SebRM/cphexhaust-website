@@ -1,8 +1,8 @@
-import { env } from '$env/dynamic/public';
-import type { FileMetadata } from '$lib/types/fileMetadata';
+import { PUBLIC_GCS_BUCKET_URL } from '$app/env/public';
+import type { FileMetadata } from '#lib/types/fileMetadata.js';
 
 export const getFileLink = (fileMetadata: FileMetadata) => {
-	return env.PUBLIC_GCS_BUCKET_URL + fileMetadata.address;
+	return PUBLIC_GCS_BUCKET_URL + fileMetadata.address;
 };
 
 // Downloads the given file in the browser.

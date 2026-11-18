@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Title from '$lib/components/admin/ui/Title.svelte';
+	import Title from '#lib/components/admin/ui/Title.svelte';
 	import type { PageData } from './$types';
-	import OrderedCollectionList from '$lib/components/admin/large/OrderedCollectionList.svelte';
+	import OrderedCollectionList from '#lib/components/admin/large/OrderedCollectionList.svelte';
 
 	let { data }: { data: PageData } = $props();
 

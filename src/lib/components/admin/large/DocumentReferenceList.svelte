@@ -1,10 +1,10 @@
 <script lang="ts">
-	import List from '$lib/components/admin/large/List.svelte';
-	import Popup from '$lib/components/admin/ui/Popup.svelte';
-	import SelectField from '$lib/components/admin/ui/SelectField.svelte';
-	import Button from '$lib/components/admin/ui/Button.svelte';
-	import { createDocumentReferenceList } from '$lib/functions/createDocumentReferenceList.svelte';
-	import type { ListItemBase, NestedKeyOf } from '$lib/types/NestedKeyOf';
+	import List from '#lib/components/admin/large/List.svelte';
+	import Popup from '#lib/components/admin/ui/Popup.svelte';
+	import SelectField from '#lib/components/admin/ui/SelectField.svelte';
+	import Button from '#lib/components/admin/ui/Button.svelte';
+	import { createDocumentReferenceList } from '#lib/functions/createDocumentReferenceList.svelte.ts';
+	import type { ListItemBase, NestedKeyOf } from '#lib/types/NestedKeyOf.js';
 
 	interface Props {
 		ids: string[];

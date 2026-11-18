@@ -6,7 +6,7 @@ import {
 	duplicateDocument,
 	setDocumentData,
 	setDocumentOrder
-} from '$lib/server/orderedCollection';
+} from '#lib/server/orderedCollection.ts';
 
 // Handles deleting a document by its ID. Expects the collection and document ID to be provided in the URL parameters.
 export const DELETE: RequestHandler = async ({ params }) => {

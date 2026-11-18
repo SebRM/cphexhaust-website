@@ -1,5 +1,5 @@
-import type { Handle } from '@sveltejs/kit';
-import { validateSession } from '$lib/server/adminAuth';
+import type { Handle } from '@sveltejs/kit/hooks';
+import { validateSession } from '#lib/server/adminAuth.ts';
 
 // This hooks runs for all requests to the server. It checks if the user is authenticated for admin routes and returns a 401 Unauthorized response if not.
 export const handle: Handle = async ({ event, resolve }) => {

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { OverskriftBlock } from '$lib/types/blocks';
+	import type { OverskriftBlock } from '#lib/types/blocks.js';
 	import TextField from '../ui/TextField.svelte';
 
 	let { block = $bindable() }: { block: OverskriftBlock } = $props();

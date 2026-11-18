@@ -1,5 +1,5 @@
 import { db } from './firestore';
-import { orderedCollections } from '$lib/objects/orderedCollections';
+import { orderedCollections } from '#lib/objects/orderedCollections.ts';
 import { FieldPath } from 'firebase-admin/firestore';
 
 export const isOrderedCollection = (collection: string) => {

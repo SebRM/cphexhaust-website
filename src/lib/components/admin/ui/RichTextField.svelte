@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { RichText } from '$lib/types/richText';
+	import type { RichText } from '#lib/types/richText.js';
 	import { onMount } from 'svelte';
 
 	interface Props {
@@ -25,7 +25,7 @@
 			import('@editorjs/header'),
 			import('@editorjs/list'),
 			import('@editorjs/delimiter'),
-			import('$lib/components/admin/editorjs-plugins/customEditorjsTable.svelte')
+			import('#lib/components/admin/editorjs-plugins/customEditorjsTable.svelte.ts')
 		]);
 
 		// Editor config

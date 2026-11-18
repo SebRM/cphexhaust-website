@@ -1,5 +1,5 @@
-import { getOrderedDocuments } from '$lib/functions/getOrderedDocuments';
-import type { ListItemBase } from '$lib/types/NestedKeyOf';
+import { getOrderedDocuments } from '#lib/functions/getOrderedDocuments.ts';
+import type { ListItemBase } from '#lib/types/NestedKeyOf.js';
 
 export const createDocumentReferenceList = <T extends ListItemBase>(
 	getCollection: () => string,

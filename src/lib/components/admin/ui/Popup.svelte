@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Snippet } from 'svelte';
-	import Button from '$lib/components/admin/ui/Button.svelte';
+	import Button from '#lib/components/admin/ui/Button.svelte';
 
 	interface Props {
 		children: Snippet;

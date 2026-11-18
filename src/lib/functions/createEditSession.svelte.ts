@@ -28,6 +28,7 @@ export function createEditSession<T>(initialData: T, saveFunction: (data: T) => 
 
 	// Prompt the user if they try to leave the page with unsaved changes on navigation
 	beforeNavigate((navigation) => {
+		if (navigation.shallow && navigation.type === 'goto') return;
 		if (!changesMade) return;
 
 		if (!confirm('OBS! Alle ugemte ændringer vil gå tabt!\nEr du sikker på, du vil forlade siden?')) {

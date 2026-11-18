@@ -1,5 +1,5 @@
 import { db } from './firestore';
-import type { Page, PageMetadata } from '$lib/types/pages';
+import type { Page, PageMetadata } from '#lib/types/pages.js';
 
 export const getPagesMetadata = async (navigableOnly: boolean = false) => {
 	const snapshot = navigableOnly
@@ -17,8 +17,10 @@ export const getPagesMetadata = async (navigableOnly: boolean = false) => {
 	}));
 };
 
-export const getPageBySlug = async (slug: string) => {
+export const getPageBySlug = async (slug: string): Promise<Page | undefined> => {
 	const snapshot = await db.collection('pages').where('slug', '==', slug).limit(1).get();
+
+	if (snapshot.empty) return undefined;
 
 	return snapshot.docs[0].data() as Page;
 };

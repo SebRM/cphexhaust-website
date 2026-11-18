@@ -1,9 +1,9 @@
 <script lang="ts">
-	import Header from '$lib/components/public/large/Header.svelte';
-	import Footer from '$lib/components/public/large/Footer.svelte';
+	import Header from '#lib/components/public/large/Header.svelte';
+	import Footer from '#lib/components/public/large/Footer.svelte';
 	import type { LayoutServerData } from './$types';
 	import type { Snippet } from 'svelte';
-	import Sponsors from '$lib/components/public/large/Sponsors.svelte';
+	import Sponsors from '#lib/components/public/large/Sponsors.svelte';
 
 	interface Props {
 		data: LayoutServerData;

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { RichText } from '$lib/types/richText';
+	import type { RichText } from '#lib/types/richText.js';
 
 	let { richText }: { richText?: RichText } = $props();
 

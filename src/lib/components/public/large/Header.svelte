@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { PageMetadata } from '$lib/types/pages';
-	import type { Integrations } from '$lib/types/general';
+	import type { PageMetadata } from '#lib/types/pages.js';
+	import type { Integrations } from '#lib/types/general.js';
 	import { onMount } from 'svelte';
 
 	interface Props {

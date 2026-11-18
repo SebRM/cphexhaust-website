@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { TekstBlock } from '$lib/types/blocks';
-	import RichText from '$lib/components/public/large/RichText.svelte';
+	import type { TekstBlock } from '#lib/types/blocks.js';
+	import RichText from '#lib/components/public/large/RichText.svelte';
 
 	let { block }: { block: TekstBlock } = $props();
 </script>

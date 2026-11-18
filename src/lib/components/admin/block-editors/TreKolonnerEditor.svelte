@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { TreKolonnerBlock } from '$lib/types/blocks';
+	import type { TreKolonnerBlock } from '#lib/types/blocks.js';
 	import RichTextField from '../ui/RichTextField.svelte';
 	import SelectField from '../ui/SelectField.svelte';
 	import TextField from '../ui/TextField.svelte';

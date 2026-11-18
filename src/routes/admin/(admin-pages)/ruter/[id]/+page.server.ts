@@ -1,5 +1,5 @@
-import { getDocumentById } from '$lib/server/orderedCollection';
-import type { Course } from '$lib/types/courses';
+import { getDocumentById } from '#lib/server/orderedCollection.ts';
+import type { Course } from '#lib/types/courses.js';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {

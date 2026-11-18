@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import maplibregl from 'maplibre-gl';
+	import * as maplibregl from 'maplibre-gl'; // v6 is ESM-only with no default export
+	import 'maplibre-gl/dist/maplibre-gl.css';
+	// v6 can't locate its web worker inside a Vite bundle, so let Vite bundle it and pass the URL explicitly.
+	import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 	import type { GeoJSONFeature, Map, StyleSpecification, SourceSpecification } from 'maplibre-gl';
 	import type { Feature, LineString, Point } from 'geojson';
 	import { getAspectRatio } from './helpers';
@@ -169,6 +172,8 @@
 	onMount(async () => {
 		if (mapElement) mapElement.style.aspectRatio = await aspectRatio;
 
+		maplibregl.setWorkerUrl(maplibreWorkerUrl);
+
 		// Initiate map with settings and layers.
 		map = new maplibregl.Map({
 			style,
@@ -195,10 +200,6 @@
 		});
 	});
 </script>
-
-<svelte:head>
-	<link href="https://unpkg.com/maplibre-gl@latest/dist/maplibre-gl.css" rel="stylesheet" />
-</svelte:head>
 
 <div id="map" class:fullscreen bind:this={mapElement}></div>
 

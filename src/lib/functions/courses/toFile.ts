@@ -1,5 +1,5 @@
 import type { FeatureCollection } from 'geojson'; // GeoJson types.
-import type { FileMetadata } from '$lib/types/fileMetadata';
+import type { FileMetadata } from '#lib/types/fileMetadata.js';
 
 // Converts geojson to kml or gpx file object.
 export const toFile = async (

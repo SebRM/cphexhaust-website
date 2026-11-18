@@ -1,4 +1,4 @@
-import { getDocuments, isOrderedCollection } from '$lib/server/orderedCollection';
+import { getDocuments, isOrderedCollection } from '#lib/server/orderedCollection.ts';
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 

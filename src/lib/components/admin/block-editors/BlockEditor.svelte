@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { ContentBlock } from '$lib/types/blocks';
-	import { availableContentBlocks } from '$lib/objects/availableContentBlocks';
+	import type { ContentBlock } from '#lib/types/blocks.js';
+	import { availableContentBlocks } from '#lib/objects/availableContentBlocks.ts';
 	import type { Component } from 'svelte';
 
 	interface Props {

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Content from '$lib/components/public/blocks/Content.svelte';
+	import Content from '#lib/components/public/blocks/Content.svelte';
 	import type { PageServerData } from './$types';
 
 	let { data }: { data: PageServerData } = $props();

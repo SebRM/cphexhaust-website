@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ForsideBannerBlock } from '$lib/types/blocks';
+	import type { ForsideBannerBlock } from '#lib/types/blocks.js';
 	import CheckboxField from '../ui/CheckboxField.svelte';
 	import TextField from '../ui/TextField.svelte';
 

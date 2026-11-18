@@ -1,5 +1,5 @@
-import { getDocumentById } from '$lib/server/orderedCollection';
-import type { Point } from '$lib/types/points';
+import { getDocumentById } from '#lib/server/orderedCollection.ts';
+import type { Point } from '#lib/types/points.js';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {

@@ -1,22 +1,22 @@
 <script lang="ts">
 	import type { PageServerData } from './$types';
 
-	import Title from '$lib/components/admin/ui/Title.svelte';
-	import Subtitle from '$lib/components/admin/ui/Subtitle.svelte';
-	import TextField from '$lib/components/admin/ui/TextField.svelte';
-	import DateField from '$lib/components/admin/ui/DateField.svelte';
-	import TimeField from '$lib/components/admin/ui/TimeField.svelte';
-	import RichTextField from '$lib/components/admin/ui/RichTextField.svelte';
+	import Title from '#lib/components/admin/ui/Title.svelte';
+	import Subtitle from '#lib/components/admin/ui/Subtitle.svelte';
+	import TextField from '#lib/components/admin/ui/TextField.svelte';
+	import DateField from '#lib/components/admin/ui/DateField.svelte';
+	import TimeField from '#lib/components/admin/ui/TimeField.svelte';
+	import RichTextField from '#lib/components/admin/ui/RichTextField.svelte';
 
-	import EditPageTopBar from '$lib/components/admin/large/EditPageTopBar.svelte';
-	import List from '$lib/components/admin/large/List.svelte';
-	import CheckboxField from '$lib/components/admin/ui/CheckboxField.svelte';
-	import Popup from '$lib/components/admin/ui/Popup.svelte';
-	import FileField from '$lib/components/admin/ui/FileField.svelte';
+	import EditPageTopBar from '#lib/components/admin/large/EditPageTopBar.svelte';
+	import List from '#lib/components/admin/large/List.svelte';
+	import CheckboxField from '#lib/components/admin/ui/CheckboxField.svelte';
+	import Popup from '#lib/components/admin/ui/Popup.svelte';
+	import FileField from '#lib/components/admin/ui/FileField.svelte';
 
-	import { saveData } from '$lib/functions/saveData';
-	import { createEditSession } from '$lib/functions/createEditSession.svelte';
-	import Sponsors from '$lib/components/public/large/Sponsors.svelte';
+	import { saveData } from '#lib/functions/saveData.ts';
+	import { createEditSession } from '#lib/functions/createEditSession.svelte.ts';
+	import Sponsors from '#lib/components/public/large/Sponsors.svelte';
 
 	let { data }: { data: PageServerData } = $props();
 

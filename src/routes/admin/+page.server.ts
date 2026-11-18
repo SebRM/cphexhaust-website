@@ -1,9 +1,9 @@
 import type { Actions, PageServerLoad } from './$types';
 
-import { env } from '$env/dynamic/private';
+import { ADMIN_PASSWORD_HASH } from '$app/env/private';
 import bcrypt from 'bcrypt';
 import { fail, redirect } from '@sveltejs/kit';
-import { createSession, validateSession } from '$lib/server/adminAuth';
+import { createSession, validateSession } from '#lib/server/adminAuth.ts';
 
 // Automatically redirects to admin panel if user is logged on (cookie exists).
 export const load: PageServerLoad = async ({ cookies }) => {
@@ -25,7 +25,7 @@ export const actions = {
 			return fail(400, { error: 'Ugyldig adgangskode: Prøv igen.' });
 		}
 
-		const valid = await bcrypt.compare(password, env.ADMIN_PASSWORD_HASH);
+		const valid = await bcrypt.compare(password, ADMIN_PASSWORD_HASH);
 
 		if (!valid) {
 			return fail(401, { error: 'Forkert adgangskode. Prøv igen.' });

@@ -1,10 +1,10 @@
-import courseParser from '$lib/functions/courses/courseParser';
-import { uploadFile } from '$lib/functions/fileUpload';
-import { toGeojsonFeatureCollection } from '$lib/functions/courses/toGeojsonFeatureCollection';
-import { toFile } from '$lib/functions/courses/toFile';
+import courseParser from '#lib/functions/courses/courseParser.ts';
+import { uploadFile } from '#lib/functions/fileUpload.ts';
+import { toGeojsonFeatureCollection } from '#lib/functions/courses/toGeojsonFeatureCollection.ts';
+import { toFile } from '#lib/functions/courses/toFile.ts';
 
 import type { Feature, FeatureCollection } from 'geojson'; // GeoJson types.
-import type { Course } from '$lib/types/courses';
+import type { Course } from '#lib/types/courses.js';
 
 // Entry point function for generating and calculating data from an uploaded course file.
 // Takes a course object and returns a new course object with the calculated data.

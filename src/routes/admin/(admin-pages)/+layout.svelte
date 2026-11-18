@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import Menu from '$lib/components/admin/large/Menu.svelte';
+	import Menu from '#lib/components/admin/large/Menu.svelte';
 
 	let { children }: { children: Snippet } = $props();
 </script>

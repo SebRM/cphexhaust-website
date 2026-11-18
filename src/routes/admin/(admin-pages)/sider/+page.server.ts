@@ -1,4 +1,4 @@
-import { getPagesMetadata } from '$lib/server/pages';
+import { getPagesMetadata } from '#lib/server/pages.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {

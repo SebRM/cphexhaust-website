@@ -1,8 +1,8 @@
 <script lang="ts" generics="T extends { id: string }">
-	import List from '$lib/components/admin/large/List.svelte';
+	import List from '#lib/components/admin/large/List.svelte';
 	import { goto } from '$app/navigation';
-	import { orderedCollections } from '$lib/objects/orderedCollections';
-	import type { NestedKeyOf } from '$lib/types/NestedKeyOf';
+	import { orderedCollections } from '#lib/objects/orderedCollections.ts';
+	import type { NestedKeyOf } from '#lib/types/NestedKeyOf.js';
 
 	interface Props<T extends object> {
 		listItems: T[];

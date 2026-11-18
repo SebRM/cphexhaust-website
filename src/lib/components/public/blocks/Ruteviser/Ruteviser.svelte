@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Divider from '$lib/components/Divider.svelte';
-	import Selector from '$lib/components/Selector.svelte';
-	import Dropdown from '$lib/components/Dropdown.svelte';
-	import RichText from '$lib/components/public/large/RichText.svelte';
+	import Divider from '#lib/components/Divider.svelte';
+	import Selector from '#lib/components/Selector.svelte';
+	import Dropdown from '#lib/components/Dropdown.svelte';
+	import RichText from '#lib/components/public/large/RichText.svelte';
 
 	import Map from './Map.svelte';
 	import Chart from './Chart.svelte';
@@ -10,11 +10,11 @@
 	import { onMount } from 'svelte';
 
 	import type { Feature, Point } from 'geojson';
-	import type { RuteviserBlock } from '$lib/types/blocks';
-	import type { Course } from '$lib/types/courses';
-	import { getOrderedDocuments } from '$lib/functions/getOrderedDocuments';
+	import type { RuteviserBlock } from '#lib/types/blocks.js';
+	import type { Course } from '#lib/types/courses.js';
+	import { getOrderedDocuments } from '#lib/functions/getOrderedDocuments.ts';
 	import { downloadCourse } from './helpers';
-	import type { MapLayer } from '$lib/types/maps';
+	import type { MapLayer } from '#lib/types/maps.js';
 
 	let { block }: { block: RuteviserBlock } = $props();
 

@@ -1,5 +1,5 @@
-import { getDocumentById } from '$lib/server/orderedCollection';
-import type { MapLayer } from '$lib/types/maps';
+import { getDocumentById } from '#lib/server/orderedCollection.ts';
+import type { MapLayer } from '#lib/types/maps.js';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {

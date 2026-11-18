@@ -1,18 +1,18 @@
 <script lang="ts">
 	import type { PageServerData } from './$types';
 
-	import { saveData } from '$lib/functions/saveData';
-	import { createEditSession } from '$lib/functions/createEditSession.svelte';
-	import Title from '$lib/components/admin/ui/Title.svelte';
-	import EditPageTopBar from '$lib/components/admin/large/EditPageTopBar.svelte';
-	import BackLink from '$lib/components/admin/ui/BackLink.svelte';
-	import TextField from '$lib/components/admin/ui/TextField.svelte';
-	import NumberField from '$lib/components/admin/ui/NumberField.svelte';
-	import Subtitle from '$lib/components/admin/ui/Subtitle.svelte';
-	import FileField from '$lib/components/admin/ui/FileField.svelte';
-	import Button from '$lib/components/admin/ui/Button.svelte';
-	import CheckboxField from '$lib/components/admin/ui/CheckboxField.svelte';
-	import courseCalculator from '$lib/functions/courses/courseCalculator';
+	import { saveData } from '#lib/functions/saveData.ts';
+	import { createEditSession } from '#lib/functions/createEditSession.svelte.ts';
+	import Title from '#lib/components/admin/ui/Title.svelte';
+	import EditPageTopBar from '#lib/components/admin/large/EditPageTopBar.svelte';
+	import BackLink from '#lib/components/admin/ui/BackLink.svelte';
+	import TextField from '#lib/components/admin/ui/TextField.svelte';
+	import NumberField from '#lib/components/admin/ui/NumberField.svelte';
+	import Subtitle from '#lib/components/admin/ui/Subtitle.svelte';
+	import FileField from '#lib/components/admin/ui/FileField.svelte';
+	import Button from '#lib/components/admin/ui/Button.svelte';
+	import CheckboxField from '#lib/components/admin/ui/CheckboxField.svelte';
+	import courseCalculator from '#lib/functions/courses/courseCalculator.ts';
 
 	let { data }: { data: PageServerData } = $props();
 

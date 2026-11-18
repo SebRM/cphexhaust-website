@@ -1,5 +1,5 @@
-import type { RichText } from '$lib/types/richText';
-import type { FileMetadata } from '$lib/types/fileMetadata';
+import type { RichText } from '#lib/types/richText.js';
+import type { FileMetadata } from '#lib/types/fileMetadata.js';
 
 export interface OrderedDocument {
 	id?: string;

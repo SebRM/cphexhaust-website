@@ -1,6 +1,6 @@
 <script lang="ts">
-	import RichText from '$lib/components/public/large/RichText.svelte';
-	import type { BannerBlock } from '$lib/types/blocks';
+	import RichText from '#lib/components/public/large/RichText.svelte';
+	import type { BannerBlock } from '#lib/types/blocks.js';
 
 	let { block }: { block: BannerBlock } = $props();
 </script>

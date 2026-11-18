@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { BannerBlock } from '$lib/types/blocks';
+	import type { BannerBlock } from '#lib/types/blocks.js';
 	import RichTextField from '../ui/RichTextField.svelte';
 	import TextField from '../ui/TextField.svelte';
 

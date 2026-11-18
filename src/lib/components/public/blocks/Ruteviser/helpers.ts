@@ -1,5 +1,5 @@
-import { download } from '$lib/functions/files';
-import type { Course } from '$lib/types/courses';
+import { download } from '#lib/functions/files.ts';
+import type { Course } from '#lib/types/courses.js';
 
 // Function to download the selected course in the given format.
 export const downloadCourse = async (course: Course, fileType: 'GPX' | 'KML' | 'PDF') => {

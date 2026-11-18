@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { getFileLink } from '$lib/functions/files';
-	import type { Sponsor } from '$lib/types/general';
+	import { getFileLink } from '#lib/functions/files.ts';
+	import type { Sponsor } from '#lib/types/general.js';
 	interface Props {
 		sponsors: Sponsor[];
 	}

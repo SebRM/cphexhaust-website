@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ForsideBannerBlock } from '$lib/types/blocks';
+	import type { ForsideBannerBlock } from '#lib/types/blocks.js';
 
 	let { block }: { block: ForsideBannerBlock } = $props();
 </script>

@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { bucket } from '$lib/server/storage';
+import { bucket } from '#lib/server/storage.ts';
 
 // Handles file upload requests.
 export async function POST({ request }) {

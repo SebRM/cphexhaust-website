@@ -13,11 +13,8 @@ ENV HOST=0.0.0.0
 # Copying this separately prevents re-running npm install on every code change.
 COPY package*.json ./
 
-# Install dependencies.
-RUN npm install
-
-# Install dotenv to get env variables.
-RUN npm install dotenv
+# Install the exact dependency versions from package-lock.json.
+RUN npm ci
 
 # Copy local code to the container image.
 COPY . .

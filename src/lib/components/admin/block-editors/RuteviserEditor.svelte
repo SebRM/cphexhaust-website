@@ -1,14 +1,14 @@
 <script lang="ts">
-	import type { RuteviserBlock } from '$lib/types/blocks';
-	import type { Course } from '$lib/types/courses';
-	import type { MapLayer } from '$lib/types/maps';
-	import type { Point } from '$lib/types/points';
+	import type { RuteviserBlock } from '#lib/types/blocks.js';
+	import type { Course } from '#lib/types/courses.js';
+	import type { MapLayer } from '#lib/types/maps.js';
+	import type { Point } from '#lib/types/points.js';
 
 	import { goto } from '$app/navigation';
 
-	import BoundsField from '$lib/components/admin/ui/BoundsField.svelte';
-	import DocumentReferenceList from '$lib/components/admin/large/DocumentReferenceList.svelte';
-	import type { NestedKeyOf } from '$lib/types/NestedKeyOf';
+	import BoundsField from '#lib/components/admin/ui/BoundsField.svelte';
+	import DocumentReferenceList from '#lib/components/admin/large/DocumentReferenceList.svelte';
+	import type { NestedKeyOf } from '#lib/types/NestedKeyOf.js';
 
 	let { block = $bindable() }: { block: RuteviserBlock } = $props();
 

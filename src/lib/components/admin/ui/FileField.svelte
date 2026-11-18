@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { FileMetadata } from '$lib/types/fileMetadata';
+	import type { FileMetadata } from '#lib/types/fileMetadata.js';
 
-	import { registerFileAction, uploadFile, deleteFile } from '$lib/functions/fileUpload';
+	import { registerFileAction, uploadFile, deleteFile } from '#lib/functions/fileUpload.ts';
 	import { onDestroy } from 'svelte';
 
 	interface Props {

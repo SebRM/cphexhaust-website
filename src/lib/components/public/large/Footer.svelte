@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Footer } from '$lib/types/general';
-	import RichText from '$lib/components/public/large/RichText.svelte';
+	import type { Footer } from '#lib/types/general.js';
+	import RichText from '#lib/components/public/large/RichText.svelte';
 
 	interface Props {
 		footer: Footer;

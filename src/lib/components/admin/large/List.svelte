@@ -1,9 +1,9 @@
 <script lang="ts" generics="T extends object">
-	import Button from '$lib/components/admin/ui/Button.svelte';
+	import Button from '#lib/components/admin/ui/Button.svelte';
 	import ListHeader from './ListHeader.svelte';
 	import ListItem from './ListItem.svelte';
-	import { getNestedProperty } from '$lib/functions/getNestedProperty';
-	import type { ListItemBase, NestedKeyOf } from '$lib/types/NestedKeyOf';
+	import { getNestedProperty } from '#lib/functions/getNestedProperty.ts';
+	import type { ListItemBase, NestedKeyOf } from '#lib/types/NestedKeyOf.js';
 
 	interface Props<T extends object> {
 		listItems: (T & ListItemBase)[];

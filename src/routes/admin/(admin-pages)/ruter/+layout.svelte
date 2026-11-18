@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import TopNavigation from '$lib/components/admin/large/TopNavigation.svelte';
-	import Title from '$lib/components/admin/ui/Title.svelte';
+	import TopNavigation from '#lib/components/admin/large/TopNavigation.svelte';
+	import Title from '#lib/components/admin/ui/Title.svelte';
 	import { page } from '$app/state';
 
 	const currentPage = $derived(page.url.pathname);

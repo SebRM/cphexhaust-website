@@ -1,4 +1,4 @@
-import type { Course } from '$lib/types/courses';
+import type { Course } from '#lib/types/courses.js';
 import type { Feature, LineString, Position } from 'geojson';
 import { point, lineString, distance, along } from '@turf/turf'; // to calculate distances and interpolate points.
 //import { SDFI_USR, SDFI_PWD } from '$env/dynamic/private'; // Credentials for the SDFI API used to fetch elevation data for courses.
