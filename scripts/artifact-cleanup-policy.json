@@ -1,0 +1,12 @@
+[
+	{
+		"name": "delete-old-images",
+		"action": { "type": "Delete" },
+		"condition": { "tagState": "any", "packageNamePrefixes": ["cet-website"] }
+	},
+	{
+		"name": "keep-latest-3",
+		"action": { "type": "Keep" },
+		"mostRecentVersions": { "packageNamePrefixes": ["cet-website"], "keepCount": 3 }
+	}
+]

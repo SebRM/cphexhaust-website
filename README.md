@@ -105,39 +105,59 @@ Running the app locally in dev or preview will still use the same database and f
 To test the application locally, first make the docker image:
 
 ```(bash)
-docker build -t cet-website:x.x .
+docker build --label app=cet-website -t cet-website .
 ```
 
-where `x.x` is the current app version. Then run the container:
+Then run the container:
 
 ```(bash)
-docker run \
+docker run --rm \
   -p 8080:8080 \
   -e GOOGLE_CLOUD_PROJECT=inner-melody-412909 \
   -e ORIGIN=http://localhost:8080 \
   -v ~/.config/gcloud:/root/.config/gcloud:ro \
-  cet-website:x.x
+  cet-website
 ```
 
 This mounts your Google Cloud Application Default Credentials into the container and sets the project, so it can access Firestore and Cloud Storage. `ORIGIN` is needed to log in to the admin panel over http. None of this is necessary when the container runs on Cloud Run, where credentials and project are provided automatically and https is used.
 
 The website is now available in production configuration at `localhost:8080`
 
+Building again leaves the previous image behind without a name. `npm run deploy` removes these, or you can do it yourself with `docker image prune --filter label=app=cet-website`.
+
 ## Deploying to Google Cloud Run
 
-This is done manually. Follow the steps below.
+Commit your changes, make sure Docker is running, and enter `npm run deploy`. Docker and the Google Cloud CLI must be set up as described in [Prerequisites](#prerequisites).
 
-As in the previous step, start by building the docker images.
+The script (`/scripts/deploy.ts`) does the following, and stops if anything fails:
 
-Then tag the images with the remote image name/tag and push the image to the remote destination:
+1. Checks that everything is committed, and runs the unit tests and type checks.
+
+2. Builds the docker image and uploads it to Google Artifact Registry as `cet-website:latest`.
+
+3. Creates a new Cloud Run revision which receives no visitors yet, and tests that its front page works.
+
+4. Sends all visitors to the new revision, and removes replaced images from your computer.
+
+Settings made in Cloud Run, such as memory and environment variables, are kept. Note that `.env` is copied into the image, so the values on your computer are deployed too.
+
+There are no version numbers. Instead, each revision has a `commit` label with the git commit it was built from.
+
+### Going back to an earlier version
+
+The 3 latest images are kept, so you can go back to one of the two previous deployments. Find the name of the revision, then send all visitors to it:
 
 ```(bash)
-docker tag cet-website:x.x europe-west1-docker.pkg.dev/inner-melody-412909/cet-website/cet-website:x.x
-docker push europe-west1-docker.pkg.dev/inner-melody-412909/cet-website/cet-website:x.x
+gcloud run revisions list --service cet-website --region europe-west1 --format='table(name,active,creationTimestamp,labels.commit)'
+gcloud run services update-traffic cet-website --region europe-west1 --to-revisions=<revision>=100
 ```
 
-Remember that Docker must be authenticated for Google Cloud. See [Prerequisites](#prerequisites).
+The next `npm run deploy` sends visitors to the newest version again.
 
-Now the updated container image should be available in Google Container Registry.
+### Cleanup of old images
 
-Now navigate to Cloud Run in the GCP console and deploy a new revision with the updated image.
+Google Artifact Registry automatically deletes all but the 3 latest images, usually within a day. The rules are in `/scripts/artifact-cleanup-policy.json`. If you change them, apply them with:
+
+```(bash)
+gcloud artifacts repositories set-cleanup-policies cet-website --location=europe-west1 --policy=scripts/artifact-cleanup-policy.json --no-dry-run
+```

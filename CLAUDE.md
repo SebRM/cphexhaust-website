@@ -23,12 +23,13 @@ To test changes in the real app, Claude may create temporary pages, courses and 
 - `npm run check`: type and Svelte checks
 - `npm run format`: runs Prettier with `--write` on the whole repo. To format only what you changed, use `npx prettier --write <files>`.
 - `npm run build`, then `npm run preview`: production build, served locally
+- `npm run deploy`: tests, builds and deploys the committed code to the live site (`scripts/deploy.ts`). Only run it when the user explicitly asks for a deployment.
 
 - `npm test`: runs all unit tests once. Use `npx vitest run fileUpload` for a single file, add `-t "part of test name"` for a single test, or use `npm run test:watch` to rerun on changes.
 
 Run both `npm test` and `npm run check` after changing code. There is no linter.
 
-Requires Node 26.15.1 and npm 11.21.3 (`engine-strict` is on), a `.env` based on `.env.example`, and Google Application Default Credentials (`gcloud auth application-default login`). Deployment is manual; see README.md.
+Requires Node 26.15.1 and npm 11.21.3 (`engine-strict` is on), a `.env` based on `.env.example`, and Google Application Default Credentials (`gcloud auth application-default login`). See README.md for deployment and rollback.
 
 ## Tests
 
