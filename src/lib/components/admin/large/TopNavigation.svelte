@@ -13,7 +13,7 @@
 
 <nav>
 	{#each pageNames as pageName, i (i)}
-		<a class:current={links[i] === currentPage} href={links[i]}>
+		<a class={{ current: links[i] === currentPage }} href={links[i]}>
 			{pageName}
 		</a>
 	{/each}

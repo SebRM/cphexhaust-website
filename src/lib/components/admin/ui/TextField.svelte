@@ -14,7 +14,7 @@
 		<span><b>{label}</b></span>
 	{/if}
 
-	<input class:double bind:value {placeholder} />
+	<input class={{ double }} bind:value {placeholder} />
 </label>
 
 <style lang="scss">

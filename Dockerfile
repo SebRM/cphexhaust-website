@@ -1,5 +1,5 @@
 # Use the official alpine linux node image for the latest LTS version.
-FROM node:26.5.0-alpine
+FROM node:26.15.1-alpine
 
 # Create and change to the app directory.
 WORKDIR /usr/src/app
@@ -29,5 +29,5 @@ RUN npm run build
 # Open up the port
 EXPOSE 8080
 
-# Run the web service on container startup with env.
-CMD [ "node", "-r", "dotenv/config", "build" ]
+# Run the web service on container startup with the variables from .env. Variables set in Cloud Run take precedence.
+CMD [ "node", "--env-file=.env", "build" ]

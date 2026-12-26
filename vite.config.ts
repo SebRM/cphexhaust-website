@@ -20,7 +20,11 @@ export default defineConfig({
 
 			// SvelteKit writes environment variables to files in this folder. Tests need their own, since a running
 			// dev server would otherwise pick up the dummy value above and look for files in the wrong place.
-			outDir: process.env.VITEST ? '.svelte-kit/test' : '.svelte-kit'
+			outDir: process.env.VITEST ? '.svelte-kit/test' : '.svelte-kit',
+
+			// Hides a warning about svelte-carousel having no svelte exports condition. It is harmless, since the "main"
+			// field of the package points to the same file. Also hides the warning for any other packages.
+			experimental: { disableSvelteResolveWarnings: true }
 		})
 	],
 	preview: {

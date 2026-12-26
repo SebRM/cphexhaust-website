@@ -201,7 +201,8 @@
 	});
 </script>
 
-<div id="map" class:fullscreen bind:this={mapElement}></div>
+<!-- Maplibre adds the maplibregl-map class itself, but Svelte would remove it when fullscreen changes if it wasn't here. -->
+<div id="map" class={['maplibregl-map', { fullscreen }]} bind:this={mapElement}></div>
 
 <style lang="scss">
 	#map.fullscreen {

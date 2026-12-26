@@ -158,8 +158,8 @@
 {/if}
 
 {#if course.calculatedAt}
-	{@const date = calculatedAtDateObject.toLocaleDateString('da-DK', { dateStyle: 'short' })}
-	{@const time = calculatedAtDateObject.toLocaleTimeString('da-DK', { timeStyle: 'short' })}
+	{const date = $derived(calculatedAtDateObject.toLocaleDateString('da-DK', { dateStyle: 'short' }))}
+	{const time = $derived(calculatedAtDateObject.toLocaleTimeString('da-DK', { timeStyle: 'short' }))}
 	<dl>
 		<dt>Sidste beregning</dt>
 		<dd>{date} kl. {time}</dd>

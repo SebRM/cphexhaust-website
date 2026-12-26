@@ -40,7 +40,7 @@
 	};
 </script>
 
-<div class="top" class:scrolled>
+<div class={['top', { scrolled }]}>
 	<div>
 		{@render children?.()}
 	</div>

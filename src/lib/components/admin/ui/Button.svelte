@@ -14,7 +14,7 @@
 	let { children, onclick = () => {}, buttonColor, textColor, solid = false, disabled = false }: Props = $props();
 </script>
 
-<button {onclick} class:solid style="--button-color: {buttonColor}; --text-color: {textColor}" {disabled}>
+<button {onclick} class={{ solid }} style="--button-color: {buttonColor}; --text-color: {textColor}" {disabled}>
 	{@render children?.()}
 </button>
 

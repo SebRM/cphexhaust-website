@@ -327,11 +327,11 @@
 				<text class="number" x={pointX} y={pointY + 4.5} text-anchor="middle">3</text>
 
 				{#each [{ y: 60, title: 'Mellem de to øverste', detail: `${da(across * 100, 0)} % af vejen fra ${da(corners.topLeft, 1)} til ${da(corners.topRight, 1)}`, height: upper }, { y: 140, title: 'Mellem de to nederste', detail: `${da(across * 100, 0)} % af vejen fra ${da(corners.bottomLeft, 1)} til ${da(corners.bottomRight, 1)}`, height: lower }, { y: 220, title: 'Mellem trin 1 og 2', detail: `${da(down * 100, 0)} % af vejen fra ${da(upper, 2)} til ${da(lower, 2)}`, height: interpolated }] as { y, title, detail, height }, i}
-					<circle class="step" class:result={i === 2} cx="341" cy={y - 5} r="11" />
+					<circle class={['step', { result: i === 2 }]} cx="341" cy={y - 5} r="11" />
 					<text class="number" x="341" y={y - 0.5} text-anchor="middle">{i + 1}</text>
 					<text class="bold" x="362" {y}>{title}</text>
 					<text x="362" y={y + 21}>{detail}</text>
-					<text class="bold" class:accent={i === 2} x="362" y={y + 42}>= {da(height, 2)} m</text>
+					<text class={['bold', { accent: i === 2 }]} x="362" y={y + 42}>= {da(height, 2)} m</text>
 				{/each}
 			</svg>
 			<figcaption>

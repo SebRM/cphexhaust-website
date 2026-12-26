@@ -65,11 +65,13 @@
 			editingIndex = null;
 		}}
 	>
-		{@const document = documents.selectedDocuments[editingIndex]}
-		{@const options = documents.allDocuments.map((document) => ({
-			value: document,
-			label: optionLabel(document)
-		}))}
+		{const document = $derived(documents.selectedDocuments[editingIndex])}
+		{const options = $derived(
+			documents.allDocuments.map((document) => ({
+				value: document,
+				label: optionLabel(document)
+			}))
+		)}
 
 		<div class="popup-contents">
 			<SelectField label={popupLabel} bind:value={documents.selectedDocuments[editingIndex]} {options} />

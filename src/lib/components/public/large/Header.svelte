@@ -55,7 +55,7 @@
 	<a class="logo" href="/">
 		<img src={narrow ? '/logo-square.png' : '/logo-long.png'} alt="CPH Exhaust Trail logo" />
 	</a>
-	<nav class:mobile class:shown>
+	<nav class={{ mobile, shown }}>
 		<ul>
 			{#each navigablePages as page}
 				<li>

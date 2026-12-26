@@ -9,7 +9,7 @@
 	let { onclick, id, selected, children }: Props = $props();
 </script>
 
-<button {onclick} class:selected={selected === id}>
+<button {onclick} class={{ selected: selected === id }}>
 	{@render children?.()}
 </button>
 

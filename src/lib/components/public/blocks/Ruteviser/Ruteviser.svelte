@@ -89,7 +89,7 @@
 </script>
 
 <div class="ruteviser">
-	<div class="top-bar" class:fullscreen>
+	<div class={['top-bar', { fullscreen }]}>
 		{#await dataPromise}
 			Henter ruter...
 		{:then}
@@ -144,7 +144,7 @@
 			<span>{course?.distance ? Math.round(course.distance) + ' m' : ''}</span>
 			<span class="material-symbols-rounded" title="Stigning">elevation</span>
 			<span>{course?.elevation ? Math.round(course.elevation) + ' m' : ''}</span>
-			<button class:visible={moreInfoVisible} onclick={() => (moreInfoVisible = !moreInfoVisible)}>
+			<button class={{ visible: moreInfoVisible }} onclick={() => (moreInfoVisible = !moreInfoVisible)}>
 				<span class="material-icons-round">
 					{#if !moreInfoVisible}
 						help
@@ -154,7 +154,7 @@
 				</span>
 			</button>
 		</div>
-		<div bind:this={moreInfo} class="more-info" class:visible={moreInfoVisible}>
+		<div bind:this={moreInfo} class={['more-info', { visible: moreInfoVisible }]}>
 			<!-- TODO: Make this editable in admin panel -->
 			<!-- <RichText richText={{ time: 0, version: '', blocks: [] }} /> -->
 			 {#if ['OpenStreetMap', 'OpenTopoMap'].includes(maps[selectedMap].name)}

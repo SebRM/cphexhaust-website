@@ -64,7 +64,7 @@ To develop a new content block `MyContent` for the website, the following must b
 
 The website is developed and tested for Ubuntu Linux version 26.04 through the Windows Subsystem for Linux (WSL). It should also work on other distributions and operating systems.
 
-Make sure you are running node.js v26.5.0 and npm 11.17.0.
+Make sure you are running node.js v26.15.1 and npm 11.21.3.
 
 If you just cloned the repo, start by running `npm install`.
 
@@ -113,11 +113,13 @@ where `x.x` is the current app version. Then run the container:
 ```(bash)
 docker run \
   -p 8080:8080 \
+  -e GOOGLE_CLOUD_PROJECT=inner-melody-412909 \
+  -e ORIGIN=http://localhost:8080 \
   -v ~/.config/gcloud:/root/.config/gcloud:ro \
   cet-website:x.x
 ```
 
-This mounts your Google Cloud Application Default Credentials into the container so it can access Firestore and Cloud Storage. This is not necessary when the container runs on Cloud Run, where credentials are provided automatically.
+This mounts your Google Cloud Application Default Credentials into the container and sets the project, so it can access Firestore and Cloud Storage. `ORIGIN` is needed to log in to the admin panel over http. None of this is necessary when the container runs on Cloud Run, where credentials and project are provided automatically and https is used.
 
 The website is now available in production configuration at `localhost:8080`
 

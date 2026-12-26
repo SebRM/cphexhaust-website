@@ -87,7 +87,7 @@
 			{/if}
 
 			<!-- Table body -->
-			<tbody class:nohead={!block.data.useHeaders}>
+			<tbody class={{ nohead: !block.data.useHeaders }}>
 				{#each block.data.rows as row}
 					<tr>
 						{#each row.cells as td}

@@ -15,12 +15,12 @@
 </script>
 
 {#if href && !action}
-	<a {href} class:active={currentPage.startsWith(href)} class:end>
+	<a {href} class={{ active: currentPage.startsWith(href), end }}>
 		<span class="material-icons-round">{icon}</span>
 		<span>{name}</span>
 	</a>
 {:else if action}
-	<button onclick={() => action()} class:end>
+	<button onclick={() => action()} class={{ end }}>
 		<span class="material-icons-round">{icon}</span>
 		<span>{name}</span>
 	</button>

@@ -28,7 +28,7 @@ To test changes in the real app, Claude may create temporary pages, courses and 
 
 Run both `npm test` and `npm run check` after changing code. There is no linter.
 
-Requires Node 26.5.0 and npm 11.17.0 (`engine-strict` is on), a `.env` based on `.env.example`, and Google Application Default Credentials (`gcloud auth application-default login`). Deployment is manual; see README.md.
+Requires Node 26.15.1 and npm 11.21.3 (`engine-strict` is on), a `.env` based on `.env.example`, and Google Application Default Credentials (`gcloud auth application-default login`). Deployment is manual; see README.md.
 
 ## Tests
 
