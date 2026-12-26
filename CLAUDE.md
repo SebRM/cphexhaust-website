@@ -84,7 +84,7 @@ New admin endpoints must therefore go under `/admin/api/`, and new admin pages u
 
 ### Courses and the route viewer
 
-Uploaded KML/GPX files are processed **in the browser** when an admin clicks "Beregn" (`src/lib/functions/courses/`). The file is converted to GeoJSON, any missing KML/GPX counterpart is generated and uploaded, and elevations are fetched from Datafordeler. The file must contain exactly one LineString feature.
+Uploaded KML/GPX files are processed **in the browser** when an admin clicks "Beregn" (`src/lib/functions/courses/`). The file is converted to GeoJSON, any missing KML/GPX counterpart is generated and uploaded, and elevations are fetched through `/admin/api/elevations`, which reads them from Datafordeler's terrain raster (DHM WCS) and keeps `DATAFORDELER_API_KEY` on the server. The file must contain exactly one LineString feature.
 
 The resulting `displayTrack` (map) and `dataTrack` (elevation chart) are stored on the course as JSON **strings**. `dataTrack` coordinates are `[lng, lat, elevation, cumulative distance in metres]`. The `Ruteviser` block fetches its courses, map layers and points client-side through the public API.
 

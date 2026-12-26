@@ -127,8 +127,8 @@
 </p>
 
 <p class="max">
-	Herefter hentes data fra Danmarks Højdemodel fra Klimadatastyrelsens systemer, og et beregningsprogram regner den
-	præcise stigning for ruten ud fra 25-cm-kurver.
+	Herefter hentes data fra Danmarks Højdemodel fra Klimadatastyrelsens systemer, og et beregningsprogram regner
+	stigningen for ruten ud fra terrænets højde for hver meter. Højdemodellen har en opløsning på 40 cm.
 </p>
 
 <p class="m2-below max">

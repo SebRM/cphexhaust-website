@@ -31,6 +31,7 @@
 		"@types/proj4": "^2.5.2",
 		"@xmldom/xmldom": "^0.9.12",
 		"editorjs-html": "^3.4.3",
+		"geotiff": "^3.0.5",
 		"maplibre-gl": "^6.19.0",
 		"prettier": "^3.1.0",
 		"prettier-plugin-svelte": "^4.1.1",
