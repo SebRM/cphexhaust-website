@@ -58,7 +58,7 @@ To develop a new content block `MyContent` for the website, the following must b
 
 - `/src/lib/components/admin/block-editors/MyContentEditor.svelte`: The svelte component where admin users can define content for the block.
 
-- `/src/lib/functions/availableContentBlocks.ts`: Add a new entry `myComponent` to `availableContentBlocks`.
+- `/src/lib/objects/availableContentBlocks.ts`: Add a new entry `myContent` to `availableContentBlocks`.
 
 ## Prerequisites
 
