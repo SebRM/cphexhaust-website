@@ -12,6 +12,7 @@
 	import FileField from '#lib/components/admin/ui/FileField.svelte';
 	import Button from '#lib/components/admin/ui/Button.svelte';
 	import CheckboxField from '#lib/components/admin/ui/CheckboxField.svelte';
+	import CourseCalculationPopup from '#lib/components/admin/large/CourseCalculationPopup.svelte';
 	import courseCalculator from '#lib/functions/courses/courseCalculator.ts';
 
 	let { data }: { data: PageServerData } = $props();
@@ -29,6 +30,7 @@
 	let calculatedAtDateObject = $derived(new Date(course.calculatedAt ?? 0));
 	let isCalculating = $state(false);
 	let calculationLogs = $state<string[]>([]);
+	let showExplanation = $state(false);
 
 	const calculate = async () => {
 		isCalculating = true;
@@ -127,8 +129,8 @@
 </p>
 
 <p class="max">
-	Herefter hentes data fra Danmarks Højdemodel fra Klimadatastyrelsens systemer, og et beregningsprogram regner
-	stigningen for ruten ud fra terrænets højde for hver meter. Højdemodellen har en opløsning på 40 cm.
+	Herefter beregnes rutens stigning ud fra Danmarks Højdemodel.
+	<button class="link" onclick={() => (showExplanation = true)}>Læs mere om, hvordan beregningen foregår</button>.
 </p>
 
 <p class="m2-below max">
@@ -168,7 +170,23 @@
 	</p>
 {/if}
 
+{#if showExplanation}
+	<CourseCalculationPopup close={() => (showExplanation = false)} />
+{/if}
+
 <style lang="scss">
+	.link {
+		border: none;
+		background: none;
+		color: var(--link-color);
+		text-align: left;
+		cursor: pointer;
+
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+
 	.max {
 		max-width: 40rem;
 	}

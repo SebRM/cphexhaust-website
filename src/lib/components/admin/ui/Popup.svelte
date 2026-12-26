@@ -52,6 +52,9 @@
 	}
 
 	.popup {
+		box-sizing: border-box;
+		max-width: calc(100vw - 2rem);
+		max-height: calc(100vh - 2rem);
 		padding: 2rem;
 		border-radius: 0.3rem;
 		background: var(--theme-background);
@@ -61,5 +64,21 @@
 
 		align-items: end;
 		gap: 2rem;
+
+		// Only the content should shrink when it is too tall, not the close button.
+		> :global(button) {
+			flex-shrink: 0;
+		}
+	}
+
+	// Long content scrolls, while the close button stays visible.
+	.popup-content {
+		min-height: 0;
+		overflow-y: auto;
+		outline: none; // Browsers focus scrollable content when the popup opens.
+
+		// Leaves room for focus outlines, which would otherwise be cut off.
+		padding: 0.5rem;
+		margin: -0.5rem;
 	}
 </style>

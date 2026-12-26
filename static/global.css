@@ -49,6 +49,10 @@ strong {
 	font-weight: bold;
 }
 
+figcaption {
+	font-style: italic;
+}
+
 mark {
 	background-color: #fffd83;
 }
