@@ -1,12 +1,13 @@
 type Primitive = string | number | boolean | undefined;
 
+// Optional properties are included, as getNestedProperty returns undefined if any part of the path is missing.
 export type NestedKeyOf<T> = {
-	[K in keyof T & string]: T[K] extends Primitive
+	[K in keyof T & string]-?: NonNullable<T[K]> extends Primitive
 		? K
-		: T[K] extends readonly (infer U)[]
+		: NonNullable<T[K]> extends readonly (infer U)[]
 			? `${K}.${number}` | (U extends object ? `${K}.${number}.${NestedKeyOf<U>}` : never)
-			: T[K] extends object
-				? K | `${K}.${NestedKeyOf<T[K]>}`
+			: NonNullable<T[K]> extends object
+				? K | `${K}.${NestedKeyOf<NonNullable<T[K]>>}`
 				: K;
 }[keyof T & string];
 

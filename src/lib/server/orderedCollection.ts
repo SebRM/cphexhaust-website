@@ -1,4 +1,5 @@
 import { db } from './firestore';
+import { duplicateFiles } from './duplicateFiles';
 import { orderedCollections } from '#lib/objects/orderedCollections.ts';
 import { FieldPath } from 'firebase-admin/firestore';
 
@@ -92,12 +93,20 @@ export const duplicateDocument = async (collection: string, id: string) => {
 	// or 100 more than the order of the document to duplicate if there is no next higher document.
 	const nextOrder = nextHigherOrder ? (documentData.order + nextHigherOrder) / 2 : documentData.order + 100;
 
-	const newDocumentRef = await db.collection(collection).add({
-		...documentData,
-		order: nextOrder
-	});
+	// Give the new document its own copies of all files, so replacing a file in one document doesn't affect the other.
+	const deleteCopies = await duplicateFiles(documentData);
 
-	return { id: newDocumentRef.id, order: nextOrder };
+	try {
+		const newDocumentRef = await db.collection(collection).add({
+			...documentData,
+			order: nextOrder
+		});
+
+		return { id: newDocumentRef.id, order: nextOrder };
+	} catch (error) {
+		await deleteCopies();
+		throw error;
+	}
 };
 
 export const setDocumentOrder = async (collection: string, id: string, order: number) => {

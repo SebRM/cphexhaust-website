@@ -1,29 +1,59 @@
+import { assertResponseOk } from '#lib/functions/assertResponseOk.ts';
+
 // This should be imported to components handling file uploads.
 
-// Create a registry of file actions to be performed. This is persistant for all imports of the module file.
-const fileActions = new Set<() => Promise<void>>();
+type FileAction = () => Promise<void>;
 
-// Defines a function which takes an action (uploader or deleter function) as input and adds it to the set of actions.
-// Used by file fields to register fetch promises when a file upload is pending.
-export const registerFileAction = (func: () => Promise<void>) => {
-	// Adds supplied uploader function to set of uploaders
-	fileActions.add(func);
+// Registries of pending file actions. These are persistent for all imports of the module file.
+// Uploads run before the document is saved, and deletions only after, so a saved document never points to a missing file.
+const pendingUploads = new Set<FileAction>();
+const pendingDeletions = new Set<FileAction>();
 
-	// Return function which deletes the uploader from the set of uploaders.
-	return () => fileActions.delete(func);
+const register = (registry: Set<FileAction>, action: FileAction) => {
+	registry.add(action);
+
+	// Return function which removes the action from the registry.
+	return () => {
+		registry.delete(action);
+	};
 };
 
-// Runs all uploader functions in the uploaders registry.
-// Used on admin pages where file fields are present. Typically runs when the user hits saves before updating database.
-export const commitFileActions = async () => {
-	// Get an array of promises by running each uploader function (running async function without await returns the Promise)
-	const promises = [...fileActions].map((uploader) => uploader());
+// Used by file fields to register uploads and deletions to be performed when the user saves.
+export const registerUpload = (action: FileAction) => register(pendingUploads, action);
+export const registerDeletion = (action: FileAction) => register(pendingDeletions, action);
 
-	// Clear the set of files to upload
-	fileActions.clear();
+// Discards all pending file actions. Used when the user leaves an edit page.
+export const clearFileActions = () => {
+	pendingUploads.clear();
+	pendingDeletions.clear();
+};
 
-	// Return single promise of all uploaders using Promise.all().
-	return Promise.all(promises);
+// Runs pending uploads, then the given save function, then pending deletions.
+// Throws if an upload or the save fails. Failed uploads stay registered, so they are retried on the next save.
+export const saveWithFileActions = async (save: () => Promise<void>) => {
+	// Only handle the actions belonging to the data being saved, not those registered while saving.
+	const uploads = [...pendingUploads];
+	const deletions = [...pendingDeletions];
+
+	// Wait for all uploads to settle, so none are still running if the user retries.
+	const results = await Promise.allSettled(
+		uploads.map(async (upload) => {
+			await upload();
+			pendingUploads.delete(upload);
+		})
+	);
+
+	const failed = results.find((result) => result.status === 'rejected');
+	if (failed) throw failed.reason;
+
+	await save();
+
+	// The data is saved at this point, so a failed deletion only leaves an unused file in storage.
+	await Promise.all(
+		deletions
+			.filter((deletion) => pendingDeletions.delete(deletion))
+			.map((deletion) => deletion().catch((error) => console.error('Kunne ikke slette gammel fil:', error)))
+	);
 };
 
 // Uploads a file to cloud storage.
@@ -37,12 +67,7 @@ export const uploadFile = async (address: string, file: File) => {
 		body: formData
 	});
 
-	if (!response.ok) {
-		const errorData = await response.json();
-		throw new Error(errorData.error || 'Unknown error occurred during file upload.');
-	}
-
-	return;
+	await assertResponseOk(response);
 };
 
 // Deletes a file from cloud storage.
@@ -52,10 +77,5 @@ export const deleteFile = async (address: string) => {
 		body: JSON.stringify({ address })
 	});
 
-	if (!response.ok) {
-		const errorData = await response.json();
-		throw new Error(errorData.error || 'Unknown error occurred during file deletion.');
-	}
-
-	return;
+	await assertResponseOk(response);
 };

@@ -12,6 +12,8 @@
 		deleteListItem?: (id: string) => Promise<void>;
 		setItemOrder?: (id: string, order: number) => Promise<void>;
 		duplicateListItem?: (id: string) => Promise<{ id: string; order?: number }>;
+		// Adjusts the copy of a duplicated item before it is added to the list.
+		prepareDuplicate?: (copy: T & ListItemBase) => T & ListItemBase;
 		createListItem?: () => Promise<{ id: string; order: number }>;
 		editListItem: (index: number) => Promise<void>;
 	}
@@ -23,6 +25,7 @@
 		deleteListItem,
 		setItemOrder,
 		duplicateListItem,
+		prepareDuplicate = (copy) => copy,
 		createListItem,
 		editListItem
 	}: Props<T> = $props();
@@ -91,10 +94,10 @@
 	};
 
 	const duplicateItem = async (index: number) => {
-		// Get a clone of the item
-		const item = { ...listItems[index] };
+		// Get a deep clone of the item, so nested objects are not shared with the original.
+		const item = prepareDuplicate($state.snapshot(listItems[index]) as T & ListItemBase);
 
-		// Add identical item after the chosen item.
+		// Add the duplicated item after the chosen item.
 		listItems.splice(index + 1, 0, item);
 
 		if (duplicateListItem && item.id) {

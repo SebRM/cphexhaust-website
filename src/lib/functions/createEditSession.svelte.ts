@@ -1,6 +1,6 @@
 import { onMount } from 'svelte';
 import { beforeNavigate } from '$app/navigation';
-import { commitFileActions } from './fileUpload';
+import { clearFileActions, saveWithFileActions } from './fileUpload';
 
 export function createEditSession<T>(initialData: T, saveFunction: (data: T) => Promise<void>) {
 	// Create stateful copies of the incoming initial data.
@@ -23,6 +23,7 @@ export function createEditSession<T>(initialData: T, saveFunction: (data: T) => 
 
 		return () => {
 			window.removeEventListener('beforeunload', beforeUnload);
+			clearFileActions(); // Pending file actions must not be carried over to the next page.
 		};
 	});
 
@@ -36,10 +37,12 @@ export function createEditSession<T>(initialData: T, saveFunction: (data: T) => 
 		}
 	});
 
+	// Throws if saving fails, in which case the changes remain marked as unsaved.
 	async function save() {
-		await commitFileActions();
-		await saveFunction($state.snapshot(data) as T);
-		original = structuredClone($state.snapshot(data)) as T;
+		// Changes made while saving are not part of the snapshot, so they remain marked as unsaved.
+		const snapshot = $state.snapshot(data) as T;
+		await saveWithFileActions(() => saveFunction(snapshot));
+		original = structuredClone(snapshot);
 	}
 
 	// Getters are required to ensure that the reactive statements in the consuming component are triggered when these values change.

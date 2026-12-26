@@ -8,6 +8,15 @@ Website and custom CMS for Copenhagen Exhaust Trail: SvelteKit 3, Svelte 5 (rune
 
 There is no separate development environment. `npm run dev`, `npm run preview` and local Docker runs all use the **production** Firestore database and storage bucket. Saving, deleting, reordering or uploading in a local `/admin` changes the live site.
 
+### Testing against production
+
+To test changes in the real app, Claude may create temporary pages, courses and maps in production, and upload files for them. The site has little traffic, so it's fine if a visitor happens to see one.
+
+- Give test pages a slug starting with `/testing-`, keep `nav` off, and put `TEST` in the names of test courses and maps.
+- Never change or delete existing documents or files, and never save `general`: its footer and sponsors appear on every public page. Test those without saving, or with the request blocked.
+- Delete all test documents **and their files** afterwards. Deleting a document does not delete its files.
+- Use port 5173 or 4173. The bucket's CORS rules reject other local ports, which breaks "Beregn" and file downloads.
+
 ## Commands
 
 - `npm run dev`: dev server with hot reloading
@@ -47,9 +56,9 @@ The page editor creates new blocks as just `{ type }`, so editors and renderers 
 
 Edit pages load a document in `+page.server.ts` and wrap it in `createEditSession` (`src/lib/functions/createEditSession.svelte.ts`), which tracks unsaved changes, warns before navigation and provides `save`. `ruter/kort/[id]/+page.svelte` is a compact example of the pattern.
 
-File changes are deferred. `FileField` registers uploads and deletions in a module-level registry (`fileUpload.ts`), and `save` runs them all before writing the document. Documents store only `FileMetadata`; URLs are built from it with `getFileLink`.
+File changes are deferred. `FileField` registers uploads and deletions in a module-level registry (`fileUpload.ts`), and `save` runs uploads first, then writes the document, then runs deletions, so a saved document never points to a missing file. Every document owns its files: `duplicateDocument` copies them in storage, and new addresses must come from `createFileAddress`. Documents store only `FileMetadata`; URLs are built from it with `getFileLink`.
 
-`saveData` only alerts on network failures. It does not check the response status, so a 4xx/5xx response still appears as a successful save.
+`saveData` and `save` throw on failure, leaving the changes marked as unsaved. `EditPageTopBar` catches the error and alerts the user; any other caller of `save` must handle it itself.
 
 ### Authentication
 

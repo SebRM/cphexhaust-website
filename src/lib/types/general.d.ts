@@ -27,7 +27,7 @@ export interface Footer {
 export interface Sponsor extends OrderedDocument {
 	name: string;
 	link: string;
-	logo: FileMetadata;
+	logo?: FileMetadata; // Missing until a logo has been uploaded.
 	active: boolean;
 }
 

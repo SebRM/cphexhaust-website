@@ -19,7 +19,11 @@
 			{#if sponsor.active}
 				<div class="item">
 					<a href={sponsor.link}>
-						<img src={getFileLink(sponsor.logo)} alt={sponsor.name} />
+						{#if sponsor.logo?.address}
+							<img src={getFileLink(sponsor.logo)} alt={sponsor.name} />
+						{:else}
+							{sponsor.name}
+						{/if}
 					</a>
 				</div>
 			{/if}

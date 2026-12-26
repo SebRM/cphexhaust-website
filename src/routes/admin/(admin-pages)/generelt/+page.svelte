@@ -82,6 +82,7 @@
 	editListItem={async (i: number) => {
 		editingSponsor = i;
 	}}
+	prepareDuplicate={(sponsor) => ({ ...sponsor, logo: undefined })}
 />
 
 {#if editingSponsor !== null}

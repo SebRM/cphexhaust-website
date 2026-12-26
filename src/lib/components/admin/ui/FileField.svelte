@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { FileMetadata } from '#lib/types/fileMetadata.js';
 
-	import { registerFileAction, uploadFile, deleteFile } from '#lib/functions/fileUpload.ts';
-	import { onDestroy } from 'svelte';
+	import { registerUpload, registerDeletion, uploadFile, deleteFile } from '#lib/functions/fileUpload.ts';
+	import { createFileAddress } from '#lib/functions/createFileAddress.ts';
 
 	interface Props {
 		label?: string;
@@ -21,14 +21,12 @@
 		size: 0
 	};
 
-	const componentID = $props.id();
-
 	let input: HTMLInputElement;
 
 	let oldAddress = $state.snapshot(fileMetadata?.address);
 
-	// Functions to remove pending file actions on destroy and when they are replaced:
-	// These will be returned by registerFileAction() but should do nothing by default.
+	// Functions to remove pending file actions when they are replaced:
+	// These will be returned by registerUpload() and registerDeletion() but should do nothing by default.
 	let removeUploader = () => {};
 	let removeDeleter = () => {};
 
@@ -54,25 +52,22 @@
 			fileMetadata.type = file.type;
 			fileMetadata.size = file.size;
 
-			// String operations to generate address.
-			const splitFileName = file.name.split('.');
-			const extension = splitFileName.at(-1); // File extension, eg. 'image.t.png' > 'png'
-			splitFileName.pop();
-			const fileName = splitFileName.join('.'); // File name, eg. 'image.t.png' > 'image.t'
-
 			// Set address for upload to storage
-			fileMetadata.address = (path ?? 'uploads/') + fileName + '-' + componentID + '.' + extension; // eg. 'uploads/image.t-78798.png'
+			fileMetadata.address = createFileAddress(path ?? 'uploads/', file.name);
 
-			// Register the file to be uploaded and old file to be deleted and set removers for onDestroy or replacement.
+			// Register the file to be uploaded and old file to be deleted and set removers for replacement.
 			const address = fileMetadata.address; // Neccessary to avoid trying to read unknown properties at save time.
-			removeUploader = registerFileAction(async () => {
+			removeUploader = registerUpload(async () => {
 				await uploadFile(address, file);
 
 				// This file is now the "current" one in storage.
 				oldAddress = address;
 			});
-			if (oldAddress) {
-				removeDeleter = registerFileAction(() => deleteFile(oldAddress ?? ''));
+
+			// The upload changes oldAddress before deletions run, so the address to delete must be stored now.
+			const addressToDelete = oldAddress;
+			if (addressToDelete) {
+				removeDeleter = registerDeletion(() => deleteFile(addressToDelete));
 			}
 		} else {
 			fileMetadata = emptyFileMetadata;

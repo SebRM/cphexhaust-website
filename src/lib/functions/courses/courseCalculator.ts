@@ -10,23 +10,24 @@ import type { Course } from '#lib/types/courses.js';
 // Takes a course object and returns a new course object with the calculated data.
 const courseCalculator = async (course: Course, log: (msg: string) => void) => {
 	// Check if GPX and/or KML files exist and convert (preferably KML) to GeoJson.
+	// A file which has not been uploaded can be undefined, an empty object or have an empty address.
 	let geojson: FeatureCollection;
-	if (!course.kml && !course.gpx)
+	if (!course.kml?.address && !course.gpx?.address)
 		throw Error('Ruten er gemt med hverken en KML- eller GPX-fil. Upload en fil og prøv igen.');
-	else if (!course.kml && course.gpx) geojson = await toGeojsonFeatureCollection(course.gpx);
+	else if (!course.kml?.address) geojson = await toGeojsonFeatureCollection(course.gpx);
 	else geojson = await toGeojsonFeatureCollection(course.kml);
 	log('GeoJson genereret. GPX eller KML filer, som ikke findes, genereres og uploades nu...');
 
 	// Check if any of the two are missing and convert geojson back to KML/GPX, then upload.
-	if (Object.keys(course.kml).length === 0) {
+	if (!course.kml?.address) {
 		const { metadata, file } = await toFile('kml', geojson, course.name);
-		uploadFile(metadata.address, file);
+		await uploadFile(metadata.address, file);
 		course.kml = metadata;
 		log('KML-fil genereret og uploadet.');
 	}
-	if (Object.keys(course.gpx).length === 0) {
+	if (!course.gpx?.address) {
 		const { metadata, file } = await toFile('gpx', geojson, course.name);
-		uploadFile(metadata.address, file);
+		await uploadFile(metadata.address, file);
 		course.gpx = metadata;
 		log('GPX-fil genereret og uploadet.');
 	}

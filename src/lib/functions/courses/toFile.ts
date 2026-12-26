@@ -1,5 +1,6 @@
 import type { FeatureCollection } from 'geojson'; // GeoJson types.
 import type { FileMetadata } from '#lib/types/fileMetadata.js';
+import { createFileAddress } from '#lib/functions/createFileAddress.ts';
 
 // Converts geojson to kml or gpx file object.
 export const toFile = async (
@@ -22,9 +23,7 @@ export const toFile = async (
 		type: 'application/' + (format === 'kml' ? 'vnd.google-earth.kml+xml' : 'gpx+xml')
 	});
 
-	const randomStr = Math.random().toString(36).substring(2, 6);
-
-	const address = `generated/courses/${name}-${randomStr}.${format}`;
+	const address = createFileAddress('generated/courses/', `${name}.${format}`);
 
 	return { metadata: { address, type: file.type, size: file.size, filename: `${name}.${format}` }, file };
 };

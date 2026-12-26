@@ -28,8 +28,15 @@
 	const processSave = async () => {
 		if (saving || !changesMade) return;
 		saving = true;
-		await save();
-		saving = false;
+
+		try {
+			await save();
+		} catch (error) {
+			console.error(error);
+			alert(`Ændringerne blev ikke gemt.\n${error instanceof Error ? error.message : String(error)}`);
+		} finally {
+			saving = false;
+		}
 	};
 </script>
 
