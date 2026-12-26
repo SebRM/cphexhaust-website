@@ -1,8 +1,9 @@
 <script lang="ts">
 	import type { FileMetadata } from '#lib/types/fileMetadata.js';
 
-	import { registerUpload, registerDeletion, uploadFile, deleteFile } from '#lib/functions/fileUpload.ts';
-	import { createFileAddress } from '#lib/functions/createFileAddress.ts';
+	import { queueUpload } from '#lib/functions/fileUpload.ts';
+	import { validateFile } from '#lib/functions/validateFile.ts';
+	import FilePopup from '#lib/components/admin/large/FilePopup.svelte';
 
 	interface Props {
 		label?: string;
@@ -13,83 +14,61 @@
 
 	let { label, file: fileMetadata = $bindable(), path, accept }: Props = $props();
 
-	// Define empty file metadata
-	const emptyFileMetadata = {
-		filename: '',
-		address: '',
-		type: '',
-		size: 0
-	};
+	const id = $props.id();
 
 	let input: HTMLInputElement;
+	let showPopup = $state(false);
 
-	let oldAddress = $state.snapshot(fileMetadata?.address);
+	const chooseFile = () => input.click();
 
-	// Functions to remove pending file actions when they are replaced:
-	// These will be returned by registerUpload() and registerDeletion() but should do nothing by default.
-	let removeUploader = () => {};
-	let removeDeleter = () => {};
-
-	const clickInput = () => {
-		input.click();
+	const handleClick = () => {
+		if (fileMetadata?.address) showPopup = true;
+		else chooseFile();
 	};
 
 	const handleChange = () => {
 		const file = input.files?.item(0);
+		if (!file) return;
 
-		if (file) {
-			// Make file an empty file if the property is undefined.
-			if (!fileMetadata) {
-				fileMetadata = emptyFileMetadata;
-			}
+		// Otherwise nothing happens if the user removes the file and then chooses the same one again.
+		input.value = '';
 
-			// If an existing file is pending for upload or one is set to deletion, remove the action from the registry.
-			removeUploader();
-			removeDeleter();
-
-			// Update file metadata
-			fileMetadata.filename = file.name;
-			fileMetadata.type = file.type;
-			fileMetadata.size = file.size;
-
-			// Set address for upload to storage
-			fileMetadata.address = createFileAddress(path ?? 'uploads/', file.name);
-
-			// Register the file to be uploaded and old file to be deleted and set removers for replacement.
-			const address = fileMetadata.address; // Neccessary to avoid trying to read unknown properties at save time.
-			removeUploader = registerUpload(async () => {
-				await uploadFile(address, file);
-
-				// This file is now the "current" one in storage.
-				oldAddress = address;
-			});
-
-			// The upload changes oldAddress before deletions run, so the address to delete must be stored now.
-			const addressToDelete = oldAddress;
-			if (addressToDelete) {
-				removeDeleter = registerDeletion(() => deleteFile(addressToDelete));
-			}
-		} else {
-			fileMetadata = emptyFileMetadata;
+		const error = validateFile(file, accept);
+		if (error) {
+			alert(error);
+			return;
 		}
+
+		fileMetadata = queueUpload(file, path ?? 'uploads/');
+	};
+
+	const remove = () => {
+		showPopup = false;
+		// Must not be undefined, since fields missing from the saved data are kept in the database.
+		fileMetadata = { filename: '', address: '', type: '', size: 0 };
 	};
 </script>
 
-<label>
+<div class="field">
 	{#if label}
-		<span><b>{label}</b></span>
+		<label id="{id}-label" for={id}><b>{label}</b></label>
 	{/if}
 
 	<input type="file" hidden bind:this={input} onchange={handleChange} accept={accept ?? ''} />
 
-	<button onclick={clickInput} class="file-field">
+	<!-- Without aria-labelledby, screen readers would only read the label and not the filename. -->
+	<button {id} onclick={handleClick} class="file-field" aria-labelledby={label ? `${id}-label ${id}` : undefined}>
 		<span class="material-icons-round">attach_file</span>
-		<span class="filename">{fileMetadata?.filename ?? 'Vælg fil...'}</span>
+		<span class="filename">{fileMetadata?.address ? fileMetadata.filename : 'Vælg fil...'}</span>
 	</button>
-</label>
+</div>
+
+{#if showPopup && fileMetadata?.address}
+	<FilePopup bind:file={fileMetadata} replace={chooseFile} {remove} close={() => (showPopup = false)} />
+{/if}
 
 <style lang="scss">
-	label {
+	.field {
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
@@ -104,6 +83,7 @@
 			max-width: calc(2 * 10.75rem + 1.5rem + 2rem + 2px); // Two TextFields with 2rem between
 			cursor: pointer;
 			background-color: white;
+			color: black; // Same as input fields. Buttons are grey by default.
 
 			display: flex;
 			justify-content: left;

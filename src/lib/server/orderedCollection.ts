@@ -1,5 +1,5 @@
 import { db } from './firestore';
-import { duplicateFiles } from './duplicateFiles';
+import { deleteFiles, duplicateFiles } from './documentFiles';
 import { orderedCollections } from '#lib/objects/orderedCollections.ts';
 import { FieldPath } from 'firebase-admin/firestore';
 
@@ -49,9 +49,18 @@ export const getDocuments = async (
 	return documents;
 };
 
+/** Deletes a document and its files in storage. */
 export const deleteDocument = async (collection: string, id: string) => {
 	if (!isOrderedCollection(collection)) throw `Collection ${collection} is not an ordered collection`;
+	const documentData = await getDocumentById(collection, id);
 	await db.collection(collection).doc(id).delete();
+
+	// The document is deleted at this point, so a failure here only leaves unused files in storage.
+	try {
+		await deleteFiles(documentData);
+	} catch (error) {
+		console.error(`Could not delete the files of ${collection}/${id}:`, error);
+	}
 };
 
 export const createDocument = async (collection: string) => {

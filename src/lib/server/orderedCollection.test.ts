@@ -1,7 +1,7 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { count, failNextAdds, read, seed } from '../../tests/fakeFirestore';
-import { files } from '../../tests/fakeStorage';
-import { createDocument, duplicateDocument, getDocuments } from './orderedCollection';
+import { bucket, files } from '../../tests/fakeStorage';
+import { createDocument, deleteDocument, duplicateDocument, getDocuments } from './orderedCollection';
 
 const file = (address: string) => ({ filename: address.split('/').at(-1)!, address, type: '', size: 1 });
 
@@ -83,6 +83,39 @@ describe('duplicateDocument', () => {
 	});
 });
 
+describe('deleteDocument', () => {
+	test('deletes the document and all its files, but no others', async () => {
+		seed('courses', {
+			a: { order: 100, gpx: file('uploads/a.gpx'), kml: {}, pdf: file('generated/a.pdf') },
+			b: { order: 200, gpx: file('uploads/b.gpx') }
+		});
+		for (const address of ['uploads/a.gpx', 'generated/a.pdf', 'uploads/b.gpx']) files.set(address, 'content');
+
+		await deleteDocument('courses', 'a');
+
+		expect(read('courses', 'a')).toBeUndefined();
+		expect(read('courses', 'b')).toBeDefined();
+		expect([...files.keys()]).toEqual(['uploads/b.gpx']);
+	});
+
+	test('still deletes the document if a file cannot be deleted', async () => {
+		seed('courses', { a: { order: 100, gpx: file('uploads/a.gpx') } });
+		const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const bucketFile = vi.spyOn(bucket, 'file').mockImplementation(() => {
+			throw new Error('Storage is down');
+		});
+
+		try {
+			await expect(deleteDocument('courses', 'a')).resolves.toBeUndefined();
+			expect(read('courses', 'a')).toBeUndefined();
+			expect(consoleError).toHaveBeenCalled();
+		} finally {
+			bucketFile.mockRestore();
+			consoleError.mockRestore();
+		}
+	});
+});
+
 describe('createDocument', () => {
 	test('places new documents last', async () => {
 		expect((await createDocument('maps')).order).toBe(100);
@@ -120,5 +153,6 @@ test('refuses collections that are not registered', async () => {
 
 	await expect(getDocuments('admin_sessions')).rejects.toMatch('not an ordered collection');
 	await expect(createDocument('admin_sessions')).rejects.toMatch('not an ordered collection');
+	await expect(deleteDocument('admin_sessions', 'secret')).rejects.toMatch('not an ordered collection');
 	await expect(duplicateDocument('admin_sessions', 'secret')).rejects.toMatch('not an ordered collection');
 });

@@ -93,22 +93,32 @@
 		}
 	};
 
+	let duplicating = false;
+
 	const duplicateItem = async (index: number) => {
+		if (duplicating) return;
+
 		// Get a deep clone of the item, so nested objects are not shared with the original.
 		const item = prepareDuplicate($state.snapshot(listItems[index]) as T & ListItemBase);
 
-		// Add the duplicated item after the chosen item.
-		listItems.splice(index + 1, 0, item);
+		if (!duplicateListItem || !item.id) {
+			listItems.splice(index + 1, 0, item);
+			return;
+		}
 
-		if (duplicateListItem && item.id) {
-			try {
-				const newListItem = await duplicateListItem(item.id);
-				listItems[index + 1] = { ...listItems[index + 1], ...newListItem }; // Update with id and order from response
-			} catch (err) {
-				console.error(err);
-				// Remove the duplicated item if the duplication fails.
-				listItems.splice(index + 1, 1);
-			}
+		// The copy is not shown until it has its own id. Otherwise deleting it right away would delete the original.
+		duplicating = true;
+		try {
+			const newListItem = await duplicateListItem(item.id);
+
+			// The original can have been moved or deleted in the meantime.
+			const originalIndex = listItems.findIndex(({ id }) => id === item.id);
+			const newIndex = originalIndex === -1 ? listItems.length : originalIndex + 1;
+			listItems.splice(newIndex, 0, { ...item, ...newListItem });
+		} catch (err) {
+			console.error(err);
+		} finally {
+			duplicating = false;
 		}
 	};
 

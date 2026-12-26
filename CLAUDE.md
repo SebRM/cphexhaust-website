@@ -14,7 +14,7 @@ To test changes in the real app, Claude may create temporary pages, courses and 
 
 - Give test pages a slug starting with `/testing-`, keep `nav` off, and put `TEST` in the names of test courses and maps.
 - Never change or delete existing documents or files, and never save `general`: its footer and sponsors appear on every public page. Test those without saving, or with the request blocked.
-- Delete all test documents **and their files** afterwards. Deleting a document does not delete its files.
+- Delete all test documents **and their files** afterwards. Deleting a document also deletes the files it references, but not files uploaded without being saved to it.
 - Use port 5173 or 4173. The bucket's CORS rules reject other local ports, which breaks "Beregn" and file downloads.
 
 ## Commands
@@ -69,7 +69,7 @@ The page editor creates new blocks as just `{ type }`, so editors and renderers 
 
 Edit pages load a document in `+page.server.ts` and wrap it in `createEditSession` (`src/lib/functions/createEditSession.svelte.ts`), which tracks unsaved changes, warns before navigation and provides `save`. `ruter/kort/[id]/+page.svelte` is a compact example of the pattern.
 
-File changes are deferred. `FileField` registers uploads and deletions in a module-level registry (`fileUpload.ts`), and `save` runs uploads first, then writes the document, then runs deletions, so a saved document never points to a missing file. Every document owns its files: `duplicateDocument` copies them in storage, and new addresses must come from `createFileAddress`. Documents store only `FileMetadata`; URLs are built from it with `getFileLink`.
+File changes are deferred. `FileField` only changes the metadata and queues uploads (`fileUpload.ts`). `save` then uploads new files, writes the document, and finally deletes files that were in the data before but no longer are, so a saved document never points to a missing file. Replacing a file, removing it or deleting its parent, such as a sponsor, therefore needs no deletion code of its own. Every document owns its files: `duplicateDocument` copies them in storage, `deleteDocument` deletes them, and new addresses must come from `createFileAddress`. Documents store only `FileMetadata`; URLs are built from it with `getFileLink`.
 
 `saveData` and `save` throw on failure, leaving the changes marked as unsaved. `EditPageTopBar` catches the error and alerts the user; any other caller of `save` must handle it itself.
 

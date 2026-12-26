@@ -47,18 +47,17 @@
 
 <Subtitle>Indhold</Subtitle>
 <div class="edit-content-container">
-	{#each page.content as block, i}
+	<!-- Keyed by block, so each editor follows its own block when others are moved or deleted. -->
+	{#each page.content as block, i (block)}
 		<BlockEditor
 			bind:block={page.content[i]}
 			moveBlockUp={() => {
 				if (i === 0) return; // Cannot move up first block
-				page.content.splice(i - 1, 0, $state.snapshot(page.content[i])); // Adds block, one index above
-				page.content.splice(i + 1, 1); // Removes old block
+				page.content.splice(i - 1, 0, ...page.content.splice(i, 1));
 			}}
 			moveBlockDown={() => {
 				if (i === page.content.length - 1) return; // Cannot move down last block
-				page.content.splice(i + 2, 0, $state.snapshot(page.content[i])); // Adds block, two indecies below
-				page.content.splice(i, 1); // Removes old block
+				page.content.splice(i + 1, 0, ...page.content.splice(i, 1));
 			}}
 			duplicateBlock={() => page.content.splice(i, 0, $state.snapshot(page.content[i]))}
 			// Adds copy at same index

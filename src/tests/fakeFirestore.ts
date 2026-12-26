@@ -59,6 +59,10 @@ export const db = {
 			get: async () => {
 				const data = getCollection(name).get(id);
 				return data ? snapshot({ id, data }) : { id, exists: false, data: () => undefined };
+			},
+
+			delete: async () => {
+				getCollection(name).delete(id);
 			}
 		}),
 

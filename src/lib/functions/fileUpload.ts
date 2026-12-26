@@ -1,59 +1,81 @@
 import { assertResponseOk } from '#lib/functions/assertResponseOk.ts';
+import { createFileAddress } from '#lib/functions/createFileAddress.ts';
+import { splitFilename } from '#lib/functions/filenames.ts';
+import { findFiles } from '#lib/functions/findFiles.ts';
+import type { FileMetadata } from '#lib/types/fileMetadata.js';
 
-// This should be imported to components handling file uploads.
+// Files chosen by the user, which are uploaded to the given addresses on the next save.
+// Shared by all file fields, as the module is only loaded once.
+const pendingUploads = new Map<string, File>();
 
-type FileAction = () => Promise<void>;
+// Browsers often don't know the types of these files, but the course calculation depends on them.
+const courseFileTypes: Record<string, string> = {
+	'.gpx': 'application/gpx+xml',
+	'.kml': 'application/vnd.google-earth.kml+xml'
+};
 
-// Registries of pending file actions. These are persistent for all imports of the module file.
-// Uploads run before the document is saved, and deletions only after, so a saved document never points to a missing file.
-const pendingUploads = new Set<FileAction>();
-const pendingDeletions = new Set<FileAction>();
+// Registers a file to be uploaded when the user saves. Returns the metadata to store in the data being edited.
+// If the metadata is no longer in the data at that point, the file is not uploaded.
+export const queueUpload = (file: File, path: string): FileMetadata => {
+	const type = courseFileTypes[splitFilename(file.name).extension.toLowerCase()] ?? file.type;
+	const address = createFileAddress(path, file.name);
 
-const register = (registry: Set<FileAction>, action: FileAction) => {
-	registry.add(action);
+	pendingUploads.set(address, new File([file], file.name, { type }));
 
-	// Return function which removes the action from the registry.
-	return () => {
-		registry.delete(action);
+	return { filename: file.name, address, type, size: file.size };
+};
+
+// Whether the file at the given address has been chosen by the user, but not uploaded yet.
+export const isUploadPending = (address: string) => pendingUploads.has(address);
+
+// Discards all pending uploads. Used when the user leaves an edit page.
+export const clearPendingUploads = () => pendingUploads.clear();
+
+// Returns a function which saves data together with its files. It uploads new files, then runs the given save function,
+// then deletes files that are no longer used anywhere in the data, so saved data never points to a missing file.
+//
+// It throws if an upload or the save fails. Nothing is deleted then, and failed uploads are retried on the next save.
+// The data must be everything that is saved, or files still in use could be deleted.
+export const createFileSaver = (initialData: unknown) => {
+	const getAddresses = (data: unknown) => new Set(findFiles(data).map(({ address }) => address));
+
+	// Addresses which can exist in storage and belong to the data being edited.
+	const knownAddresses = getAddresses(initialData);
+
+	return async (data: unknown, save: () => Promise<void>) => {
+		const usedAddresses = getAddresses(data);
+
+		// Forget files that were replaced or removed again before saving.
+		for (const address of pendingUploads.keys()) {
+			if (!usedAddresses.has(address)) pendingUploads.delete(address);
+		}
+
+		const unusedAddresses = [...knownAddresses].filter((address) => !usedAddresses.has(address));
+
+		// Added before saving, since the files can be uploaded even if the save fails.
+		usedAddresses.forEach((address) => knownAddresses.add(address));
+
+		// Wait for all uploads to settle, so none are still running if the user retries.
+		const results = await Promise.allSettled(
+			[...pendingUploads].map(async ([address, file]) => {
+				await uploadFile(address, file);
+				pendingUploads.delete(address);
+			})
+		);
+
+		const failed = results.find((result) => result.status === 'rejected');
+		if (failed) throw failed.reason;
+
+		await save();
+
+		// The data is saved at this point, so a failed deletion only leaves an unused file in storage.
+		await Promise.all(
+			unusedAddresses.map((address) => {
+				knownAddresses.delete(address);
+				return deleteFile(address).catch((error) => console.error('Kunne ikke slette ubrugt fil:', error));
+			})
+		);
 	};
-};
-
-// Used by file fields to register uploads and deletions to be performed when the user saves.
-export const registerUpload = (action: FileAction) => register(pendingUploads, action);
-export const registerDeletion = (action: FileAction) => register(pendingDeletions, action);
-
-// Discards all pending file actions. Used when the user leaves an edit page.
-export const clearFileActions = () => {
-	pendingUploads.clear();
-	pendingDeletions.clear();
-};
-
-// Runs pending uploads, then the given save function, then pending deletions.
-// Throws if an upload or the save fails. Failed uploads stay registered, so they are retried on the next save.
-export const saveWithFileActions = async (save: () => Promise<void>) => {
-	// Only handle the actions belonging to the data being saved, not those registered while saving.
-	const uploads = [...pendingUploads];
-	const deletions = [...pendingDeletions];
-
-	// Wait for all uploads to settle, so none are still running if the user retries.
-	const results = await Promise.allSettled(
-		uploads.map(async (upload) => {
-			await upload();
-			pendingUploads.delete(upload);
-		})
-	);
-
-	const failed = results.find((result) => result.status === 'rejected');
-	if (failed) throw failed.reason;
-
-	await save();
-
-	// The data is saved at this point, so a failed deletion only leaves an unused file in storage.
-	await Promise.all(
-		deletions
-			.filter((deletion) => pendingDeletions.delete(deletion))
-			.map((deletion) => deletion().catch((error) => console.error('Kunne ikke slette gammel fil:', error)))
-	);
 };
 
 // Uploads a file to cloud storage.

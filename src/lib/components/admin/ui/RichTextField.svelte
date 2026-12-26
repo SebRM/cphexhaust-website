@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { RichText } from '#lib/types/richText.js';
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 
 	interface Props {
 		label?: string;
@@ -11,6 +11,9 @@
 
 	// Element to hold the editorjs editor.
 	let holder: HTMLDivElement;
+
+	let destroyed = false;
+	onDestroy(() => (destroyed = true));
 
 	onMount(async () => {
 		// Dynamic imports to avoid using browser only apis on the server upon import.
@@ -36,7 +39,9 @@
 			tunes: [],
 
 			onChange: async () => {
-				richText = (await editor.save()) as RichText;
+				const newRichText = (await editor.save()) as RichText;
+				// Changes are reported with a delay, so the field can be gone, and the binding could point to another block.
+				if (!destroyed) richText = newRichText;
 			},
 
 			tools: {

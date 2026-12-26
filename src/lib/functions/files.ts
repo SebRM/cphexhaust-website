@@ -5,6 +5,10 @@ export const getFileLink = (fileMetadata: FileMetadata) => {
 	return PUBLIC_GCS_BUCKET_URL + fileMetadata.address;
 };
 
+// Whether browsers can show the given file themselves instead of downloading it.
+export const isViewable = (fileMetadata: FileMetadata) =>
+	/^(image\/.+|application\/pdf|text\/plain)$/.test(fileMetadata.type);
+
 // Downloads the given file in the browser.
 export const download = async (fileMetadata: FileMetadata) => {
 	if (!fileMetadata || !fileMetadata?.filename || !fileMetadata?.address) {
@@ -15,6 +19,7 @@ export const download = async (fileMetadata: FileMetadata) => {
 
 	// Gets a copy of the file to browser memory
 	const response = await fetch(fileUrl);
+	if (!response.ok) throw new Error(`Filen kunne ikke hentes (fejlkode ${response.status}).`);
 	const blob = await response.blob();
 
 	// Register a url to the file / blob

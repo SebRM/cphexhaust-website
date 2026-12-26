@@ -1,16 +1,6 @@
 import { bucket } from './storage';
 import { createFileAddress } from '#lib/functions/createFileAddress.ts';
-import type { FileMetadata } from '#lib/types/fileMetadata.js';
-
-const isFileMetadata = (value: object): value is FileMetadata =>
-	'filename' in value && typeof value.filename === 'string' && 'address' in value && typeof value.address === 'string';
-
-// Finds all file metadata in the given data, no matter how deeply it is nested.
-const findFiles = (value: unknown): FileMetadata[] => {
-	if (value === null || typeof value !== 'object') return [];
-	if (isFileMetadata(value)) return value.address ? [value] : [];
-	return Object.values(value).flatMap(findFiles);
-};
+import { findFiles } from '#lib/functions/findFiles.ts';
 
 /** Copies all files referenced in the given document data in storage and updates the data to reference the copies.
  *
@@ -44,4 +34,15 @@ export const duplicateFiles = async (documentData: object) => {
 	}
 
 	return deleteCopies;
+};
+
+/** Deletes all files referenced in the given document data from storage. */
+export const deleteFiles = async (documentData: unknown) => {
+	// Try to delete every file, even if one of them fails.
+	const results = await Promise.allSettled(
+		findFiles(documentData).map(async ({ address }) => bucket.file(address).delete({ ignoreNotFound: true }))
+	);
+
+	const failed = results.find((result) => result.status === 'rejected');
+	if (failed) throw failed.reason;
 };

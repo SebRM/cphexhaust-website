@@ -32,6 +32,9 @@
 	let calculationLogs = $state<string[]>([]);
 	let showExplanation = $state(false);
 
+	const formatMetres = (metres: number | undefined) =>
+		metres === undefined ? 'Ukendt' : `${Math.round(metres * 100) / 100} m`;
+
 	const calculate = async () => {
 		isCalculating = true;
 		calculationLogs = [];
@@ -91,7 +94,7 @@
 
 <div class="fields">
 	<FileField label="GPX" path="uploads/courses/" accept=".gpx" bind:file={course.gpx} />
-	<FileField label="KML" path="uploads/courses/" accept=".kml,.kmz" bind:file={course.kml} />
+	<FileField label="KML" path="uploads/courses/" accept=".kml" bind:file={course.kml} />
 	<FileField label="PDF" path="uploads/courses/" accept=".pdf" bind:file={course.pdf} />
 </div>
 
@@ -157,17 +160,16 @@
 {#if course.calculatedAt}
 	{@const date = calculatedAtDateObject.toLocaleDateString('da-DK', { dateStyle: 'short' })}
 	{@const time = calculatedAtDateObject.toLocaleTimeString('da-DK', { timeStyle: 'short' })}
-	<p class="m2-below calc-status">Sidste beregning foretaget {date} kl. {time}.</p>
+	<dl>
+		<dt>Sidste beregning</dt>
+		<dd>{date} kl. {time}</dd>
+		<dt>Distance</dt>
+		<dd>{formatMetres(course.distance)}</dd>
+		<dt>Stigning</dt>
+		<dd>{formatMetres(course.elevation)}</dd>
+	</dl>
 {:else}
-	<p class="calc-status">Ingen beregning foretaget endnu.</p>
-{/if}
-
-{#if course.distance && course.elevation}
-	<p>
-		Distance:
-		<u>{Math.round((course.distance ?? 0) * 100) / 100} m</u>. &nbsp;&nbsp;Stigning:
-		<u>{Math.round((course.elevation ?? 0) * 100) / 100} m</u>.
-	</p>
+	<p>Ingen beregning foretaget endnu.</p>
 {/if}
 
 {#if showExplanation}
@@ -184,6 +186,17 @@
 
 		&:hover {
 			text-decoration: underline;
+		}
+	}
+
+	// Same design as the details in FilePopup.
+	dl {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 0.5rem 1.5rem;
+
+		dt {
+			font-weight: bold;
 		}
 	}
 
