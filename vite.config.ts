@@ -16,7 +16,11 @@ export default defineConfig({
 			// adapter-auto only supports some environments, see https://kit.svelte.dev/docs/adapter-auto for a list.
 			// If your environment is not supported or you settled on a specific environment, switch out the adapter.
 			// See https://kit.svelte.dev/docs/adapters for more information about adapters.
-			adapter: adapter()
+			adapter: adapter(),
+
+			// SvelteKit writes environment variables to files in this folder. Tests need their own, since a running
+			// dev server would otherwise pick up the dummy value above and look for files in the wrong place.
+			outDir: process.env.VITEST ? '.svelte-kit/test' : '.svelte-kit'
 		})
 	],
 	preview: {
