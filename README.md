@@ -96,6 +96,8 @@ If you wish to test the app in production mode on your local system, run `npm ru
 
 You can check for Svelte Errors using `npm run check` and format all files using Prettier with `npm run format`.
 
+Run the unit tests with `npm test`, or use `npm run test:watch` to rerun them as you make changes. The tests are made with Vitest and never access the database or file storage.
+
 Running the app locally in dev or preview will still use the same database and file storage as in production.
 
 ## Running docker container locally

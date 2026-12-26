@@ -1,7 +1,10 @@
 import adapter from '@sveltejs/adapter-node';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
+
+// SvelteKit refuses to start without this variable. A dummy value lets the tests run without a .env file.
+if (process.env.VITEST) process.env.PUBLIC_GCS_BUCKET_URL = 'https://storage.test/';
 
 export default defineConfig({
 	plugins: [
@@ -21,5 +24,11 @@ export default defineConfig({
 	},
 	ssr: {
 		external: ['bcrypt']
+	},
+	test: {
+		include: ['src/**/*.test.ts'],
+		environment: 'node',
+		setupFiles: ['src/tests/setup.ts'],
+		unstubGlobals: true
 	}
 });

@@ -8,6 +8,8 @@
 		"preview": "vite preview",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"test": "vitest run",
+		"test:watch": "vitest",
 		"format": "prettier --write ."
 	},
 	"devDependencies": {
@@ -40,7 +42,8 @@
 		"svelte-check": "^4.7.5",
 		"tslib": "^2.4.1",
 		"typescript": "^6.0.3",
-		"vite": "^8.3.8"
+		"vite": "^8.3.8",
+		"vitest": "^5.1.2"
 	},
 	"type": "module",
 	"dependencies": {
