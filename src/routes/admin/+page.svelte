@@ -4,6 +4,10 @@
 	let { form } = $props();
 </script>
 
+<svelte:head>
+	<title>Admin • CPH Exhaust Trail</title>
+</svelte:head>
+
 <div class="admin-logon-container">
 	<img src={logo} width="960" height="365" alt="Copenhagen Exhaust Trail Logo" />
 	<span class="admin">admin</span>

@@ -57,6 +57,8 @@ Public pages are not files. `src/routes/(public)/[...slug]` looks up a document 
 
 The page editor creates new blocks as just `{ type }`, so editors and renderers must handle every other field being undefined.
 
+The page's `title` and `description` are used for search engines and link previews (`<svelte:head>` in `[...slug]/+page.svelte`), always with the official address from `getPageUrl.ts`. `/sitemap.xml` is generated on request from the pages in the navigation.
+
 ### Ordered collections
 
 `pages`, `courses`, `maps` and `points` share generic CRUD code in `src/lib/server/orderedCollection.ts`. `src/lib/objects/orderedCollections.ts` is both the allowlist of collections and the source of the empty document used on creation. Documents are sorted by a numeric `order` field: new ones are spaced 100 apart, and duplicates are placed midway between neighbours.

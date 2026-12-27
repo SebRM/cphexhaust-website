@@ -6,5 +6,6 @@ export interface PageMetadata {
 }
 
 export interface Page extends PageMetadata {
+	description?: string; // Shown by search engines and when the page is shared. Missing on pages from before it was added.
 	content: ContentBlock[];
 }

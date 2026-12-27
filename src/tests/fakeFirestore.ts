@@ -1,4 +1,4 @@
-// A minimal in-memory version of the parts of Firestore used by src/lib/server/orderedCollection.ts.
+// A minimal in-memory version of the parts of Firestore used by the tested code in src/lib/server.
 
 type Data = Record<string, any>;
 type Entry = { id: string; data: Data };
@@ -34,11 +34,12 @@ const query = (name: string, transforms: ((entries: Entry[]) => Entry[])[] = [])
 		limit: (count: number) => extend((entries) => entries.slice(0, count)),
 
 		// The field is a FieldPath object when filtering by document id.
-		where: (field: unknown, operator: '>' | 'in', value: any) =>
+		where: (field: unknown, operator: '>' | '==' | 'in', value: any) =>
 			extend((entries) =>
 				entries.filter(({ id, data }) => {
 					const actual = typeof field === 'string' ? data[field] : id;
 					if (operator === '>') return actual > value;
+					if (operator === '==') return actual === value;
 					if (operator === 'in') return value.includes(actual);
 					throw new Error(`Operator ${operator} is not supported by the fake Firestore`);
 				})

@@ -16,6 +16,7 @@ export const orderedCollections: Record<string, { adminLink: string; emptyDocume
 			order: -1,
 			title: '',
 			slug: '',
+			description: '',
 			nav: false,
 			content: []
 		}

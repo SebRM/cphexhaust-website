@@ -8,6 +8,7 @@
 	import Button from '#lib/components/admin/ui/Button.svelte';
 	import BlockEditor from '#lib/components/admin/block-editors/BlockEditor.svelte';
 	import TextField from '#lib/components/admin/ui/TextField.svelte';
+	import TextareaField from '#lib/components/admin/ui/TextareaField.svelte';
 	import CheckboxField from '#lib/components/admin/ui/CheckboxField.svelte';
 	import SelectField from '#lib/components/admin/ui/SelectField.svelte';
 
@@ -43,6 +44,12 @@
 	<TextField label="URL" bind:value={page.slug} />
 
 	<CheckboxField label="Navigation" indepth="Vis i header-menuen" bind:value={page.nav} />
+
+	<TextareaField
+		label="Beskrivelse"
+		placeholder="Vises i søgeresultater og ved deling. Gerne 1-2 sætninger."
+		bind:value={page.description}
+	/>
 </div>
 
 <Subtitle>Indhold</Subtitle>
