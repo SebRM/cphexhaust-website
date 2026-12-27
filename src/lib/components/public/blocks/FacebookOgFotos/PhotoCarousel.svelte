@@ -101,7 +101,7 @@
 	@media only screen and (max-width: 900px) {
 		.carousel {
 			flex: 0;
-			width: 100vw;
+			width: 100%;
 			height: clamp(16rem, 60vw, 30rem);
 		}
 

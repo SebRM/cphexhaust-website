@@ -48,12 +48,10 @@
 
 <style lang="scss">
 	section {
-		width: 100vw;
+		width: 100%;
 		height: 37rem;
 		display: flex;
 		flex-flow: row nowrap;
-		position: relative;
-		left: calc(-50vw + 50%);
 	}
 
 	@media only screen and (max-width: 900px) {
