@@ -2,6 +2,8 @@
 	import type { PageMetadata } from '#lib/types/pages.js';
 	import type { Integrations } from '#lib/types/general.js';
 	import { onMount } from 'svelte';
+	import logoLong from '#lib/assets/logo-long.webp';
+	import logoSquare from '#lib/assets/logo-square.webp';
 
 	interface Props {
 		navigablePages: PageMetadata[];
@@ -53,7 +55,7 @@
 
 <header bind:this={headerElement}>
 	<a class="logo" href="/">
-		<img src={narrow ? '/logo-square.png' : '/logo-long.png'} alt="CPH Exhaust Trail logo" />
+		<img src={narrow ? logoSquare : logoLong} width={narrow ? 192 : 504} height="192" alt="CPH Exhaust Trail logo" />
 	</a>
 	<nav class={{ mobile, shown }}>
 		<ul>
@@ -151,6 +153,7 @@
 			margin-right: auto;
 			img {
 				height: 100%;
+				width: auto;
 			}
 		}
 

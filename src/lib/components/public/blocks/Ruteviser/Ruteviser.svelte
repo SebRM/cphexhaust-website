@@ -4,7 +4,7 @@
 	import Dropdown from '#lib/components/Dropdown.svelte';
 	import RichText from '#lib/components/public/large/RichText.svelte';
 
-	import Map from './Map.svelte';
+	import type Map from './Map.svelte';
 	import Chart from './Chart.svelte';
 
 	import { onMount } from 'svelte';
@@ -13,7 +13,7 @@
 	import type { RuteviserBlock } from '#lib/types/blocks.js';
 	import type { Course } from '#lib/types/courses.js';
 	import { getOrderedDocuments } from '#lib/functions/getOrderedDocuments.ts';
-	import { downloadCourse } from './helpers';
+	import { downloadCourse, getAspectRatio } from './helpers';
 	import type { MapLayer } from '#lib/types/maps.js';
 
 	let { block }: { block: RuteviserBlock } = $props();
@@ -22,36 +22,44 @@
 	let downloadTrigger: HTMLElement | undefined = $state();
 	let layerTrigger: HTMLElement | undefined = $state();
 
-	// Declare placeholders for the data to be retrieved and showed on the map
-	let courses: Course[] = $state([]);
-	let maps: MapLayer[] = $state([]);
-	let points: Feature<Point>[] = $state([]);
+	// The data to be retrieved and shown on the map. The map itself is loaded separately, because MapLibre is large.
+	// This way it doesn't delay the data or the rest of the page, and pages without a map don't download it.
+	let courses: Course[] = $state.raw([]);
+	let maps: MapLayer[] = $state.raw([]);
+	let points: Feature<Point>[] = $state.raw([]);
+	let MapComponent: typeof Map | undefined = $state.raw();
+	let status: 'loading' | 'ready' | 'failed' = $state('loading');
 
-	// Define and invoke function to get data for the component for the variables declared above
-	const loadData = async (courseIds: string[], mapLayerIds: string[], pointIds: string[]) => {
-		const [newCourses, newMaps, newPoints] = await Promise.all([
-			getOrderedDocuments<Course>('courses', undefined, courseIds, true),
-			getOrderedDocuments<MapLayer>('maps', undefined, mapLayerIds, true),
-			getOrderedDocuments<Feature<Point>>('points', undefined, pointIds, true)
-		]);
-
-		courses = newCourses;
-		maps = newMaps;
-		points = newPoints;
-
-		selectedCourse = 0;
-		selectedMap = 0;
-	};
-
-	// svelte-ignore state_referenced_locally
-	let dataPromise = $state(loadData(block.courseIds, block.mapLayerIds, block.pointIds));
-
+	// Effects only run in the browser, so nothing is fetched while rendering on the server.
 	$effect(() => {
-		const courseIds = block.courseIds;
-		const mapLayerIds = block.mapLayerIds;
-		const pointIds = block.pointIds;
+		let outdated = false;
+		status = 'loading';
 
-		dataPromise = loadData(courseIds, mapLayerIds, pointIds);
+		Promise.all([
+			getOrderedDocuments<Course>('courses', undefined, block.courseIds, true),
+			getOrderedDocuments<MapLayer>('maps', undefined, block.mapLayerIds, true),
+			getOrderedDocuments<Feature<Point>>('points', undefined, block.pointIds, true),
+			import('./Map.svelte')
+		])
+			.then(([newCourses, newMaps, newPoints, mapModule]) => {
+				if (outdated) return;
+
+				courses = newCourses;
+				maps = newMaps;
+				points = newPoints;
+				MapComponent = mapModule.default;
+				selectedCourse = 0;
+				selectedMap = 0;
+				status = 'ready';
+			})
+			.catch((error) => {
+				if (outdated) return;
+
+				console.error('Could not load the courses:', error);
+				status = 'failed';
+			});
+
+		return () => (outdated = true);
 	});
 
 	// Declare state for the index of the currently selected course and map layer.
@@ -90,9 +98,11 @@
 
 <div class="ruteviser">
 	<div class={['top-bar', { fullscreen }]}>
-		{#await dataPromise}
+		{#if status === 'loading'}
 			Henter ruter...
-		{:then}
+		{:else if status === 'failed'}
+			Ruterne kunne ikke hentes. Prøv at genindlæse siden.
+		{:else}
 			{#each courses as courseToDisplay, i (i)}
 				{#if i !== 0}
 					<Divider />
@@ -101,7 +111,7 @@
 					{courseToDisplay.name}
 				</Selector>
 			{/each}
-		{/await}
+		{/if}
 
 		<button class="download" bind:this={downloadTrigger}>
 			<span class="material-icons-round"> download </span>
@@ -129,8 +139,11 @@
 			<span class="material-icons-round"> {fullscreen ? 'fullscreen_exit' : 'fullscreen'} </span>
 		</button>
 	</div>
-	{#await dataPromise then _}
-		<Map
+	{#if status !== 'ready' || !MapComponent}
+		<!-- Takes up the same space as the map, so the page doesn't jump when it appears. -->
+		<div style:aspect-ratio={getAspectRatio(block.bounds)}></div>
+	{:else}
+		<MapComponent
 			displayTrack={JSON.parse(course.displayTrack ?? '')}
 			{points}
 			{selectedPoint}
@@ -180,7 +193,7 @@
 		</div>
 
 		<Chart dataTrack={JSON.parse(course.dataTrack ?? '{}')} bind:closestCoordinate={selectedPoint} />
-	{/await}
+	{/if}
 	<div class="bottom-bar">
 		{#if selectedPoint}
 			<span class="material-icons-round"> straighten </span>

@@ -1,6 +1,7 @@
 import type { Course } from '#lib/types/courses.js';
 import type { Feature, LineString, Position } from 'geojson';
 import { point, lineString, distance, along } from '@turf/turf'; // to calculate distances and interpolate points.
+import { roundDataPoint } from '#lib/functions/courses/roundDataPoint.ts';
 import { assertResponseOk } from '#lib/functions/assertResponseOk.ts';
 
 // Maximum distance between the points used to calculate total ascent. Small enough to include ditches and knolls.
@@ -83,9 +84,8 @@ const courseParser = async (displayTrack: Feature, log: (msg: string) => void) =
 			prevElevation = elevation;
 
 			// Data points are chosen by distance to space them evenly, which the chart relies on. The last point is always included.
-			// They are rounded to what is relevant for display (at most 6 cm), as they are downloaded by all visitors.
 			if (length >= nextDataPoint || i + j === coords.length - 1) {
-				newLine.coordinates.push([round(lng, 6), round(lat, 6), round(elevation, 2), round(length, 1)]);
+				newLine.coordinates.push(roundDataPoint([lng, lat, elevation, length]));
 				nextDataPoint = (Math.floor(length / M_PER_DATA_POINT) + 1) * M_PER_DATA_POINT;
 			}
 		}
@@ -127,5 +127,3 @@ const fetchElevations = async (points: Position[]) => {
 
 	return elevations;
 };
-
-const round = (value: number, decimals: number) => Number(value.toFixed(decimals));

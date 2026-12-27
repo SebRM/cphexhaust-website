@@ -1,3 +1,5 @@
+import { assertResponseOk } from '#lib/functions/assertResponseOk.ts';
+
 export const getOrderedDocuments = async <T>(
 	collection: string,
 	fields?: string[],
@@ -23,6 +25,7 @@ export const getOrderedDocuments = async <T>(
 	}
 
 	const response = await fetch(`/api/${collection}?${params}`);
+	await assertResponseOk(response);
 	const { data } = await response.json();
 
 	return data as T[];

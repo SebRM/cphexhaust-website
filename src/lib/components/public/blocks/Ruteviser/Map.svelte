@@ -22,7 +22,7 @@
 	let map: Map | undefined = $state();
 
 	// The aspect ratio to determine the size of the containing html element
-	let aspectRatio = $derived.by(() => getAspectRatio(bounds));
+	let aspectRatio = $derived(getAspectRatio(bounds));
 
 	let style: StyleSpecification = $derived({
 		version: 8,
@@ -120,9 +120,12 @@
 	});
 
 	// Whenever style specification (eg. course layer) changes, reset the style of the map to include changes.
+	// The map is created with the first style, and setting it again would make the map start over.
+	let appliedStyle: StyleSpecification | undefined;
 	$effect(() => {
-		if (map) {
+		if (map && style !== appliedStyle) {
 			map.setStyle(style);
+			appliedStyle = style;
 		}
 	});
 
@@ -156,9 +159,6 @@
 		}
 	});
 
-	// Bound to the element to set aspect ratio
-	let mapElement: HTMLElement | undefined = $state();
-
 	// Define icon images.
 	const imgs = {
 		Bakkespurt: '/point-icons/bs.png',
@@ -169,13 +169,12 @@
 		Mål: '/point-icons/m.png'
 	} as Record<string, string>;
 
-	onMount(async () => {
-		if (mapElement) mapElement.style.aspectRatio = await aspectRatio;
-
+	onMount(() => {
 		maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
 		// Initiate map with settings and layers.
-		map = new maplibregl.Map({
+		appliedStyle = style;
+		const newMap = new maplibregl.Map({
 			style,
 			container: 'map',
 			attributionControl: false,
@@ -184,25 +183,31 @@
 		});
 
 		// Disable touch rotation and pitch
-		map.touchZoomRotate.disableRotation();
-		map.touchPitch.disable();
+		newMap.touchZoomRotate.disableRotation();
+		newMap.touchPitch.disable();
 
 		// Set min zoom when map loads to avoid problem with zoom responsibility if zoomed the wrong way.
-		// Also loads icon images for the points.
-		map.on('load', async () => {
-			if (map) {
-				map.setMinZoom(map.getZoom());
-				for (const imgName in imgs) {
-					const response = await map.loadImage(imgs[imgName]);
-					map.addImage(imgName, response.data);
-				}
+		newMap.on('load', () => newMap.setMinZoom(newMap.getZoom()));
+
+		// Load all icon images for the points right away, and add them as soon as the style can receive them.
+		// A style that is rebuilt from scratch loses its images, so they are added every time a style has loaded.
+		const loadingImages = Object.entries(imgs).map(([name, url]) => ({ name, loading: newMap.loadImage(url) }));
+		newMap.on('style.load', () => {
+			for (const { name, loading } of loadingImages) {
+				loading
+					.then(({ data }) => {
+						if (!newMap.hasImage(name)) newMap.addImage(name, data);
+					})
+					.catch((error) => console.error(`Could not load the icon for ${name}:`, error));
 			}
 		});
+
+		map = newMap;
 	});
 </script>
 
 <!-- Maplibre adds the maplibregl-map class itself, but Svelte would remove it when fullscreen changes if it wasn't here. -->
-<div id="map" class={['maplibregl-map', { fullscreen }]} bind:this={mapElement}></div>
+<div id="map" class={['maplibregl-map', { fullscreen }]} style:aspect-ratio={aspectRatio}></div>
 
 <style lang="scss">
 	#map.fullscreen {

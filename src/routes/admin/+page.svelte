@@ -1,9 +1,11 @@
 <script lang="ts">
+	import logo from '#lib/assets/logo-long-large.webp';
+
 	let { form } = $props();
 </script>
 
 <div class="admin-logon-container">
-	<img src="/logo-long.png" alt="Copenhagen Exhaust Trail Logo" />
+	<img src={logo} width="960" height="365" alt="Copenhagen Exhaust Trail Logo" />
 	<span class="admin">admin</span>
 	<form method="POST">
 		<input type="password" name="password" id="pswd" placeholder="Adgangskode" />
@@ -24,6 +26,7 @@
 
 		img {
 			width: clamp(10rem, 50vw, 30rem);
+			height: auto;
 		}
 
 		span.admin {

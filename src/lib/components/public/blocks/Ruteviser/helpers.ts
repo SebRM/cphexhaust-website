@@ -11,12 +11,17 @@ export const downloadCourse = async (course: Course, fileType: 'GPX' | 'KML' | '
 	await download(fileMetadatas[fileType]);
 };
 
-// Function to get the aspect ratio of the map from its bounds
-export const getAspectRatio = async (bounds: [number, number, number, number]) => {
-	const [west, south, east, north] = bounds;
-	const { distance } = await import('@turf/turf');
-	const height = distance([west, south], [west, north]);
-	const width = distance([west, south], [east, south]);
+const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
 
-	return `${width} / ${height}`;
+// Function to get the aspect ratio of the map from its bounds. Undefined if a new block has no bounds yet.
+// Calculated here because Turf is a large download for visitors.
+export const getAspectRatio = (bounds: [number, number, number, number] | undefined) => {
+	if (!bounds) return undefined;
+	const [west, south, east, north] = bounds.map(toRadians);
+
+	// Great-circle distances along the southern and western edges, in Earth radii.
+	const width = 2 * Math.asin(Math.cos(south) * Math.sin((east - west) / 2));
+	const height = north - south;
+
+	return width / height;
 };

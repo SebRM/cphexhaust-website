@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import logo from '#lib/assets/logo-long.webp';
 	import MenuItem from './MenuItem.svelte';
 
 	async function logout() {
@@ -12,7 +13,7 @@
 </script>
 
 <menu>
-	<img src="/logo-long.png" alt="Copenhagen Exhaust Trail Logo" />
+	<img src={logo} width="504" height="192" alt="Copenhagen Exhaust Trail Logo" />
 	<span class="admin">admin</span>
 
 	<MenuItem href="/admin/generelt" icon="settings" name="Generelt" />
@@ -39,6 +40,7 @@
 
 		img {
 			width: 9rem;
+			height: auto;
 			margin: 0.5rem;
 			align-self: center;
 		}
