@@ -65,8 +65,10 @@
 						href={page.slug}
 						onclick={() => {
 							shown = false;
-						}}>{page.title}</a
+						}}
 					>
+						{page.title}
+					</a>
 				</li>
 			{/each}
 		</ul>
@@ -115,7 +117,7 @@
 				gap: clamp(1.2em, 1.8vw, 2.6rem);
 
 				li > a {
-					color: var(--text-color);
+					color: var(--heading-color);
 					font-size: 1.2rem;
 					text-decoration: none;
 					position: relative;
@@ -129,7 +131,7 @@
 				top: 4.4rem;
 				right: 0;
 				margin: 1px 0 0 0;
-				padding: 0.5rem;
+				padding: 0.5rem 0;
 				background-color: white;
 
 				&.shown {
@@ -139,10 +141,16 @@
 
 				ul {
 					flex-flow: column nowrap;
-					gap: 0.5rem;
+					gap: 0;
 
 					li {
 						text-align: right;
+
+						/* Padding instead of gap, so the whole row can be tapped */
+						> a {
+							display: block;
+							padding: 0.7rem 1.5rem;
+						}
 					}
 				}
 			}
@@ -176,7 +184,7 @@
 			margin-left: 0.7rem;
 			cursor: pointer;
 			span {
-				color: var(--text-color);
+				color: var(--heading-color);
 				font-size: 2.1rem;
 				transform: translate(0, 0.1rem);
 			}
