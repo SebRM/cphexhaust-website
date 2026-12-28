@@ -16,14 +16,20 @@
 		dialog.showModal();
 	});
 
+	// Releasing the mouse outside the popup after dragging something inside it also counts as a click on the dialog.
+	let pressedOutside = false;
+	const press = (event: PointerEvent) => {
+		pressedOutside = event.target === dialog;
+	};
+
 	const click = (event: MouseEvent) => {
-		if (event.target === dialog) {
+		if (event.target === dialog && pressedOutside) {
 			dialog.close();
 		}
 	};
 </script>
 
-<dialog bind:this={dialog} onclose={close} onclick={click}>
+<dialog bind:this={dialog} onclose={close} onpointerdown={press} onclick={click}>
 	<div class="popup">
 		<div class="popup-content">
 			{@render children()}

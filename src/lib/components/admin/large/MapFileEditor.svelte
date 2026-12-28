@@ -34,7 +34,6 @@
 	let opened: OpenedMapFile | undefined = $state.raw();
 	let symbols: (SymbolSummary & { included: boolean })[] = $state([]);
 	let area: Bounds | undefined = $state();
-	let areaVersion = $state(0); // The field only shows a new value when it is created again.
 
 	// The file that was drawn, until it has been uploaded.
 	let localTiles: { address: string; tiles: string } | undefined = $state.raw();
@@ -59,11 +58,6 @@
 	// Course overprint, layout and other things that are not part of the map itself have these numbers in the
 	// international standards for orienteering maps.
 	const isPartOfMap = ({ code }: SymbolSummary) => !(parseFloat(code) >= 700);
-
-	const setArea = (bounds: Bounds | undefined) => {
-		area = bounds;
-		areaVersion++;
-	};
 
 	const run = async (newStatus: typeof status, action: () => Promise<void>) => {
 		status = newStatus;
@@ -90,11 +84,14 @@
 
 			// The same area as before is most likely wanted when the map is replaced by a newer version.
 			const previous = $state.snapshot(map.source.bounds);
-			setArea(isValidBounds(previous) ? previous : await opened.getBounds(excludedSymbols));
+			area = isValidBounds(previous) ? previous : await opened.getBounds(excludedSymbols);
 		});
 	};
 
-	const useWholeMap = () => run('opening', async () => setArea(await opened?.getBounds(excludedSymbols)));
+	const useWholeMap = () =>
+		run('opening', async () => {
+			area = await opened?.getBounds(excludedSymbols);
+		});
 
 	const draw = () =>
 		run('drawing', async () => {
@@ -167,9 +164,7 @@
 	</div>
 
 	<div class="area">
-		{#key areaVersion}
-			<BoundsField label="Område" bind:bounds={area} />
-		{/key}
+		<BoundsField label="Område" bind:bounds={area} />
 		<Button
 			buttonColor="var(--theme-contrast)"
 			textColor="var(--theme-contrast)"
@@ -185,7 +180,7 @@
 		{:else if tileCount > MAX_TILES}
 			Området er for stort. Vælg et mindre område.
 		{:else}
-			Vest, syd, øst og nord i decimalgrader. Kortet bliver til {tileCount.toLocaleString('da-DK')} tiles.
+			Kortet bliver til {tileCount.toLocaleString('da-DK')} tiles.
 		{/if}
 	</p>
 
