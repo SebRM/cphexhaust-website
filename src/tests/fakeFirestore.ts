@@ -1,3 +1,5 @@
+import { FieldValue } from 'firebase-admin/firestore';
+
 // A minimal in-memory version of the parts of Firestore used by the tested code in src/lib/server.
 
 type Data = Record<string, any>;
@@ -11,6 +13,28 @@ const getCollection = (name: string) => {
 	if (!collections.has(name)) collections.set(name, new Map());
 	return collections.get(name)!;
 };
+
+// Like in Firestore, fields that are not mentioned are kept, and the document must exist.
+const update = (name: string, id: string, changes: Data) => {
+	const data = getCollection(name).get(id);
+	if (!data) throw new Error(`No document to update: ${name}/${id}`);
+
+	for (const [field, value] of Object.entries(changes)) {
+		if (!(value instanceof FieldValue)) {
+			data[field] = structuredClone(value);
+			continue;
+		}
+		// The transforms have no public way to read what they do.
+		const { methodName, elements } = value as unknown as { methodName: string; elements: unknown[] };
+		const others = (data[field] ?? []).filter((element: unknown) => !elements.includes(element));
+		if (methodName === 'FieldValue.arrayRemove') data[field] = others;
+		else if (methodName === 'FieldValue.arrayUnion') {
+			data[field] = [...new Set([...(data[field] ?? []), ...elements])];
+		} else throw new Error(`${methodName} is not supported by the fake Firestore`);
+	}
+};
+
+type Reference = { collection: string; id: string };
 
 const snapshot = ({ id, data }: Entry) => ({ id, exists: true, data: () => structuredClone(data) });
 
@@ -56,7 +80,10 @@ export const db = {
 	collection: (name: string) => ({
 		...query(name),
 
-		doc: (id: string) => ({
+		doc: (id = `new-${nextId++}`) => ({
+			id,
+			collection: name,
+
 			get: async () => {
 				const data = getCollection(name).get(id);
 				return data ? snapshot({ id, data }) : { id, exists: false, data: () => undefined };
@@ -65,6 +92,8 @@ export const db = {
 			set: async (data: Data) => {
 				getCollection(name).set(id, structuredClone(data));
 			},
+
+			update: async (data: Data) => update(name, id, data),
 
 			delete: async () => {
 				getCollection(name).delete(id);
@@ -77,7 +106,28 @@ export const db = {
 			getCollection(name).set(id, structuredClone(data));
 			return { id };
 		}
-	})
+	}),
+
+	batch: () => {
+		const writes: (() => void)[] = [];
+		return {
+			set: ({ collection, id }: Reference, data: Data) =>
+				writes.push(() => getCollection(collection).set(id, structuredClone(data))),
+			update: ({ collection, id }: Reference, data: Data) => writes.push(() => update(collection, id, data)),
+			delete: ({ collection, id }: Reference) => writes.push(() => getCollection(collection).delete(id)),
+			// Nothing is changed if one of the writes fails.
+			commit: async () => {
+				const before = structuredClone(collections);
+				try {
+					for (const write of writes) write();
+				} catch (error) {
+					collections.clear();
+					for (const [name, documents] of before) collections.set(name, documents);
+					throw error;
+				}
+			}
+		};
+	}
 };
 
 export const seed = (name: string, documents: Record<string, Data>) => {

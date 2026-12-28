@@ -29,6 +29,9 @@ export const queueUpload = (file: File, path: string): FileMetadata => {
 // Whether the file at the given address has been chosen by the user, but not uploaded yet.
 export const isUploadPending = (address: string) => pendingUploads.has(address);
 
+// Returns a file that has been chosen by the user, but not uploaded yet.
+export const getPendingUpload = (address: string) => pendingUploads.get(address);
+
 // Discards all pending uploads. Used when the user leaves an edit page.
 export const clearPendingUploads = () => pendingUploads.clear();
 

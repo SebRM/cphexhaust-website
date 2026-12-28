@@ -2,6 +2,7 @@
 	import Button from '#lib/components/admin/ui/Button.svelte';
 	import ListHeader from './ListHeader.svelte';
 	import ListItem from './ListItem.svelte';
+	import { findVisibleNeighbour } from '#lib/functions/findVisibleNeighbour.ts';
 	import { getNestedProperty } from '#lib/functions/getNestedProperty.ts';
 	import type { ListItemBase, NestedKeyOf } from '#lib/types/NestedKeyOf.js';
 
@@ -18,6 +19,12 @@
 		prepareDuplicate?: (copy: T & ListItemBase) => T & ListItemBase;
 		createListItem?: () => Promise<{ id: string; order: number }>;
 		editListItem: (index: number) => Promise<void>;
+		// Used instead of adding an empty item, when the user has to choose something first.
+		openCreate?: () => void;
+		// Decides whether an item is deleted, eg. by asking the user.
+		confirmDeletion?: (item: T & ListItemBase) => boolean;
+		canDuplicate?: boolean;
+		isVisible?: (item: T & ListItemBase) => boolean;
 	}
 
 	let {
@@ -30,16 +37,18 @@
 		duplicateListItem,
 		prepareDuplicate = (copy) => copy,
 		createListItem,
-		editListItem
+		editListItem,
+		openCreate,
+		confirmDeletion = () => confirm('Er du sikker på, du vil slette denne indgang?'),
+		canDuplicate = true,
+		isVisible = () => true
 	}: Props<T> = $props();
 
 	const deleteItem = async (index: number) => {
-		const confirmDelete = confirm('Er du sikker på, du vil slette denne indgang?');
-
-		if (!confirmDelete) return;
-
 		// Get the item
 		const item = listItems[index];
+
+		if (!confirmDeletion(item)) return;
 
 		listItems.splice(index, 1); // Removes element at index i in listItems
 
@@ -57,10 +66,8 @@
 	};
 
 	const reorderItem = async (index: number, dir: 'up' | 'down') => {
-		const newIndex = dir === 'up' ? index - 1 : index + 1;
-
-		// Don't move outside the array
-		if (newIndex < 0 || newIndex >= listItems.length) return;
+		const newIndex = findVisibleNeighbour(listItems, index, dir, isVisible);
+		if (newIndex === -1) return;
 
 		const item = listItems[index];
 		const swappedItem = listItems[newIndex];
@@ -156,26 +163,28 @@
 	<div class="list-grid" style={`--column-count: ${headings.length}; --narrow-column-count: ${narrowColumns}`}>
 		<ListHeader {headings} {narrowColumns} />
 
-		{#if listItems.length === 0}
+		{#if !listItems.some(isVisible)}
 			<div class="empty">
 				<span>Listen er tom</span>
 			</div>
 		{/if}
 
 		{#each listItems as listItem, i}
-			<ListItem
-				{narrowColumns}
-				displayValues={displayKeys.map((key) => getNestedProperty(key, listItem))}
-				editAction={() => editListItem(i)}
-				reorderAction={(dir) => reorderItem(i, dir)}
-				deleteAction={() => deleteItem(i)}
-				duplicateAction={() => duplicateItem(i)}
-			/>
+			{#if isVisible(listItem)}
+				<ListItem
+					{narrowColumns}
+					displayValues={displayKeys.map((key) => getNestedProperty(key, listItem))}
+					editAction={() => editListItem(i)}
+					reorderAction={(dir) => reorderItem(i, dir)}
+					deleteAction={() => deleteItem(i)}
+					duplicateAction={canDuplicate ? () => duplicateItem(i) : undefined}
+				/>
+			{/if}
 		{/each}
 	</div>
 
 	<div class="bottom-bar">
-		<Button onclick={createItem} buttonColor="var(--theme-contrast)" textColor="var(--theme-contrast)">
+		<Button onclick={openCreate ?? createItem} buttonColor="var(--theme-contrast)" textColor="var(--theme-contrast)">
 			<span class="material-icons-round">add</span> Tilføj
 		</Button>
 	</div>

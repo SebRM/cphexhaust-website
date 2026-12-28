@@ -1,76 +1,49 @@
 <script lang="ts">
 	import type { RuteviserBlock } from '#lib/types/blocks.js';
-	import type { Course } from '#lib/types/courses.js';
-	import type { MapLayer } from '#lib/types/maps.js';
-	import type { Point } from '#lib/types/points.js';
+	import type { Edition } from '#lib/types/editions.js';
 
-	import { goto } from '$app/navigation';
-
-	import BoundsField from '#lib/components/admin/ui/BoundsField.svelte';
-	import DocumentReferenceList from '#lib/components/admin/large/DocumentReferenceList.svelte';
-	import type { NestedKeyOf } from '#lib/types/NestedKeyOf.js';
+	import { onMount } from 'svelte';
+	import MultiSelectField from '#lib/components/admin/ui/MultiSelectField.svelte';
+	import { getEditionOptions } from '#lib/functions/editions.ts';
+	import { getOrderedDocuments } from '#lib/functions/getOrderedDocuments.ts';
 
 	let { block = $bindable() }: { block: RuteviserBlock } = $props();
 
-	if (!block.courseIds) block.courseIds = [];
-	if (!block.mapLayerIds) block.mapLayerIds = [];
-	if (!block.pointIds) block.pointIds = [];
+	let editions: Edition[] = $state.raw([]);
+	let status: 'loading' | 'ready' | 'failed' = $state('loading');
+
+	onMount(async () => {
+		try {
+			editions = await getOrderedDocuments<Edition>('editions', ['name']);
+			status = 'ready';
+		} catch (error) {
+			console.error('Could not load the editions:', error);
+			status = 'failed';
+		}
+	});
 </script>
 
-<BoundsField label="Bounds" bind:bounds={block.bounds} />
+{#if status === 'ready'}
+	<MultiSelectField
+		label="Vis udgaver"
+		options={getEditionOptions(editions)}
+		bind:values={block.visibleEditionIds}
+		emptyText="Ingen"
+	/>
+{:else if status === 'loading'}
+	<p>Henter udgaver...</p>
+{:else}
+	<p role="alert">Udgaverne kunne ikke hentes. Genindlæs siden for at prøve igen.</p>
+{/if}
 
-<div class="spacing-2"></div>
-
-<DocumentReferenceList
-	bind:ids={block.courseIds}
-	collection="courses"
-	fields={['name', 'year', 'distance', 'elevation']}
-	headings={['Navn', 'År', 'Længde', 'Stigning']}
-	narrowColumns={2}
-	displayKeys={['name', 'year', 'distance', 'elevation'] as NestedKeyOf<Course>[]}
-	label="Ruter"
-	loadingText="Henter tilgængelige ruter..."
-	popupLabel="Vælg rute"
-	optionLabel={(course: Course) => `${course.name} (${course.year})`}
-	editDocument={(course: Course) => goto(`../ruter/${course.id}`)}
-/>
-
-<div class="spacing-2"></div>
-
-<DocumentReferenceList
-	bind:ids={block.pointIds}
-	collection="points"
-	fields={[]}
-	headings={['Navn', 'Type']}
-	displayKeys={['properties.name', 'properties.type'] as NestedKeyOf<Point>[]}
-	label="Punkter"
-	loadingText="Henter tilgængelige punkter..."
-	popupLabel="Vælg punkt"
-	optionLabel={(point: Point) => point.properties.name}
-	editDocument={(point: Point) => goto(`../ruter/punkter/${point.id}`)}
-/>
-
-<div class="spacing-2"></div>
-
-<DocumentReferenceList
-	bind:ids={block.mapLayerIds}
-	collection="maps"
-	fields={['name', 'source']}
-	headings={['Navn', 'Tiles']}
-	displayKeys={['name', 'source.tiles.0'] as NestedKeyOf<MapLayer>[]}
-	label="Kort"
-	loadingText="Henter tilgængelige kort..."
-	popupLabel="Vælg kort"
-	optionLabel={(map: MapLayer) => map.name}
-	editDocument={(map) => goto(`../ruter/kort/${map.id}`)}
-/>
-
-<div class="spacing-2"></div>
-
-<p>Hvis punkter eller kort er tomme, vises alle tilgængelige punkter eller kort.</p>
+<p>
+	Besøgende kan vælge mellem de udgaver, der er valgt her og har beregnede ruter. Den aktive udgave vises først, eller
+	ellers den nyeste. Udgaver og deres område redigeres under <a href="/admin/generelt">Generelt</a>.
+</p>
 
 <style lang="scss">
-	.spacing-2 {
-		height: 2rem;
+	p {
+		margin-top: 1rem;
+		max-width: 40rem;
 	}
 </style>

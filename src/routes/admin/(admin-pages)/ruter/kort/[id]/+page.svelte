@@ -1,9 +1,11 @@
 <script lang="ts">
 	import type { PageServerData } from './$types';
 
+	import { getEditionOptions } from '#lib/functions/editions.ts';
 	import { saveData } from '#lib/functions/saveData.ts';
 	import { createEditSession } from '#lib/functions/createEditSession.svelte.ts';
 	import EditPageTopBar from '#lib/components/admin/large/EditPageTopBar.svelte';
+	import MultiSelectField from '#lib/components/admin/ui/MultiSelectField.svelte';
 	import TextField from '#lib/components/admin/ui/TextField.svelte';
 	import NumberField from '#lib/components/admin/ui/NumberField.svelte';
 	import Subtitle from '#lib/components/admin/ui/Subtitle.svelte';
@@ -15,7 +17,7 @@
 
 	const edit = createEditSession(
 		// svelte-ignore state_referenced_locally
-		data,
+		{ id: data.id, map: data.map },
 		async (d) => {
 			await saveData(`/admin/api/maps/${d.id}`, $state.snapshot(d.map));
 		}
@@ -29,7 +31,12 @@
 
 <div class="fields">
 	<TextField label="Navn" bind:value={map.name} />
-	<TextField label="Navn som vises" bind:value={map.displayName} placeholder={map.name} />
+	<MultiSelectField
+		label="Udgaver"
+		options={getEditionOptions(data.editions)}
+		bind:values={map.editionIds}
+		emptyText="Vises ikke"
+	/>
 </div>
 
 <div class="spacing-2"></div>

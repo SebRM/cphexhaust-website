@@ -14,7 +14,7 @@
 	let { navigablePages, date, integrations }: Props = $props();
 
 	// svelte-ignore state_referenced_locally
-	const year = new Date(date).getFullYear();
+	const year = date ? new Date(date).getFullYear() : '';
 
 	let headerElement: HTMLElement | undefined = $state();
 	let minHeaderWidth: number;
@@ -79,9 +79,12 @@
 	<a class="link-icon" href={'https://www.instagram.com/' + integrations.instagram}>
 		<img src="/ig-icon.svg" title="Instagram" alt="Instagram logo icon" />
 	</a>
-	<a class="link-icon" href={'https://www.sportstiming.dk/event/' + integrations.sportstiming}>
-		<img src="/st-icon.png" title={'Sportstiming ' + year} alt="Sportstiming logo icon" />
-	</a>
+	<!-- The active edition has no event until registration opens. -->
+	{#if integrations.sportstiming}
+		<a class="link-icon" href={'https://www.sportstiming.dk/event/' + integrations.sportstiming}>
+			<img src="/st-icon.png" title={`Sportstiming ${year}`.trim()} alt="Sportstiming logo icon" />
+		</a>
+	{/if}
 
 	{#if mobile}
 		<button onclick={() => (shown = !shown)} class="menubutton">

@@ -8,10 +8,6 @@ test.each([[[12.478, 55.799, 12.527, 55.811]], [[-70, -34, -69, -33]]] as [[numb
 		const [west, south, east, north] = bounds;
 		const expected = distance([west, south], [east, south]) / distance([west, south], [west, north]);
 
-		expect(getAspectRatio(bounds)! / expected).toBeCloseTo(1, 6);
+		expect(getAspectRatio(bounds) / expected).toBeCloseTo(1, 6);
 	}
 );
-
-test('has no aspect ratio without bounds', () => {
-	expect(getAspectRatio(undefined)).toBeUndefined();
-});

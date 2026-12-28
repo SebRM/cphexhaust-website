@@ -10,9 +10,10 @@
 		file?: FileMetadata;
 		path?: string;
 		accept?: string;
+		canChange?: boolean; // Whether the file can be chosen and deleted here, or only opened and renamed
 	}
 
-	let { label, file: fileMetadata = $bindable(), path, accept }: Props = $props();
+	let { label, file: fileMetadata = $bindable(), path, accept, canChange = true }: Props = $props();
 
 	const id = $props.id();
 
@@ -57,14 +58,27 @@
 	<input type="file" hidden bind:this={input} onchange={handleChange} accept={accept ?? ''} />
 
 	<!-- Without aria-labelledby, screen readers would only read the label and not the filename. -->
-	<button {id} onclick={handleClick} class="file-field" aria-labelledby={label ? `${id}-label ${id}` : undefined}>
+	<button
+		{id}
+		onclick={handleClick}
+		class="file-field"
+		disabled={!canChange && !fileMetadata?.address}
+		aria-labelledby={label ? `${id}-label ${id}` : undefined}
+	>
 		<span class="material-icons-round">attach_file</span>
-		<span class="filename">{fileMetadata?.address ? fileMetadata.filename : 'Vælg fil...'}</span>
+		<span class="filename">
+			{fileMetadata?.address ? fileMetadata.filename : canChange ? 'Vælg fil...' : 'Ingen fil'}
+		</span>
 	</button>
 </div>
 
 {#if showPopup && fileMetadata?.address}
-	<FilePopup bind:file={fileMetadata} replace={chooseFile} {remove} close={() => (showPopup = false)} />
+	<FilePopup
+		bind:file={fileMetadata}
+		replace={canChange ? chooseFile : undefined}
+		remove={canChange ? remove : undefined}
+		close={() => (showPopup = false)}
+	/>
 {/if}
 
 <style lang="scss">
@@ -88,6 +102,11 @@
 			display: flex;
 			justify-content: left;
 			align-items: center;
+
+			&:disabled {
+				color: gray;
+				cursor: default;
+			}
 
 			&:active,
 			&:focus {

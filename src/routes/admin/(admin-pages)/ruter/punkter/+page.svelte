@@ -14,7 +14,8 @@
 
 <OrderedCollectionList
 	bind:listItems
-	headings={['Navn', 'Type']}
-	displayKeys={['properties.name', 'properties.type']}
+	editions={data.editions}
+	headings={['Navn', 'Type', 'Udgaver']}
+	displayKeys={['properties.name', 'properties.type', 'editionsText']}
 	collection="points"
 />

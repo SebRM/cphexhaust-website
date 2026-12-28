@@ -4,7 +4,7 @@
 		narrowColumns: number;
 		reorderAction: (dir: 'up' | 'down') => void;
 		editAction: () => void;
-		duplicateAction: () => void;
+		duplicateAction?: () => void;
 		deleteAction: () => void;
 	}
 
@@ -40,7 +40,9 @@
 			<span class="material-icons-round">arrow_downward</span>
 		</button>
 		<button title="Redigér" onclick={editAction} id={randomId}><span class="material-icons-round">edit</span></button>
-		<button title="Duplikér" onclick={duplicateAction}><span class="material-icons-round">content_copy</span></button>
+		{#if duplicateAction}
+			<button title="Duplikér" onclick={duplicateAction}><span class="material-icons-round">content_copy</span></button>
+		{/if}
 		<button title="Slet" onclick={deleteAction} class="delete"><span class="material-icons-round">delete</span></button>
 	</div>
 </div>

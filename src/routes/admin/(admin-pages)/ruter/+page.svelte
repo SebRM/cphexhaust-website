@@ -14,8 +14,9 @@
 
 <OrderedCollectionList
 	bind:listItems
-	headings={['Navn', 'År', 'Distance', 'Stigning', 'Aktiv?']}
+	editions={data.editions}
+	headings={['Navn', 'Udgaver', 'Distance', 'Stigning']}
 	narrowColumns={2}
-	displayKeys={['name', 'year', 'distance', 'elevation', 'active']}
+	displayKeys={['name', 'editionsText', 'distance', 'elevation']}
 	collection="courses"
 />

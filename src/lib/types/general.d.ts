@@ -7,8 +7,9 @@ export interface OrderedDocument {
 }
 
 export interface General {
-	date: string; // String date in yyyy-mm-dd format (Date strings format)
-	startTime: string; // String time in 24h HH:mm or HH:mm:ss format.
+	activeEditionId?: string; // The edition whose date and event ID are shown on the website
+	date?: string; // From before it was moved to the editions, like startTime
+	startTime?: string;
 	integrations: Integrations;
 	footer: Footer;
 	sponsors: Sponsor[];
@@ -34,5 +35,5 @@ export interface Sponsor extends OrderedDocument {
 export interface Integrations {
 	facebook: string;
 	instagram: string;
-	sportstiming: string;
+	sportstiming?: string; // From before it was moved to the editions. Visitors get it from the active edition.
 }

@@ -1,46 +1,38 @@
 import courseParser from '#lib/functions/courses/courseParser.ts';
-import { uploadFile } from '#lib/functions/fileUpload.ts';
-import { toGeojsonFeatureCollection } from '#lib/functions/courses/toGeojsonFeatureCollection.ts';
+import { queueUpload } from '#lib/functions/fileUpload.ts';
+import { readCourseFile, readStoredCourseFile } from '#lib/functions/courses/readCourseFile.ts';
 import { toFile } from '#lib/functions/courses/toFile.ts';
 
-import type { Feature, FeatureCollection } from 'geojson'; // GeoJson types.
+import type { Feature } from 'geojson'; // GeoJson types.
 import type { Course } from '#lib/types/courses.js';
 
-// Entry point function for generating and calculating data from an uploaded course file.
-// Takes a course object and returns a new course object with the calculated data.
-const courseCalculator = async (course: Course, log: (msg: string) => void) => {
-	// Check if GPX and/or KML files exist and convert (preferably KML) to GeoJson.
+// Generates files and calculates data from a chosen GPX or KML file, or from the stored one if none is given.
+// Returns a new course object. Nothing is uploaded or saved before the user saves, and the given course isn't changed.
+const courseCalculator = async (course: Course, log: (msg: string) => void, chosenFile?: File): Promise<Course> => {
 	// A file which has not been uploaded can be undefined, an empty object or have an empty address.
-	let geojson: FeatureCollection;
-	if (!course.kml?.address && !course.gpx?.address)
-		throw Error('Ruten er gemt med hverken en KML- eller GPX-fil. Upload en fil og prøv igen.');
-	else if (!course.kml?.address) geojson = await toGeojsonFeatureCollection(course.gpx);
-	else geojson = await toGeojsonFeatureCollection(course.kml);
-	log('GeoJson genereret. GPX eller KML filer, som ikke findes, genereres og uploades nu...');
+	const storedFile = [course.kml, course.gpx].find((file) => file?.address);
+	if (!chosenFile && !storedFile) throw new Error('Ruten har ingen fil. Vælg en GPX- eller KML-fil, og prøv igen.');
 
-	// Check if any of the two are missing and convert geojson back to KML/GPX, then upload.
-	if (!course.kml?.address) {
-		const { metadata, file } = await toFile('kml', geojson, course.name);
-		await uploadFile(metadata.address, file);
-		course.kml = metadata;
-		log('KML-fil genereret og uploadet.');
-	}
-	if (!course.gpx?.address) {
-		const { metadata, file } = await toFile('gpx', geojson, course.name);
-		await uploadFile(metadata.address, file);
-		course.gpx = metadata;
-		log('GPX-fil genereret og uploadet.');
-	}
+	const geojson = chosenFile ? await readCourseFile(chosenFile) : await readStoredCourseFile(storedFile!);
+	log(`${chosenFile?.name ?? storedFile!.filename} er indlæst.`);
 
 	// Check that there is only one geometry in the file.
 	const nFeatures = geojson.features.length;
-	if (nFeatures !== 1) {
-		throw new Error(`Den uploaded fil skal indeholde præcis én feature. Den indeholder ${nFeatures}`);
-	}
+	if (nFeatures !== 1) throw new Error(`Filen skal indeholde præcis én feature. Den indeholder ${nFeatures}`);
 
-	const newCourse = await courseParser(geojson.features[0] as Feature, log);
+	const calculated = await courseParser(geojson.features[0] as Feature, log);
 
-	return { ...course, ...newCourse };
+	// A chosen file replaces both of the old ones. Otherwise only a missing one is generated.
+	const getFile = async (format: 'gpx' | 'kml') => {
+		if (chosenFile?.name.toLowerCase().endsWith(`.${format}`)) return queueUpload(chosenFile, 'uploads/courses/');
+		if (!chosenFile && course[format]?.address) return course[format];
+
+		const file = await toFile(format, geojson, course.name);
+		log(`${format.toUpperCase()}-fil genereret.`);
+		return queueUpload(file, 'generated/courses/');
+	};
+
+	return { ...course, ...calculated, gpx: await getFile('gpx'), kml: await getFile('kml') };
 };
 
 export default courseCalculator;

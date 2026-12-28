@@ -14,7 +14,8 @@
 
 <OrderedCollectionList
 	bind:listItems
-	headings={['Navn', 'Kortfil', 'Adresse for tiles']}
-	displayKeys={['name', 'tileFile.filename', 'source.tiles.0']}
+	editions={data.editions}
+	headings={['Navn', 'Udgaver', 'Kortfil', 'Adresse for tiles']}
+	displayKeys={['name', 'editionsText', 'tileFile.filename', 'source.tiles.0']}
 	collection="maps"
 />

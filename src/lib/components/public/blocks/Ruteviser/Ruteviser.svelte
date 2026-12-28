@@ -6,12 +6,13 @@
 	import type Map from './Map.svelte';
 	import Chart from './Chart.svelte';
 
-	import type { Feature, Point } from 'geojson';
+	import { onMount } from 'svelte';
 	import type { RuteviserBlock } from '#lib/types/blocks.js';
 	import type { Course } from '#lib/types/courses.js';
-	import { getOrderedDocuments } from '#lib/functions/getOrderedDocuments.ts';
-	import { downloadCourse, getAspectRatio } from './helpers.ts';
-	import type { MapLayer } from '#lib/types/maps.js';
+	import type { RuteviserData } from '#lib/types/ruteviser.js';
+	import { assertResponseOk } from '#lib/functions/assertResponseOk.ts';
+	import { downloadCourse, getAspectRatio, USUAL_BOUNDS } from './helpers.ts';
+	import { getLegend, pointIcons } from '#lib/objects/pointIcons.ts';
 	import { getMapSource } from '#lib/functions/maps/getMapSource.ts';
 
 	let { block }: { block: RuteviserBlock } = $props();
@@ -22,48 +23,62 @@
 
 	// The data to be retrieved and shown on the map. The map itself is loaded separately, because MapLibre is large.
 	// This way it doesn't delay the data or the rest of the page, and pages without a map don't download it.
-	let courses: Course[] = $state.raw([]);
-	let maps: MapLayer[] = $state.raw([]);
-	let points: Feature<Point>[] = $state.raw([]);
+	let data: RuteviserData = $state.raw({ editions: [], courses: [], maps: [], points: [] });
+	let { courses, maps, points } = $derived(data);
+	let bounds = $derived(data.bounds ?? USUAL_BOUNDS);
 	let MapComponent: typeof Map | undefined = $state.raw();
-	let status: 'loading' | 'ready' | 'failed' = $state('loading');
-
-	// Effects only run in the browser, so nothing is fetched while rendering on the server.
-	$effect(() => {
-		let outdated = false;
-		status = 'loading';
-
-		Promise.all([
-			getOrderedDocuments<Course>('courses', undefined, block.courseIds, true),
-			getOrderedDocuments<MapLayer>('maps', undefined, block.mapLayerIds, true),
-			getOrderedDocuments<Feature<Point>>('points', undefined, block.pointIds, true),
-			import('./Map.svelte')
-		])
-			.then(([newCourses, newMaps, newPoints, mapModule]) => {
-				if (outdated) return;
-
-				courses = newCourses;
-				maps = newMaps;
-				points = newPoints;
-				MapComponent = mapModule.default;
-				selectedCourse = 0;
-				selectedMap = 0;
-				status = 'ready';
-			})
-			.catch((error) => {
-				if (outdated) return;
-
-				console.error('Could not load the courses:', error);
-				status = 'failed';
-			});
-
-		return () => (outdated = true);
-	});
+	let status: 'loading' | 'ready' | 'empty' | 'failed' = $state('loading');
 
 	// Declare state for the index of the currently selected course and map layer.
 	let selectedMap: number = $state(0);
 	let selectedCourse: number = $state(0);
 	let course: Course = $derived(courses[selectedCourse]);
+
+	const fetchData = async (edition?: string): Promise<RuteviserData> => {
+		const params = new URLSearchParams((block.visibleEditionIds ?? []).map((id) => ['show', id]));
+		if (edition) params.set('edition', edition);
+		const response = await fetch(`/api/ruteviser?${params}`);
+		await assertResponseOk(response);
+		return response.json();
+	};
+
+	// Nothing is fetched while rendering on the server.
+	onMount(async () => {
+		try {
+			const [newData, mapModule] = await Promise.all([fetchData(), import('./Map.svelte')]);
+			data = newData;
+			MapComponent = mapModule.default;
+			status = courses.length && maps.length ? 'ready' : 'empty';
+		} catch (error) {
+			console.error('Could not load the courses:', error);
+			status = 'failed';
+		}
+	});
+
+	// Counts the changes of edition, so a slow response can't replace a newer one.
+	let editionChanges = 0;
+
+	const selectEdition = async (select: HTMLSelectElement) => {
+		const change = ++editionChanges;
+		try {
+			const newData = await fetchData(select.value);
+			if (change !== editionChanges) return;
+			if (!newData.courses.length || !newData.maps.length) throw new Error('The edition has no courses or maps');
+
+			// Keep showing the same distance and map if they exist in the other edition.
+			const newCourse = newData.courses.findIndex(({ name }) => name === course.name);
+			const newMap = newData.maps.findIndex(({ id }) => id === maps[selectedMap].id);
+			selectedPoint = undefined;
+			data = newData;
+			selectedCourse = Math.max(newCourse, 0);
+			selectedMap = Math.max(newMap, 0);
+		} catch (error) {
+			if (change !== editionChanges) return;
+			console.error('Could not load the courses:', error);
+			select.value = data.edition!;
+			alert('Ruterne kunne ikke hentes. Prøv igen senere.');
+		}
+	};
 
 	// Define boolean state for wheter more info is shown and wheter fullscreen mode is enabled.
 	let moreInfoVisible = $state(false);
@@ -82,6 +97,8 @@
 			Henter ruter...
 		{:else if status === 'failed'}
 			Ruterne kunne ikke hentes. Prøv at genindlæse siden.
+		{:else if status === 'empty'}
+			Der er ingen ruter endnu.
 		{:else}
 			<SegmentedControl label="Vælg rute" options={courses.map(({ name }) => name)} bind:selected={selectedCourse} />
 		{/if}
@@ -105,7 +122,7 @@
 		</button>
 		<Dropdown trigger={layerTrigger}>
 			{#each maps as map, i (i)}
-				<button onclick={() => (selectedMap = i)} class="d-opts">{map.displayName || map.name}</button>
+				<button onclick={() => (selectedMap = i)} class="d-opts">{map.name}</button>
 			{/each}
 		</Dropdown>
 		<button title={fullscreen ? 'Luk fuld skærm' : 'Fuld skærm'} onclick={() => (fullscreen = !fullscreen)}>
@@ -114,16 +131,19 @@
 	</div>
 	{#if status !== 'ready' || !MapComponent}
 		<!-- Takes up the same space as the map, so the page doesn't jump when it appears. -->
-		<div style:aspect-ratio={getAspectRatio(block.bounds)}></div>
+		<div style:aspect-ratio={getAspectRatio(bounds)}></div>
 	{:else}
-		<MapComponent
-			displayTrack={JSON.parse(course.displayTrack ?? '')}
-			{points}
-			{selectedPoint}
-			mapSource={getMapSource(maps[selectedMap])}
-			bounds={block.bounds}
-			{fullscreen}
-		/>
+		<!-- The area can't be changed on an existing map, so another one is created if the edition has a different area. -->
+		{#key bounds.join()}
+			<MapComponent
+				displayTrack={JSON.parse(course.displayTrack ?? '')}
+				{points}
+				{selectedPoint}
+				mapSource={getMapSource(maps[selectedMap])}
+				{bounds}
+				{fullscreen}
+			/>
+		{/key}
 
 		<div class="info-bar">
 			<div class={['stats', { replaceable: selectedPoint }]}>
@@ -145,6 +165,19 @@
 						<span class="material-icons-round">close</span>
 					</button>
 				</div>
+			{/if}
+			{#if data.editions.length > 1}
+				<select
+					class={{ replaceable: selectedPoint }}
+					aria-label="Vælg udgave"
+					title="Vælg udgave"
+					value={data.edition}
+					onchange={({ currentTarget }) => selectEdition(currentTarget)}
+				>
+					{#each data.editions as { id, name } (id)}
+						<option value={id}>{name}</option>
+					{/each}
+				</select>
 			{/if}
 			<button
 				title="Hjælp"
@@ -169,18 +202,14 @@
 			<p>Brug download-knappen i øverste højre hjørne til at downloade den valgte rute som GPX, KML og PDF.</p>
 			<p>
 				<b>Signaturforklaring<br /></b>
-				<img src="/point-icons/p.png" class="point-icon" alt="Parkering" /> Parkering<br />
-				<img src="/point-icons/sp.png" class="point-icon" alt="Stævneplads" /> Stævneplads<br />
-				<img src="/point-icons/bs.png" class="point-icon" alt="Bakkespurt" /> Bakkespurt<br />
-				<img src="/point-icons/vp.png" class="point-icon" alt="Væskepost" /> Væskeposter<br />
-				<img src="/point-icons/s.png" class="point-icon" alt="Start" /> Start<br />
-				<img src="/point-icons/m.png" class="point-icon" alt="Mål" /> Mål
+				{#each getLegend(points) as icon}
+					<img src={pointIcons[icon]} class="point-icon" alt="" /> {icon}<br />
+				{/each}
 			</p>
 			<p>
 				Hold musen over et punkt på kortet, eller tryk på det, for at se dets navn. Åbn fuld skærm for at få et større
 				kort.
 			</p>
-			<p>21 km-ruten løber to omgange i det østlige Ravnholm og to omgange i Geel Skov.</p>
 			<p>
 				Træk fingeren hen over højdeprofilen, eller hold musen over den, for at se stedet på kortet. Med mus kan du
 				klikke for at få punktet til at blive.
@@ -364,8 +393,31 @@
 				}
 			}
 
+			/* Placed to the right together with the help button */
+			.stats:last-of-type {
+				margin-right: auto;
+			}
+
+			select {
+				margin-right: -0.75rem; /* Closer to the help button than the other gaps */
+				padding: 0.25rem;
+				min-width: 4rem; /* Long names are shortened instead of pushing the help button out */
+				max-width: 14rem;
+				field-sizing: content; /* Only as wide as the chosen name, where browsers support it */
+				text-overflow: ellipsis;
+				border: none;
+				background-color: transparent;
+				color: inherit;
+				font: inherit;
+				cursor: pointer;
+
+				@media #{$touch} {
+					margin-right: 0;
+					min-height: 2.75rem;
+				}
+			}
+
 			.help {
-				margin-left: auto;
 				margin-right: calc(-1 * var(--icon-inset));
 				transition: rotate 400ms ease-out;
 

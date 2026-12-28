@@ -1,158 +1,151 @@
 <script lang="ts">
 	import type { PageServerData } from './$types';
+	import type { Edition } from '#lib/types/editions.js';
 
+	import { goto } from '$app/navigation';
+	import CreateEditionPopup from '#lib/components/admin/large/CreateEditionPopup.svelte';
+	import GeneralTopBar from '#lib/components/admin/large/GeneralTopBar.svelte';
+	import List from '#lib/components/admin/large/List.svelte';
+	import SelectField from '#lib/components/admin/ui/SelectField.svelte';
 	import Subtitle from '#lib/components/admin/ui/Subtitle.svelte';
 	import TextField from '#lib/components/admin/ui/TextField.svelte';
-	import DateField from '#lib/components/admin/ui/DateField.svelte';
-	import TimeField from '#lib/components/admin/ui/TimeField.svelte';
-	import RichTextField from '#lib/components/admin/ui/RichTextField.svelte';
 
-	import EditPageTopBar from '#lib/components/admin/large/EditPageTopBar.svelte';
-	import List from '#lib/components/admin/large/List.svelte';
-	import CheckboxField from '#lib/components/admin/ui/CheckboxField.svelte';
-	import Popup from '#lib/components/admin/ui/Popup.svelte';
-	import FileField from '#lib/components/admin/ui/FileField.svelte';
-
+	import { assertResponseOk } from '#lib/functions/assertResponseOk.ts';
+	import { getEditionOptions } from '#lib/functions/editions.ts';
 	import { saveData } from '#lib/functions/saveData.ts';
 	import { createEditSession } from '#lib/functions/createEditSession.svelte.ts';
-	import Sponsors from '#lib/components/public/large/Sponsors.svelte';
 
 	let { data }: { data: PageServerData } = $props();
 
+	// svelte-ignore state_referenced_locally
+	let savedActiveId = $state(data.general.activeEditionId);
+
 	const edit = createEditSession(
 		// svelte-ignore state_referenced_locally
-		data,
+		data.general,
 		async (d) => {
-			// Save the general data to the database
 			await saveData('/admin/api/general', d);
-			// Close editing of sponsor if open (shouldn't be possible but better safe than sorry)
-			editingSponsor = null;
+			savedActiveId = d.activeEditionId;
 		}
 	);
-
-	// Decide if a popup should be shown for a sponsor at given index
-	let editingSponsor: number | null = $state(null);
-
 	let general = $derived(edit.data);
+
+	const formatDate = (date: string) =>
+		date ? new Date(date).toLocaleDateString('da-DK', { dateStyle: 'medium' }) : '';
+
+	// The editions are saved right away and are not a part of the edit session.
+	// svelte-ignore state_referenced_locally
+	let editions: (Partial<Edition> & { id: string; name: string; dateText: string })[] = $state(
+		data.editions.map((edition) => ({ ...edition, dateText: formatDate(edition.date) }))
+	);
+	let isCreating = $state(false);
+
+	const openEdition = (id: string) => goto(`/admin/generelt/udgaver/${id}`);
+
+	const addCreated = async (id: string, name: string) => {
+		isCreating = false;
+		editions.unshift({ id, name, dateText: '' });
+		await openEdition(id);
+	};
+
+	const formatCount = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+
+	const confirmDeletion = ({ id, name }: { id?: string; name?: string }) => {
+		if (id === savedActiveId || id === general.activeEditionId) {
+			alert('Den aktive udgave kan ikke slettes. Vælg en anden aktiv udgave, og gem, før du sletter den.');
+			return false;
+		}
+		const { courses, maps, points } = data.itemCounts[id!] ?? { courses: 0, maps: 0, points: 0 };
+		const users = [
+			courses && formatCount(courses, 'rute', 'ruter'),
+			maps && formatCount(maps, 'kort', 'kort'),
+			points && formatCount(points, 'punkt', 'punkter')
+		].filter((text) => text !== 0);
+		const usage = users.length
+			? `\n\nUdgaven bruges af ${new Intl.ListFormat('da-DK').format(users)}. ` +
+				'De bliver ikke slettet, men hører ikke længere til udgaven.'
+			: '';
+		return confirm(`Er du sikker på, du vil slette udgaven "${name}"?${usage}`);
+	};
+
+	const request = async (id: string, method: 'DELETE' | 'PATCH', body?: object) => {
+		try {
+			await assertResponseOk(
+				await fetch(`/admin/api/editions/${id}`, {
+					method,
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(body)
+				})
+			);
+		} catch (error) {
+			alert(`Ændringen blev ikke gemt.\n${error instanceof Error ? error.message : String(error)}`);
+			throw error; // The list then shows what it did before.
+		}
+	};
 </script>
 
-<EditPageTopBar changesMade={edit.changesMade} save={edit.save} title="Generelt" />
+<GeneralTopBar {edit} />
 
-<div class="field-cluster">
-	<DateField label="Løbsdato" bind:value={general.date} />
-	<TimeField label="Stævnestart" bind:value={general.startTime} />
+<Subtitle>Udgaver</Subtitle>
+<div class="spacing-05"></div>
+
+<div class="active">
+	<SelectField
+		label="Aktiv udgave"
+		bind:value={general.activeEditionId}
+		options={[
+			...(general.activeEditionId ? [] : [{ value: undefined, label: 'Vælg udgave' }]),
+			...getEditionOptions(editions as Edition[])
+		]}
+	/>
 </div>
-<p class="sub">Grunddata for det aktive (netop overståede eller kommende) løb</p>
+<p class="explanation max">
+	Hjemmesiden bruger løbsdato og tilmelding (Sportstiming) fra den aktive udgave, altså det netop overståede eller
+	kommende løb. Nye ruter vises først, når den nye udgave aktiveres i ruteviseren på rute-siden under <a
+		href="/admin/sider"
+	>
+		sider
+	</a>.
+</p>
+
+<div class="spacing-1"></div>
+
+<List
+	bind:listItems={editions}
+	headings={['Navn', 'Løbsdato', 'Sportstiming event ID']}
+	displayKeys={['name', 'dateText', 'sportstiming']}
+	editListItem={(i) => openEdition(editions[i].id)}
+	openCreate={() => (isCreating = true)}
+	setItemOrder={(id, order) => request(id, 'PATCH', { order })}
+	deleteListItem={(id) => request(id, 'DELETE')}
+	{confirmDeletion}
+	canDuplicate={false}
+/>
+
+{#if isCreating}
+	<CreateEditionPopup editions={editions as Edition[]} onCreated={addCreated} close={() => (isCreating = false)} />
+{/if}
+
+<div class="spacing-2"></div>
 
 <Subtitle>Tilknytninger</Subtitle>
 <div class="spacing-05"></div>
 
 <div class="field-cluster">
-	<div>
-		<TextField label="Facebook sidenavn" bind:value={general.integrations.facebook}></TextField>
-		<p class="explanation">Bør ikke ændres</p>
-	</div>
-	<div>
-		<TextField label="Instagram tag" bind:value={general.integrations.instagram}></TextField>
-		<p class="explanation">Bør ikke ændres</p>
-	</div>
-	<div>
-		<TextField label="Sportstiming event ID" bind:value={general.integrations.sportstiming}></TextField>
-		<p class="explanation">Skal opdateres hvert år</p>
-	</div>
-</div>
-
-<div class="spacing-2"></div>
-
-<!--<Subtitle>Variable (simple)</Subtitle>
-
-<Subtitle>Variable (formaterede)</Subtitle>-->
-
-<Subtitle>Sponsorer</Subtitle>
-
-<div class="spacing-05"></div>
-
-<List
-	bind:listItems={general.sponsors}
-	headings={['Sponsor', 'Link', 'Logo', ' Aktiv']}
-	displayKeys={['name', 'link', 'logo.filename', 'active']}
-	editListItem={async (i: number) => {
-		editingSponsor = i;
-	}}
-	prepareDuplicate={(sponsor) => ({ ...sponsor, logo: undefined })}
-/>
-
-{#if editingSponsor !== null}
-	<Popup
-		close={() => {
-			editingSponsor = null;
-		}}
-	>
-		<Subtitle>Redigér sponsor</Subtitle>
-		<div class="field-cluster sponsor">
-			<TextField label="Navn" bind:value={general.sponsors[editingSponsor].name} />
-			<TextField label="Link" bind:value={general.sponsors[editingSponsor].link} />
-			<FileField
-				label="Logo"
-				bind:file={general.sponsors[editingSponsor].logo}
-				path="uploads/sponsor-logos/"
-				accept="image/*"
-			/>
-			<CheckboxField
-				label="Aktiv?"
-				indepth="Vis sponsor på siden?"
-				bind:value={general.sponsors[editingSponsor].active}
-			/>
-		</div>
-	</Popup>
-{/if}
-
-<div class="spacing-2"></div>
-
-<Subtitle>Footer</Subtitle>
-
-<div class="headings">
-	<TextField label="Overskrift 1" bind:value={general.footer.overskrift1} />
-	<TextField label="Overskrift 2" bind:value={general.footer.overskrift2} />
-	<TextField label="Overskrift 3" bind:value={general.footer.overskrift3} />
-</div>
-
-<div class="rich-text-fields">
-	<RichTextField label="Kolonne 1" bind:richText={general.footer.column1} />
-	<RichTextField label="Kolonne 2" bind:richText={general.footer.column2} />
-	<RichTextField label="Kolonne 3" bind:richText={general.footer.column3} />
-
-	<TextField label="Copyright" bind:value={general.footer.copyright} />
+	<TextField label="Facebook sidenavn" bind:value={general.integrations.facebook}></TextField>
+	<TextField label="Instagram tag" bind:value={general.integrations.instagram}></TextField>
 </div>
 
 <style lang="scss">
-	p.sub {
-		margin-top: 0.5rem;
-		margin-bottom: 2rem;
+	.active {
+		width: fit-content;
+		min-width: 10.75rem;
 	}
 
 	.field-cluster {
 		display: flex;
 		flex-flow: row wrap;
 		gap: 0.5rem 2rem;
-
-		&.sponsor {
-			margin-top: 1.5rem; //Total 2rem
-		}
-	}
-
-	.headings {
-		display: flex;
-		flex-flow: row wrap;
-		gap: 2rem;
-		margin-bottom: 2rem;
-		margin-top: 0.5rem;
-	}
-
-	.rich-text-fields {
-		display: flex;
-		flex-flow: column nowrap;
-		gap: 2rem;
 	}
 
 	.explanation {
@@ -160,8 +153,16 @@
 		margin: 0.5rem 0 0 0; // top margin only
 	}
 
+	.max {
+		max-width: 40rem;
+	}
+
 	.spacing-05 {
 		height: 0.5rem;
+	}
+
+	.spacing-1 {
+		height: 1rem;
 	}
 
 	.spacing-2 {
@@ -169,8 +170,7 @@
 	}
 
 	@media only screen and (max-width: 767px) {
-		.field-cluster,
-		.headings {
+		.field-cluster {
 			flex-flow: column nowrap;
 			gap: 1rem;
 		}

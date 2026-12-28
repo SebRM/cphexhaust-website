@@ -12,8 +12,8 @@
 
 	interface Props {
 		file: FileMetadata;
-		replace: () => void;
-		remove: () => void;
+		replace?: () => void;
+		remove?: () => void;
 		close: () => void;
 	}
 
@@ -83,10 +83,14 @@
 					{viewable ? 'Åbn fil' : 'Download fil'}
 				{/if}
 			</Button>
-			<Button buttonColor="var(--theme-contrast)" textColor="var(--theme-contrast)" onclick={replace}>
-				Erstat fil
-			</Button>
-			<Button buttonColor="#c00000" textColor="#c00000" onclick={remove}>Slet fil</Button>
+			{#if replace}
+				<Button buttonColor="var(--theme-contrast)" textColor="var(--theme-contrast)" onclick={replace}>
+					Erstat fil
+				</Button>
+			{/if}
+			{#if remove}
+				<Button buttonColor="#c00000" textColor="#c00000" onclick={remove}>Slet fil</Button>
+			{/if}
 		</div>
 
 		<p class="note">Ændringer træder først i kraft, når du gemmer siden.</p>

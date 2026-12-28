@@ -7,6 +7,8 @@
 	import type { GeoJSONFeature, Map, StyleSpecification, SourceSpecification } from 'maplibre-gl';
 	import type { Feature, LineString, Point } from 'geojson';
 	import { registerPmtiles } from '#lib/functions/maps/pmtilesProtocol.ts';
+	import { directionArrow, getArrowPolygons } from '#lib/objects/directionArrow.ts';
+	import { pointIcons } from '#lib/objects/pointIcons.ts';
 	import { getAspectRatio } from './helpers.ts';
 	import { getDirectionArrows, MIN_ARROW_ZOOM } from './getDirectionArrows.ts';
 
@@ -236,7 +238,7 @@
 		if (!features.length) return label.remove();
 
 		// Points can be on top of each other, so there may be several names.
-		const names = new Set(features.map(({ properties }) => properties.displayName || properties.name));
+		const names = new Set(features.map(({ properties }) => properties.name));
 		label
 			.setLngLat((features[0].geometry as Point).coordinates as [number, number])
 			.setText([...names].join('\n'))
@@ -248,16 +250,6 @@
 		displayTrack;
 		label.remove();
 	});
-
-	// Define icon images.
-	const imgs = {
-		Bakkespurt: '/point-icons/bs.png',
-		Parkering: '/point-icons/p.png',
-		Stævneplads: '/point-icons/sp.png',
-		Væskepost: '/point-icons/vp.png',
-		Start: '/point-icons/s.png',
-		Mål: '/point-icons/m.png'
-	} as Record<string, string>;
 
 	// Draws an arrow that points up, or a pair that points up and down. The image is larger than it is shown, so it is
 	// sharp on all screens.
@@ -271,16 +263,18 @@
 		canvas.height = height * ARROW_PIXEL_RATIO;
 		const context = canvas.getContext('2d')!;
 		context.scale(ARROW_PIXEL_RATIO, ARROW_PIXEL_RATIO);
+		context.translate(width / 2, height / 2);
 
-		const arrow = new Path2D('M 9 2.5 L 15 14.5 L 9 11.5 L 3 14.5 Z');
-		const shape = new Path2D(arrow);
-		if (pair) shape.addPath(arrow, new DOMMatrix([1, 0, 0, -1, 0, height])); // Mirrored vertically
-
+		const shape = new Path2D(
+			getArrowPolygons(pair)
+				.map((points) => `M ${points.map((point) => point.join(' ')).join(' L ')} Z`)
+				.join(' ')
+		);
 		context.lineJoin = 'round';
-		context.lineWidth = 3;
-		context.strokeStyle = '#fff';
+		context.lineWidth = directionArrow.edgeWidth;
+		context.strokeStyle = directionArrow.edgeColor;
 		context.stroke(shape);
-		context.fillStyle = '#c00000';
+		context.fillStyle = directionArrow.color;
 		context.fill(shape);
 		return context.getImageData(0, 0, canvas.width, canvas.height);
 	};
@@ -308,7 +302,7 @@
 
 		// Load all icon images for the points right away, and add them as soon as the style can receive them.
 		// A style that is rebuilt from scratch loses its images, so they are added every time a style has loaded.
-		const loadingImages = Object.entries(imgs).map(([name, url]) => ({ name, loading: newMap.loadImage(url) }));
+		const loadingImages = Object.entries(pointIcons).map(([name, url]) => ({ name, loading: newMap.loadImage(url) }));
 		newMap.on('style.load', () => {
 			const options = { pixelRatio: ARROW_PIXEL_RATIO };
 			if (!newMap.hasImage('arrow')) newMap.addImage('arrow', createArrowImage(false), options);

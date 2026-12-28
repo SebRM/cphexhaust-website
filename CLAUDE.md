@@ -12,7 +12,8 @@ There is no separate development environment. `npm run dev`, `npm run preview` a
 
 To test changes in the real app, Claude may create temporary pages, courses and maps in production, and upload files for them. The site has little traffic, so it's fine if a visitor happens to see one.
 
-- Give test pages a slug starting with `/testing-`, keep `nav` off, and put `TEST` in the names of test courses and maps.
+- Give test pages a slug starting with `/testing-`, keep `nav` off, and put `TEST` in the names of test courses, maps, points, layouts and editions. Never add test documents to a real edition, make a test edition the active one or choose it on a real page, so visitors don't see them.
+- Test editions must not take anything over from a real one when they are created. Otherwise their id is added to the real maps and points.
 - Never change or delete existing documents or files, and never save `general`: its footer and sponsors appear on every public page. Test those without saving, or with the request blocked.
 - Delete all test documents **and their files** afterwards. Deleting a document also deletes the files it references, but not files uploaded without being saved to it.
 - Use port 5173 or 4173. The bucket's CORS rules reject other local ports, which breaks "Beregn" and file downloads.
@@ -46,7 +47,7 @@ Tests never reach production: `src/tests/setup.ts` replaces Firestore and storag
 
 ### Routing and content
 
-Public pages are not files. `src/routes/(public)/[...slug]` looks up a document in the Firestore `pages` collection by `slug` (stored with a leading `/`) and renders its `content`, an ordered array of blocks discriminated by `type`. The public layout loads the site-wide `general/latest` document (event date, footer, sponsors, integrations) and the navigation pages.
+Public pages are not files. `src/routes/(public)/[...slug]` looks up a document in the Firestore `pages` collection by `slug` (stored with a leading `/`) and renders its `content`, an ordered array of blocks discriminated by `type`. The public layout loads the site-wide `general/latest` document (footer, sponsors, integrations), the event date of the active edition and the navigation pages.
 
 `src/lib/objects/availableContentBlocks.ts` maps each block `type` to its label, icon, admin editor and public renderer. Both `BlockEditor.svelte` (admin) and `Content.svelte` (public) dispatch through it. To add a block:
 
@@ -61,7 +62,7 @@ The page's `title` and `description` are used for search engines and link previe
 
 ### Ordered collections
 
-`pages`, `courses`, `maps` and `points` share generic CRUD code in `src/lib/server/orderedCollection.ts`. `src/lib/objects/orderedCollections.ts` is both the allowlist of collections and the source of the empty document used on creation. Documents are sorted by a numeric `order` field: new ones are spaced 100 apart, and duplicates are placed midway between neighbours.
+`pages`, `courses`, `maps`, `points`, `layouts` and `editions` share generic CRUD code in `src/lib/server/orderedCollection.ts`. `src/lib/objects/orderedCollections.ts` is both the allowlist of collections and the source of the empty document used on creation. Documents are sorted by a numeric `order` field: new ones are spaced 100 apart, and duplicates are placed midway between neighbours.
 
 - `GET /api/[collection]` is **public and unauthenticated**, and returns any field of any collection in `orderedCollections`. Don't register a collection containing private data without adding filtering there.
 - `/admin/api/[collection]/[id]`: `PUT` updates data, `PATCH` sets `order`, `DELETE` deletes, and `POST` duplicates (or creates, when the id is `new`).
@@ -87,9 +88,20 @@ New admin endpoints must therefore go under `/admin/api/`, and new admin pages u
 
 ### Courses and the route viewer
 
-Uploaded KML/GPX files are processed **in the browser** when an admin clicks "Beregn" (`src/lib/functions/courses/`). The file is converted to GeoJSON, any missing KML/GPX counterpart is generated and uploaded, and elevations are fetched through `/admin/api/elevations`, which reads them from Datafordeler's terrain raster (DHM WCS) and keeps `DATAFORDELER_API_KEY` on the server. The file must contain exactly one LineString feature.
+A chosen KML or GPX file is processed **in the browser** when an admin clicks "Beregn" (`src/lib/functions/courses/`). The file is converted to GeoJSON, the other format is generated, and both are queued for upload on the next save. Without a new file, the stored one is used. Elevations are fetched through `/admin/api/elevations`, which reads them from Datafordeler's terrain raster (DHM WCS) and keeps `DATAFORDELER_API_KEY` on the server. The file must contain exactly one LineString feature.
 
-The resulting `displayTrack` (map) and `dataTrack` (elevation chart) are stored on the course as JSON **strings**. `dataTrack` coordinates are `[lng, lat, elevation, cumulative distance in metres]`. The `Ruteviser` block fetches its courses, map layers and points client-side through the public API.
+The resulting `displayTrack` (map) and `dataTrack` (elevation chart) are stored on the course as JSON **strings**. `dataTrack` coordinates are `[lng, lat, elevation, cumulative distance in metres]`.
+
+The `Ruteviser` block only stores which editions visitors can choose (`visibleEditionIds`). It fetches everything for one edition from `GET /api/ruteviser?show=<id>&show=<id>&edition=<id>` (`server/ruteviser.ts`). By default that is the active edition, or the newest one if the active isn't available. Editions without a calculated route and a map are never available. The order of the documents is the order shown to visitors.
+
+### Editions
+
+An edition (`editions` collection, "Udgave" in the admin panel) is a race with its own date, start time, Sportstiming event ID and area on the map. Courses, maps and points have `editionIds`, the editions they belong to. The first edition in the list counts as the newest.
+
+- `general.activeEditionId` is the current race. `getPublicGeneralData` gives the public pages its date and event ID.
+- `server/editions.ts` creates and deletes editions, in one batch together with the `editionIds` of other documents. They must not be created, duplicated or deleted in any other way, so `/admin/api/editions` has its own endpoints.
+- Ids of deleted editions can remain in blocks and `pdfOptions`, so ignore unknown ids.
+- Each tab under Generelt loads and saves only its own part of `general/latest`. The file cleanup in `save` then only knows the files of that part.
 
 ### Orienteering maps
 
@@ -101,9 +113,19 @@ On the Kort edit page (`MapFileEditor.svelte`), an admin can choose an `.omap`, 
 - Don't use `clip-path` in the SVG. It makes resvg around 50 times slower.
 - Files above `MAX_FILE_SIZE` are uploaded directly to storage through an upload session (`/admin/api/files/upload-session`), because our own server and Cloud Run limit the size of requests.
 
+### PDFs of routes
+
+A layout (`layouts` collection, `LayoutEditor.svelte`) is a page with elements on top of a map. On a course, "Generér PDF" (`GeneratePdfPopup.svelte`) combines a layout, a map and the points of an edition into a PDF, which is stored like any other file on the next save. Everything runs in the browser, in `src/lib/functions/layouts/`.
+
+- `composePage.ts` turns a layout and a course into simple shapes in mm. Both the preview (`PagePreview.svelte`, SVG) and the PDF (`createPdf.ts`) draw these shapes, so change the look there and not in one of them.
+- Colours must have six digits, and text is drawn without kerning, since the PDF library doesn't support anything else.
+- `createPdf.ts` must only be imported dynamically, because the PDF library is large.
+- PDFs are generated for one route at a time on purpose. Don't add a way to generate several.
+- The fonts in `src/lib/assets/fonts` are included in the PDFs, so their licenses must allow it (OFL does).
+
 ## Conventions
 
-- User-facing text and admin route names are in Danish (`sider` = pages, `ruter` = courses, `kort` = maps, `punkter` = points, `generelt` = general). Code and comments are in English.
+- User-facing text and admin route names are in Danish (`sider` = pages, `ruter` = courses, `kort` = maps, `punkter` = points, `layouts` = layouts, `generelt` = general, `udgaver` = editions). Code and comments are in English.
 - Import from `src/lib` with the `#lib/` alias (package.json `imports`), not `$lib`, and include the file extension: `#lib/functions/saveData.ts`. Type-only `.d.ts` modules are imported as `.js`: `#lib/types/pages.js`.
 - Environment variables must be declared in `src/env.ts`, and are imported from `$app/env/public` or `$app/env/private`. `PUBLIC_GCS_BUCKET_URL` is inlined at build time.
 - SvelteKit is configured in `vite.config.ts`; there is no `svelte.config.js`.
