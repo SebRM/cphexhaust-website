@@ -71,7 +71,7 @@
 							geometry: {
 								coordinates: (displayTrack.geometry.type === 'LineString' ? displayTrack.geometry.coordinates : [])[
 									(displayTrack.geometry.type === 'LineString' ? displayTrack.geometry.coordinates.length : 0) - 1
-								], // this shit is hacked together to get rid of a typescript error. Just gets last coords in the linestring
+								], // The last coordinates of the route. TypeScript needs the check of the geometry type.
 								type: 'Point'
 							}
 						}

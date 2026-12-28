@@ -31,6 +31,8 @@
 	</div>
 	<div class="footer-bottom">
 		<span>{footer.copyright}</span>
+		<!-- The license (AGPL-3.0) requires that visitors are offered the source code. -->
+		<a href="https://github.com/SebRM/cphexhaust-website">Kildekode</a>
 	</div>
 </footer>
 
@@ -92,10 +94,18 @@
 	.footer-bottom {
 		height: 2.5rem;
 		background-color: #181717;
-		display: grid;
-		place-items: center;
-		span {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 1.5rem;
+
+		span,
+		a {
 			font-size: 0.8rem;
+		}
+
+		a {
+			color: white;
 		}
 	}
 

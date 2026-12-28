@@ -11,7 +11,7 @@ vi.mock('$app/env/public', () => ({
 	PUBLIC_GCS_BUCKET_URL: 'https://storage.test/'
 }));
 
-vi.mock('$app/env/private', () => ({ DATAFORDELER_API_KEY: 'secret-test-key' }));
+vi.mock('$app/env/private', () => ({ DATAFORDELER_API_KEY: 'secret-test-key', K_SERVICE: '' }));
 
 beforeEach(async () => {
 	(await import('./fakeFirestore')).reset();

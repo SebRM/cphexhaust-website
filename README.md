@@ -145,6 +145,12 @@ Settings made in Cloud Run, such as memory and environment variables, are kept. 
 
 There are no version numbers. Instead, each revision has a `commit` label with the git commit it was built from.
 
+### Changing the admin password
+
+Enter `npm run adminpwd` and type the new password.
+
+The script (`/scripts/adminpwd.ts`) changes the password both on the website and in your `.env`, and logs everyone out. It takes effect right away, so you don't need to deploy. The Google Cloud CLI must be set up as described in [Prerequisites](#prerequisites).
+
 ### Going back to an earlier version
 
 The 3 latest images are kept, so you can go back to one of the two previous deployments. Find the name of the revision, then send all visitors to it:
@@ -163,3 +169,19 @@ Google Artifact Registry automatically deletes all but the 3 latest images, usua
 ```(bash)
 gcloud artifacts repositories set-cleanup-policies cet-website --location=europe-west1 --policy=scripts/artifact-cleanup-policy.json --no-dry-run
 ```
+
+## License
+
+Copyright (C) 2023-2026 Sebastian Røysland Maltby
+
+The source code is licensed under the GNU Affero General Public License, version 3 or later (see `LICENSE`). If you run a modified version on a website, you must offer its visitors the source code of that version.
+
+The license does not cover:
+
+- The name, logos and graphics of Copenhagen Exhaust Trail in `/static` and `/src/lib/assets`, and the content of the website, such as texts, photos, maps and routes. All rights are reserved by their owners.
+
+- The logos of Facebook, Instagram and Sportstiming, which belong to those companies.
+
+- The fonts in `/src/lib/assets/fonts`, which are licensed under the SIL Open Font License (see the files next to them).
+
+`/src/lib/vendor/panmap` is a modified copy of code by Ryan Moore, under the same license as this project. See its README.

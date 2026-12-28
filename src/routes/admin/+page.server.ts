@@ -5,6 +5,7 @@ import { ADMIN_PASSWORD_HASH } from '$app/env/private';
 import bcrypt from 'bcrypt';
 import { fail, redirect } from '@sveltejs/kit';
 import { createSession, validateSession } from '#lib/server/adminAuth.ts';
+import { clearLoginAttempts, getClientId, registerLoginAttempt } from '#lib/server/loginAttempts.ts';
 
 // Automatically redirects to admin panel if user is logged on (cookie exists).
 export const load: PageServerLoad = async ({ cookies }) => {
@@ -26,11 +27,18 @@ export const actions = {
 			return fail(400, { error: 'Ugyldig adgangskode: Prøv igen.' });
 		}
 
+		const clientId = getClientId(request, getClientAddress);
+		if (!(await registerLoginAttempt(clientId))) {
+			return fail(429, { error: 'For mange forsøg. Vent 15 minutter, og prøv igen.' });
+		}
+
 		const valid = await bcrypt.compare(password, ADMIN_PASSWORD_HASH);
 
 		if (!valid) {
 			return fail(401, { error: 'Forkert adgangskode. Prøv igen.' });
 		}
+
+		await clearLoginAttempts(clientId);
 
 		// Create Session in database and get uuid to validate later.
 		const sessionUUID = await createSession(request.headers.get('user-agent'), getClientAddress());

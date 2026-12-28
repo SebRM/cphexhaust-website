@@ -6,7 +6,7 @@ import { deleteSession } from '#lib/server/adminAuth.ts';
 export const POST: RequestHandler = async ({ cookies }) => {
 	const session = cookies.get('admin_session');
 
-	if (session) deleteSession(session);
+	if (session) await deleteSession(session);
 
 	cookies.delete('admin_session', {
 		path: '/'

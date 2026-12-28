@@ -1,5 +1,8 @@
 import { db } from './firestore';
 import crypto from 'crypto';
+import type { Timestamp } from 'firebase-admin/firestore';
+
+const SESSION_LIFETIME = 365 * 24 * 60 * 60_000; // Milliseconds after logging in
 
 export async function createSession(userAgent: string | null, ip: string) {
 	const uuid = crypto.randomUUID();
@@ -15,15 +18,17 @@ export async function createSession(userAgent: string | null, ip: string) {
 }
 
 export async function validateSession(uuid: string) {
-	const doc = await db.collection('admin_sessions').doc(uuid).get();
+	const session = db.collection('admin_sessions').doc(uuid);
+	const createdAt: Timestamp | undefined = (await session.get()).data()?.createdAt;
+	if (!createdAt) return false;
 
-	if (doc.exists) {
-		await db.collection('admin_sessions').doc(uuid).update({
-			lastLogon: new Date()
-		});
+	if (createdAt.toMillis() + SESSION_LIFETIME < Date.now()) {
+		await session.delete();
+		return false;
 	}
 
-	return doc.exists;
+	await session.update({ lastLogon: new Date() });
+	return true;
 }
 
 export async function deleteSession(uuid: string) {
