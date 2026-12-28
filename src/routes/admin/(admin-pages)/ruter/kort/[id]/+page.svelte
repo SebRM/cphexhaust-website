@@ -8,6 +8,9 @@
 	import BackLink from '#lib/components/admin/ui/BackLink.svelte';
 	import TextField from '#lib/components/admin/ui/TextField.svelte';
 	import NumberField from '#lib/components/admin/ui/NumberField.svelte';
+	import Subtitle from '#lib/components/admin/ui/Subtitle.svelte';
+	import MapFileEditor from '#lib/components/admin/large/MapFileEditor.svelte';
+	import MapDrawingPopup from '#lib/components/admin/large/MapDrawingPopup.svelte';
 	import BoundsField from '#lib/components/admin/ui/BoundsField.svelte';
 
 	let { data }: { data: PageServerData } = $props();
@@ -21,6 +24,7 @@
 	);
 
 	let map = $derived(edit.data.map);
+	let showExplanation = $state(false);
 </script>
 
 <EditPageTopBar {...edit}>
@@ -36,20 +40,54 @@
 
 <div class="spacing-2"></div>
 
-<div class="fields">
-	<TextField label="Adresse for tiles" bind:value={map.source.tiles[0]} double />
-	<NumberField label="Tilestørrelse (px)" bind:value={map.source.tileSize} />
-</div>
+<Subtitle>Orienteringskort</Subtitle>
 
-<div class="spacing-2"></div>
+<p class="max">
+	Vælg en fil fra OpenOrienteering Mapper (.omap) eller OCAD (.ocd), så bliver kortet tegnet her i browseren. Selve
+	kortfilen uploades ikke, kun det tegnede kort.
+	<button class="link" onclick={() => (showExplanation = true)}>Læs hvordan det virker</button>.
+</p>
 
-<div class="fields">
-	<NumberField label="Minimum zoom" bind:value={map.source.minzoom} />
-	<NumberField label="Maximum zoom" bind:value={map.source.maxzoom} />
-	<BoundsField label="Bounds" bind:bounds={map.source.bounds} />
-</div>
+<MapFileEditor bind:map={edit.data.map} />
+
+{#if !map.tileFile?.address}
+	<div class="spacing-2"></div>
+
+	<Subtitle>Kort fra en anden server</Subtitle>
+
+	<div class="spacing-05"></div>
+
+	<div class="fields">
+		<TextField label="Adresse for tiles" bind:value={map.source.tiles[0]} double />
+		<NumberField label="Tilestørrelse (px)" bind:value={map.source.tileSize} />
+	</div>
+
+	<div class="spacing-2"></div>
+
+	<div class="fields">
+		<NumberField label="Minimum zoom" bind:value={map.source.minzoom} />
+		<NumberField label="Maximum zoom" bind:value={map.source.maxzoom} />
+		<BoundsField label="Bounds" bind:bounds={map.source.bounds} />
+	</div>
+{/if}
+
+{#if showExplanation}
+	<MapDrawingPopup close={() => (showExplanation = false)} />
+{/if}
 
 <style lang="scss">
+	.link {
+		border: none;
+		background: none;
+		color: var(--link-color);
+		text-align: left;
+		cursor: pointer;
+
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+
 	.fields {
 		display: flex;
 		flex-flow: row wrap;
@@ -58,6 +96,14 @@
 
 	.sub {
 		margin-top: 0.5rem;
+	}
+
+	.max {
+		max-width: 40rem;
+	}
+
+	.spacing-05 {
+		height: 0.5rem;
 	}
 
 	.spacing-2 {

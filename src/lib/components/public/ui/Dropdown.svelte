@@ -1,27 +1,23 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 
 	interface Props {
-		trigger: HTMLElement;
-		children: any;
+		trigger: HTMLElement | undefined; // The element that opens and closes the dropdown
+		children: Snippet;
 	}
 
+	let { trigger, children }: Props = $props();
 	let dropdown: HTMLElement;
-	let { trigger = $bindable(), children }: Props = $props();
 	let isOpen = $state(false);
 
 	onMount(() => {
 		function handleClick(event: MouseEvent): void {
-			if (
-				dropdown &&
-				!dropdown.contains(event.target as Node) &&
-				!(event.target as Element).closest('.dropdown-content')
-			) {
-				isOpen = false;
-			}
+			const target = event.target as Node;
 
-			if (trigger && trigger.contains(event.target as Node)) {
-				isOpen = true;
+			if (trigger?.contains(target)) {
+				isOpen = !isOpen;
+			} else if (!dropdown?.contains(target)) {
+				isOpen = false;
 			}
 		}
 
@@ -35,7 +31,7 @@
 	});
 
 	function handleDropdownClick(event: MouseEvent): void {
-		if (event.target instanceof HTMLButtonElement) {
+		if ((event.target as Element).closest('button')) {
 			isOpen = false;
 		}
 	}
@@ -45,14 +41,14 @@
 
 		const rect = trigger.getBoundingClientRect();
 
-		dropdown.style.left = `${rect.left}px`;
-		dropdown.style.top = `${rect.bottom}px`;
+		// Make sure the dropdown isn't outside the screen to the right. window.innerWidth can't be used,
+		// because it grows on phones when something is outside the screen.
+		const maxLeft = document.documentElement.clientWidth - dropdown.offsetWidth - 8;
 
-		// Make sure dropdown isn't outside screen to the right.
-		const distRight = window.innerWidth - (rect.left + dropdown.offsetWidth);
-		if (distRight <= 0) {
-			dropdown.style.left = `${rect.left + distRight - 50}px`;
-		}
+		// rect is relative to the screen, but the dropdown is positioned relative to its offsetParent.
+		const origin = (dropdown.offsetParent ?? document.body).getBoundingClientRect();
+		dropdown.style.left = `${Math.max(Math.min(rect.left, maxLeft), 0) - origin.left}px`;
+		dropdown.style.top = `${rect.bottom - origin.top}px`;
 	}
 
 	// Reactive positioning: run when `isOpen`, `trigger` or `dropdown` change.
@@ -71,7 +67,7 @@
 	style="display: {isOpen ? 'flex' : 'none'}"
 	onclick={handleDropdownClick}
 >
-	{@render children?.()}
+	{@render children()}
 </div>
 
 <style>
@@ -80,9 +76,14 @@
 		z-index: 1;
 		box-shadow: 0 0 1rem rgba(0, 0, 0, 0.2);
 		background-color: white;
+		color: black;
 		border-radius: 0.25rem;
 
 		padding: 0.2rem;
+		white-space: nowrap;
+		max-height: calc(100dvh - 4rem);
+		overflow-y: auto;
+		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
 		gap: 0.2rem;

@@ -50,6 +50,8 @@ The project follows the structure mandated by SvelteKit:
 
     - `/src/lib/types`: Typescript type definitions used during development exist.
 
+    - `/src/lib/vendor`: Modified copies of code made by others, with their own licenses.
+
 To develop a new content block `MyContent` for the website, the following must be made:
 
 - `/src/lib/types/blocks.d.ts`: Should be modified to include `MyContentBlock` type for the data used by the block

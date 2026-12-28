@@ -1,15 +1,21 @@
 <script lang="ts">
+	import { getAxisTicks } from './getAxisTicks.ts';
+
+	// The chart is drawn at its actual size in pixels, so the text is readable on all screens.
+	let width = $state(0);
+	let height = $state(0);
+
 	// Define constants.
-	const HEIGHT = 400; // Viewbox height
-	const WIDTH = 1000; // Viewbox width
-	const AOY = 20; // Axis offset Y
-	const AOX = 30; // Axis offset X
+	const AOY = 30; // Axis offset Y
+	const AOX = 45; // Axis offset X
 	const AED = 5; // Axis end distance
 	const AAS = 6; // Axis arrow size
+	const EDGE = 10; // The mouse has to be this far inside the chart to select a point
+	const DRAG_THRESHOLD = 5; // How far a finger must move before it counts as dragging
 
 	// Computed constants.
-	const CAH = HEIGHT - AED - AOY; // Chart area height
-	const CAW = WIDTH - AOX - AED - 3 * AAS; // Chart area width
+	const CAH = $derived(Math.max(height - AED - AOY, 0)); // Chart area height
+	const CAW = $derived(Math.max(width - AOX - AED - 3 * AAS, 0)); // Chart area width
 
 	interface Props {
 		dataTrack: {
@@ -25,50 +31,64 @@
 
 	let { dataTrack, closestCoordinate = $bindable() }: Props = $props();
 
-	let sticky = $state(false);
+	// With a mouse, the point follows the cursor until a click makes it stay.
+	// With a finger or pen, the point is moved by tapping or dragging sideways and always stays.
+	let sticky = false;
+	let touchStart: { x: number; y: number } | undefined;
+	let dragging = false;
+	let lastPointerType = 'mouse';
 
-	let mouseX = 0;
-	let mouseY = 0;
+	const getPosition = (event: MouseEvent) => {
+		const rect = (event.currentTarget as SVGElement).getBoundingClientRect();
+		return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+	};
 
-	const handleMouseMove = (event: MouseEvent) => {
-		if (!sticky) {
-			let svgElement = event.currentTarget as SVGElement;
-			let rect = svgElement.getBoundingClientRect();
+	const selectPointAt = (x: number) => {
+		const { coordinates } = dataTrack.geometry;
+		const index = Math.round(((x - AOX) / CAW) * coordinates.length - 1);
+		closestCoordinate = coordinates[Math.min(Math.max(index, 0), coordinates.length - 1)];
+	};
 
-			// Calculate the scaling factors, ensures to work where viewport w < 1000 px.
-			let scaleX = rect.width / WIDTH;
-			let scaleY = rect.height / HEIGHT;
+	const handlePointerDown = (event: PointerEvent) => {
+		lastPointerType = event.pointerType;
+		dragging = false;
+		touchStart = event.pointerType === 'mouse' ? undefined : getPosition(event);
+	};
 
-			// Adjust mouseX using the scaling factor
-			mouseX = (event.clientX - rect.left) / scaleX;
-			mouseY = (event.clientY - rect.top) / scaleY;
+	const handlePointerMove = (event: PointerEvent) => {
+		const { x, y } = getPosition(event);
+
+		if (event.pointerType === 'mouse') {
+			if (sticky) return;
+			const inside = x >= EDGE && x <= width - EDGE && y >= EDGE && y <= height - EDGE;
+			if (inside) selectPointAt(x);
+			else closestCoordinate = undefined;
+		} else if (touchStart) {
+			// Swiping up or down scrolls the page (see touch-action), and shouldn't move the point.
+			const movedX = Math.abs(x - touchStart.x);
+			if (movedX > DRAG_THRESHOLD && movedX > Math.abs(y - touchStart.y)) dragging = true;
+			if (dragging) selectPointAt(x);
 		}
-
-		// Calculate the proportion of the path that corresponds to mouseX
-		const proportion = (mouseX - AOX) / CAW;
-
-		// Get the linestring index closest to the point, clamped between index 0 and last index.
-		const approximateIndex = Math.min(
-			Math.max(Math.round(proportion * dataTrack.geometry.coordinates.length - 1), 0),
-			dataTrack.geometry.coordinates.length - 1
-		);
-
-		// If outside SVG, the line and point should be hidden. Otherwise save the closest point.
-		if (mouseX < 10 || mouseX > 990 || mouseY < 10 || mouseY > 390) {
-			closestCoordinate = undefined;
-		} else {
-			closestCoordinate = dataTrack.geometry.coordinates[approximateIndex];
-		}
 	};
 
-	const handleMouseClick = () => {
-		sticky = !sticky;
+	const handlePointerEnd = () => {
+		touchStart = undefined;
+		dragging = false;
 	};
 
-	const xMarkerDiffGenerate = (dist: number, div: number) => {
-		// divide dist into chunks of roughly div at a multiplum of 500
-		return Math.round(dist / div / 500) * 500;
+	const handlePointerLeave = (event: PointerEvent) => {
+		if (event.pointerType === 'mouse' && !sticky) closestCoordinate = undefined;
 	};
+
+	const handleClick = (event: MouseEvent) => {
+		if (lastPointerType === 'mouse') sticky = !sticky && closestCoordinate !== undefined;
+		else selectPointAt(getPosition(event).x);
+	};
+
+	// The point can also be removed from outside the chart.
+	$effect(() => {
+		if (!closestCoordinate) sticky = false;
+	});
 
 	$effect(() => {
 		dataTrack;
@@ -96,107 +116,108 @@
 	});
 
 	const d = $derived.by(() => {
-		const graph = dataTrack.geometry.coordinates.map((c) => {
-			return (
-				AOX +
-				(c[3] / distance) * CAW +
-				' ' +
-				(AED + CAH - ((c[2] - minElevation) / (maxElevation - minElevation)) * CAH)
-			);
-		});
+		const graph = dataTrack.geometry.coordinates.map((c) => `${AOX + (c[3] / distance) * CAW} ${getY(c[2])}`);
 
-		return `M ${AOX} ${HEIGHT - AOY} L ` + graph.join(' L ') + ` L ${CAW + AOX} ${HEIGHT - AOY}`;
+		return `M ${AOX} ${height - AOY} L ` + graph.join(' L ') + ` L ${CAW + AOX} ${height - AOY}`;
 	});
 
-	const xMarkers = $derived.by(() => {
-		const markers: { x: number; label: number }[] = [];
-		const xMarkerDiff = xMarkerDiffGenerate(distance, 12);
+	// The altitudes at the bottom and top of the chart. There is space below the lowest point (20 % of the height), so it
+	// doesn't look like a gap in the terrain, and above the highest (10 %).
+	const elevationRange = $derived(maxElevation - minElevation || 1);
+	const bottomElevation = $derived(minElevation - (0.2 / 0.7) * elevationRange);
+	const topElevation = $derived(maxElevation + (0.1 / 0.7) * elevationRange);
 
-		for (let markerDistance = 0; markerDistance <= distance + distance / 24; markerDistance += xMarkerDiff) {
-			markers.push({
-				x: AOX + CAW * (markerDistance / distance),
-				label: markerDistance
-			});
-		}
+	const getY = (elevation: number) =>
+		AED + CAH * (1 - (elevation - bottomElevation) / (topElevation - bottomElevation));
 
-		return markers;
-	});
+	// Whole kilometres. A route that is a few metres short of e.g. 12 km still gets that label.
+	const xMarkers = $derived(
+		getAxisTicks(0, distance / 1000 + 0.05, Math.floor(CAW / 48) + 1).map((km) => ({
+			x: AOX + CAW * ((km * 1000) / distance),
+			label: km
+		}))
+	);
 
-	const yMarkers = $derived.by(() => {
-		const markers: { y: number; label: number }[] = [];
-		const topMarker = Math.round(maxElevation - 0.06 * (maxElevation - minElevation));
-		const yMarkerDiff = Math.round((maxElevation - minElevation) / 15);
-
-		for (let elev = topMarker; elev > minElevation; elev -= yMarkerDiff) {
-			markers.push({
-				y: AED + CAH * (1 - (elev - minElevation) / (maxElevation - minElevation)),
-				label: elev
-			});
-		}
-
-		return markers;
-	});
+	// Whole metres above sea level. Only negative if the route itself goes below sea level.
+	const yMarkers = $derived(
+		getAxisTicks(
+			minElevation < 0 ? bottomElevation : Math.max(bottomElevation, 0),
+			topElevation,
+			Math.min(Math.floor(CAH / 28), 6)
+		).map((elevation) => ({
+			y: getY(elevation),
+			label: elevation
+		}))
+	);
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <!-- svelte-ignore a11y_click_events_have_key_events -->
-<svg
-	onmousemove={handleMouseMove}
-	onclick={handleMouseClick}
-	version="1.1"
-	xmlns="http://www.w3.org/2000/svg"
-	viewBox="0 0 1000 400"
->
-	<!-- Background rectangle -->
-	<rect id="bg" x="0" y="0" height="100%" width="100%" />
+<div class="chart" bind:clientWidth={width} bind:clientHeight={height}>
+	<svg
+		onpointerdown={handlePointerDown}
+		onpointermove={handlePointerMove}
+		onpointerup={handlePointerEnd}
+		onpointercancel={handlePointerEnd}
+		onpointerleave={handlePointerLeave}
+		onclick={handleClick}
+		viewBox="0 0 {width} {height}"
+	>
+		<!-- Horizontal lines at the labelled altitudes, behind the graph -->
+		{#each yMarkers as m}
+			<line class="gridline" x1={AOX} x2={width - AED - AAS} y1={m.y} y2={m.y} />
+		{/each}
 
-	<!-- Draw the actual line graph -->
-	<path class="graph" {d} />
+		<!-- Draw the actual line graph -->
+		<path class="graph" {d} />
 
-	<!-- Draw the horizontal line on chart -->
-	{#if closestCoordinate}
-		<line
-			class="hline"
-			x1={AOX + (closestCoordinate[3] / distance) * CAW}
-			x2={AOX + (closestCoordinate[3] / distance) * CAW}
-			y1={AED}
-			y2={HEIGHT - AOY}
-		/>
+		<!-- Draw the horizontal line on chart -->
+		{#if closestCoordinate}
+			<line
+				class="hline"
+				x1={AOX + (closestCoordinate[3] / distance) * CAW}
+				x2={AOX + (closestCoordinate[3] / distance) * CAW}
+				y1={AED}
+				y2={height - AOY}
+			/>
 
-		<circle
-			class="point"
-			cx={AOX + (closestCoordinate[3] / distance) * CAW}
-			cy={AED + CAH - ((closestCoordinate[2] - minElevation) / (maxElevation - minElevation)) * CAH}
-			r="3"
-		/>
-	{/if}
+			<circle class="point" cx={AOX + (closestCoordinate[3] / distance) * CAW} cy={getY(closestCoordinate[2])} r="5" />
+		{/if}
 
-	<!-- The axes-->
-	<line class="axis" x1={AOX} x2={AOX} y1={AED + AAS} y2={HEIGHT - AOY} />
-	<line class="axis" x1={AOX} x2={WIDTH - AED - AAS} y1={HEIGHT - AOY} y2={HEIGHT - AOY} />
+		<!-- The axes-->
+		<line class="axis" x1={AOX} x2={AOX} y1={AED + AAS} y2={height - AOY} />
+		<line class="axis" x1={AOX} x2={width - AED - AAS} y1={height - AOY} y2={height - AOY} />
 
-	<!-- Arrows at the end of the axes -->
-	<path class="axis" d="M {AOX - AAS} {AED + AAS} l {AAS} -{AAS} l {AAS} {AAS}" />
-	<path class="axis" d="M {WIDTH - AED - AAS} {HEIGHT - AOY - AAS} l {AAS} {AAS} l -{AAS} {AAS}" />
+		<!-- Arrows at the end of the axes -->
+		<path class="axis" d="M {AOX - AAS} {AED + AAS} l {AAS} -{AAS} l {AAS} {AAS}" />
+		<path class="axis" d="M {width - AED - AAS} {height - AOY - AAS} l {AAS} {AAS} l -{AAS} {AAS}" />
 
-	<!-- Axis markers -->
-	{#each xMarkers as m}
-		<path class="marker" d="M {m.x} {HEIGHT - AOY} v 5" />
-		<text x={m.x} y={HEIGHT - 4} text-anchor="middle">{m.label}</text>
-	{/each}
-	{#each yMarkers as m}
-		<path class="marker" d="M {AOX} {m.y} h -5" />
-		<text x={AOX - 7} y={m.y + 4} text-anchor="end">{m.label}</text>
-	{/each}
-</svg>
+		<!-- Axis markers -->
+		{#each xMarkers as m}
+			<path class="marker" d="M {m.x} {height - AOY} v 5" />
+			<text x={m.x} y={height - 9} text-anchor="middle">{m.label} km</text>
+		{/each}
+		{#each yMarkers as m}
+			<path class="marker" d="M {AOX} {m.y} h -5" />
+			<text x={AOX - 7} y={m.y + 4} text-anchor="end">{m.label} m</text>
+		{/each}
+	</svg>
+</div>
 
 <style lang="scss">
-	svg {
-		aspect-ratio: 10 / 4;
+	.chart {
+		height: clamp(200px, 40vw, 400px);
+	}
 
-		#bg {
-			fill: var(--theme-light);
-		}
+	svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+
+		/* Dragging sideways moves the point, while swiping up and down still scrolls the page. */
+		touch-action: pan-y;
+		user-select: none;
+		-webkit-user-select: none;
 
 		line.axis {
 			stroke-width: 2;
@@ -205,15 +226,24 @@
 		}
 
 		path.graph {
-			fill: var(--theme-contrast);
+			fill: var(--theme-dark);
 			stroke-width: 2;
 			stroke: none;
 			stroke-linecap: round;
 		}
 
-		.hline {
+		.gridline {
 			stroke-width: 1;
-			stroke: black;
+			stroke: lightgray;
+		}
+
+		.hline {
+			stroke-width: 2;
+			stroke: var(--theme-contrast);
+		}
+
+		.point {
+			fill: var(--theme-contrast);
 		}
 
 		.marker {

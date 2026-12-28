@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { clearPendingUploads, createFileSaver, isUploadPending, queueUpload } from './fileUpload';
+import { clearPendingUploads, createFileSaver, isUploadPending, queueUpload, uploadFile } from './fileUpload';
+import { MAX_FILE_SIZE } from './validateFile';
 
 // Records the order in which things happen.
 let events: string[];
@@ -191,5 +192,36 @@ describe('saving', () => {
 		await expect(createFileSaver({ file: stored('old.pdf') })({ file: empty }, save)).resolves.toBeUndefined();
 		expect(consoleError).toHaveBeenCalled();
 		consoleError.mockRestore();
+	});
+});
+
+describe('uploadFile', () => {
+	const large = new File([new Uint8Array(MAX_FILE_SIZE + 1)], 'kort.pmtiles', { type: 'application/vnd.pmtiles' });
+
+	test('files that are too large for our server are uploaded directly to storage', async () => {
+		const requests: { url: string; method: string; body: unknown }[] = [];
+		vi.stubGlobal('fetch', async (url: string, { method, body }: { method: string; body: unknown }) => {
+			requests.push({ url, method, body });
+			return Response.json({ url: 'https://storage.test/session' });
+		});
+
+		await uploadFile('uploads/maps/kort.pmtiles', large);
+
+		expect(requests).toEqual([
+			{
+				url: '/admin/api/files/upload-session',
+				method: 'POST',
+				body: JSON.stringify({ address: 'uploads/maps/kort.pmtiles', type: 'application/vnd.pmtiles' })
+			},
+			{ url: 'https://storage.test/session', method: 'PUT', body: large }
+		]);
+	});
+
+	test('it fails if storage rejects a large file', async () => {
+		vi.stubGlobal('fetch', async (_url: string, { method }: { method: string }) =>
+			method === 'PUT' ? new Response('', { status: 503 }) : Response.json({ url: 'https://storage.test/session' })
+		);
+
+		await expect(uploadFile('uploads/maps/kort.pmtiles', large)).rejects.toThrow('503');
 	});
 });

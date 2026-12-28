@@ -1,20 +1,18 @@
 <script lang="ts">
-	import Divider from '#lib/components/Divider.svelte';
-	import Selector from '#lib/components/Selector.svelte';
-	import Dropdown from '#lib/components/Dropdown.svelte';
+	import SegmentedControl from '#lib/components/public/ui/SegmentedControl.svelte';
+	import Dropdown from '#lib/components/public/ui/Dropdown.svelte';
 	import RichText from '#lib/components/public/large/RichText.svelte';
 
 	import type Map from './Map.svelte';
 	import Chart from './Chart.svelte';
 
-	import { onMount } from 'svelte';
-
 	import type { Feature, Point } from 'geojson';
 	import type { RuteviserBlock } from '#lib/types/blocks.js';
 	import type { Course } from '#lib/types/courses.js';
 	import { getOrderedDocuments } from '#lib/functions/getOrderedDocuments.ts';
-	import { downloadCourse, getAspectRatio } from './helpers';
+	import { downloadCourse, getAspectRatio } from './helpers.ts';
 	import type { MapLayer } from '#lib/types/maps.js';
+	import { getMapSource } from '#lib/functions/maps/getMapSource.ts';
 
 	let { block }: { block: RuteviserBlock } = $props();
 
@@ -67,56 +65,31 @@
 	let selectedCourse: number = $state(0);
 	let course: Course = $derived(courses[selectedCourse]);
 
-	let select = (courseIndex: number) => {
-		selectedCourse = courseIndex;
-	};
-
 	// Define boolean state for wheter more info is shown and wheter fullscreen mode is enabled.
 	let moreInfoVisible = $state(false);
 	let fullscreen = $state(false);
 
-	// Avoids issue with map being shown on only part of page when full screen is selected.
-	$effect(() => {
-		if (fullscreen) {
-			window.scrollTo(0, 0);
-		}
-	});
-
 	// The point selected on the chart and shown on the map ([lng, lat] in decimal degrees)
 	let selectedPoint: [number, number, number, number] | undefined = $state();
 
-	// Binding target for "moreInfo" element, in order to set max height for smooth animation.
-	let moreInfo: HTMLElement | undefined = $state();
-	onMount(() => {
-		if (!moreInfo) return;
-		const childEl = moreInfo.firstChild as HTMLElement | null;
-		if (!childEl) return;
-		const moreInfoHeight = childEl.clientHeight + 50;
-		document.documentElement.style.setProperty('--max-height', `${moreInfoHeight}px`);
-	});
+	const formatElevation = (elevation: number) =>
+		elevation.toLocaleString('da-DK', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 </script>
 
-<div class="ruteviser">
-	<div class={['top-bar', { fullscreen }]}>
+<div class={['ruteviser', { fullscreen }]}>
+	<div class="top-bar">
 		{#if status === 'loading'}
 			Henter ruter...
 		{:else if status === 'failed'}
 			Ruterne kunne ikke hentes. Prøv at genindlæse siden.
 		{:else}
-			{#each courses as courseToDisplay, i (i)}
-				{#if i !== 0}
-					<Divider />
-				{/if}
-				<Selector id={i} selected={selectedCourse} onclick={() => select(i)}>
-					{courseToDisplay.name}
-				</Selector>
-			{/each}
+			<SegmentedControl label="Vælg rute" options={courses.map(({ name }) => name)} bind:selected={selectedCourse} />
 		{/if}
 
-		<button class="download" bind:this={downloadTrigger}>
+		<button class="download" title="Download rute" bind:this={downloadTrigger}>
 			<span class="material-icons-round"> download </span>
 		</button>
-		<Dropdown bind:trigger={downloadTrigger}>
+		<Dropdown trigger={downloadTrigger}>
 			<button class="d-opts" onclick={async () => await downloadCourse(course, 'GPX')}>
 				<span class="material-icons-round">route</span>GPX
 			</button>
@@ -127,15 +100,15 @@
 				<span class="material-icons-round">description</span>PDF
 			</button>
 		</Dropdown>
-		<button bind:this={layerTrigger}>
+		<button title="Vælg kort" bind:this={layerTrigger}>
 			<span class="material-icons-round"> layers </span>
 		</button>
-		<Dropdown bind:trigger={layerTrigger}>
+		<Dropdown trigger={layerTrigger}>
 			{#each maps as map, i (i)}
 				<button onclick={() => (selectedMap = i)} class="d-opts">{map.displayName || map.name}</button>
 			{/each}
 		</Dropdown>
-		<button onclick={() => (fullscreen = !fullscreen)}>
+		<button title={fullscreen ? 'Luk fuld skærm' : 'Fuld skærm'} onclick={() => (fullscreen = !fullscreen)}>
 			<span class="material-icons-round"> {fullscreen ? 'fullscreen_exit' : 'fullscreen'} </span>
 		</button>
 	</div>
@@ -147,17 +120,37 @@
 			displayTrack={JSON.parse(course.displayTrack ?? '')}
 			{points}
 			{selectedPoint}
-			mapSource={maps[selectedMap].source}
+			mapSource={getMapSource(maps[selectedMap])}
 			bounds={block.bounds}
 			{fullscreen}
 		/>
 
 		<div class="info-bar">
-			<span class="material-icons-round" title="Længde">straighten</span>
-			<span>{course?.distance ? Math.round(course.distance) + ' m' : ''}</span>
-			<span class="material-symbols-rounded" title="Stigning">elevation</span>
-			<span>{course?.elevation ? Math.round(course.elevation) + ' m' : ''}</span>
-			<button class={{ visible: moreInfoVisible }} onclick={() => (moreInfoVisible = !moreInfoVisible)}>
+			<div class={['stats', { replaceable: selectedPoint }]}>
+				<span class="material-icons-round" title="Længde">straighten</span>
+				<span>{course?.distance ? Math.round(course.distance) + ' m' : ''}</span>
+				<span class="material-symbols-rounded" title="Stigning">elevation</span>
+				<span>{course?.elevation ? Math.round(course.elevation) + ' m' : ''}</span>
+			</div>
+			{#if selectedPoint}
+				<!-- The dot matches the one that marks the point on the chart and the map. -->
+				<div class="stats">
+					<span class="dot"></span>
+					<span class="material-icons-round" title="Afstand fra start">straighten</span>
+					<span>{Math.round(selectedPoint[3])} m</span>
+					<span class="material-symbols-rounded" title="Højde over havet">landscape</span>
+					<span>{formatElevation(selectedPoint[2])} m.o.h.</span>
+					<!-- A mouse can just leave the chart to remove the point. -->
+					<button class="remove-point" title="Fjern punkt" onclick={() => (selectedPoint = undefined)}>
+						<span class="material-icons-round">close</span>
+					</button>
+				</div>
+			{/if}
+			<button
+				title="Hjælp"
+				class={['help', { visible: moreInfoVisible }]}
+				onclick={() => (moreInfoVisible = !moreInfoVisible)}
+			>
 				<span class="material-icons-round">
 					{#if !moreInfoVisible}
 						help
@@ -167,51 +160,48 @@
 				</span>
 			</button>
 		</div>
-		<div bind:this={moreInfo} class={['more-info', { visible: moreInfoVisible }]}>
+		<div class={['more-info', { visible: moreInfoVisible }]}>
 			<!-- TODO: Make this editable in admin panel -->
 			<!-- <RichText richText={{ time: 0, version: '', blocks: [] }} /> -->
-			 {#if ['OpenStreetMap', 'OpenTopoMap'].includes(maps[selectedMap].name)}
-				<p>&copy; OpenStreetMap bidragsydere. </p>
+			{#if ['OpenStreetMap', 'OpenTopoMap'].includes(maps[selectedMap].name)}
+				<p>&copy; OpenStreetMap bidragsydere.</p>
 			{/if}
+			<p>Brug download-knappen i øverste højre hjørne til at downloade den valgte rute som GPX, KML og PDF.</p>
 			<p>
-				Ruterne er de endelige ruter, som løbes d. 20. juni 2026. Brug download-knappen i øverste højre hjørne til at downloade den 
-				valgte rute som GPX, KML og PDF.
-			</p>
-			<p>
-				<b>Signaturforklaring<br/></b>
-				<img src="/point-icons/p.png" class="point-icon" alt="Parkering" /> Parkering<br/>
-				<img src="/point-icons/sp.png" class="point-icon" alt="Stævneplads" /> Stævneplads<br/>
-				<img src="/point-icons/bs.png" class="point-icon" alt="Ballespurt" /> Bakkespurt<br/>
-				<img src="/point-icons/vp.png" class="point-icon" alt="Væskepost" /> Væskeposter<br/>
-				<img src="/point-icons/s.png" class="point-icon" alt="Start" /> Start<br/>
+				<b>Signaturforklaring<br /></b>
+				<img src="/point-icons/p.png" class="point-icon" alt="Parkering" /> Parkering<br />
+				<img src="/point-icons/sp.png" class="point-icon" alt="Stævneplads" /> Stævneplads<br />
+				<img src="/point-icons/bs.png" class="point-icon" alt="Bakkespurt" /> Bakkespurt<br />
+				<img src="/point-icons/vp.png" class="point-icon" alt="Væskepost" /> Væskeposter<br />
+				<img src="/point-icons/s.png" class="point-icon" alt="Start" /> Start<br />
 				<img src="/point-icons/m.png" class="point-icon" alt="Mål" /> Mål
 			</p>
-			<p>Zoom ind for at se navne på punkterne.</p>
+			<p>
+				Hold musen over et punkt på kortet, eller tryk på det, for at se dets navn. Åbn fuld skærm for at få et større
+				kort.
+			</p>
 			<p>21 km-ruten løber to omgange i det østlige Ravnholm og to omgange i Geel Skov.</p>
-			<p>Hold musen henover højdeprofilen herunder for at få markeret lokationen på kortet. Tryk med musen for at få den til at blive.&nbsp;</p>
-			<p>Kort og højdeprofil virker bedst på computeren.</p>
+			<p>
+				Træk fingeren hen over højdeprofilen, eller hold musen over den, for at se stedet på kortet. Med mus kan du
+				klikke for at få punktet til at blive.
+			</p>
 		</div>
 
 		<Chart dataTrack={JSON.parse(course.dataTrack ?? '{}')} bind:closestCoordinate={selectedPoint} />
 	{/if}
-	<div class="bottom-bar">
-		{#if selectedPoint}
-			<span class="material-icons-round"> straighten </span>
-			<span>{Math.round(selectedPoint[3])} m</span>
-			<span class="material-symbols-rounded"> landscape </span>
-			<span>{Math.round(selectedPoint[2])} m.o.h.</span>
-		{/if}
-	</div>
 </div>
 
 <style lang="scss">
-	$border-radius: 1.2rem;
+	$border: 1px solid var(--theme-light);
+
+	/* Small screens and touch screens, where buttons must be large enough for a finger. */
+	$touch: 'only screen and (max-width: 650px), (pointer: coarse)';
 
 	@mixin bar {
-		height: 2.2rem;
-		padding: 0.7rem;
+		height: var(--bar-height);
+		flex-shrink: 0;
+		padding: 0 var(--side-padding);
 		box-sizing: border-box;
-		background-color: var(--theme-light);
 		display: flex;
 		align-items: center;
 	}
@@ -221,62 +211,162 @@
 			display: flex;
 			align-items: center;
 			background-color: transparent;
-			color: black;
+			color: inherit;
 			border: none;
 			font-size: 1rem;
 			cursor: pointer;
+
+			@media #{$touch} {
+				min-width: 2.75rem;
+				min-height: 2.75rem;
+				justify-content: center;
+			}
 		}
 	}
 
 	.ruteviser {
-		max-width: var(--page-max-width);
-		padding: 0 1rem;
+		--side-padding: 0.7rem;
+		--bar-height: 2.2rem;
+		--icon-inset: 0rem; /* The space between an icon and the edge of its button */
 
+		width: calc(100% - 2rem);
+		max-width: var(--page-max-width);
+		box-sizing: border-box;
 		margin: 0.5rem auto;
-		border-radius: $border-radius;
+
+		border: $border;
+		border-radius: 0.3rem;
+		overflow: hidden; /* Keeps the corners of the content inside the rounded border */
+
+		/* Fills the full width of small screens, so only the horizontal borders are needed. */
+		@media only screen and (max-width: 650px) {
+			--side-padding: 1rem; /* Aligned with the text on the page */
+			width: 100%;
+			border-left: none;
+			border-right: none;
+			border-radius: 0;
+		}
+
+		@media #{$touch} {
+			--bar-height: 3rem;
+			--icon-inset: 0.625rem;
+		}
+
+		/* The map takes up the space that is left by the bars and a low chart. */
+		&.fullscreen {
+			position: fixed;
+			z-index: 2000; /* Above the header */
+			inset: 0;
+			width: auto;
+			max-width: none;
+			margin: 0;
+			border: none;
+			border-radius: 0;
+			background-color: white;
+			display: flex;
+			flex-direction: column;
+
+			:global(.chart) {
+				flex-shrink: 0;
+				height: clamp(110px, 25dvh, 220px);
+			}
+
+			.more-info {
+				flex-shrink: 0;
+
+				&.visible {
+					max-height: 45dvh;
+					overflow-y: auto;
+				}
+			}
+		}
 
 		.top-bar {
 			@include bar;
 			@include bar-buttons;
-			border-radius: $border-radius $border-radius 0 0;
+			background-color: var(--theme-dark);
+			color: white;
 
 			button {
 				margin-left: 0.2rem;
+
+				@media #{$touch} {
+					margin-left: 0;
+				}
 
 				&.download {
 					margin-left: auto;
 				}
 			}
 
-			&.fullscreen {
-				position: absolute;
-				z-index: 20;
-				width: 100vw;
-				top: 0;
-				left: 0;
-				border-radius: 0;
+			/* Aligns the last icon with the edge of the content */
+			> button:last-child {
+				margin-right: calc(-1 * var(--icon-inset));
 			}
 		}
 
-		.d-opts {
+		.top-bar .d-opts {
 			margin: 0.1rem;
 			display: flex;
 			flex-direction: row;
 			gap: 0.3rem;
+
+			@media #{$touch} {
+				padding: 0 0.75rem;
+				justify-content: flex-start;
+			}
 		}
 
 		.info-bar {
 			@include bar;
 			@include bar-buttons;
+			border-top: $border;
+			border-bottom: $border;
 
-			gap: 0.2rem;
+			gap: 1.5rem;
+			color: black;
 
-			:nth-child(2) {
-				margin-right: 1rem;
+			.stats {
+				display: flex;
+				align-items: center;
+				gap: 0.2rem;
+				white-space: nowrap;
+				font-variant-numeric: tabular-nums; /* The numbers don't move while they change */
+
+				/* Space between each icon with its value */
+				span + .material-symbols-rounded {
+					margin-left: 1rem;
+				}
 			}
 
-			:last-child {
+			.dot {
+				width: 0.6rem;
+				height: 0.6rem;
+				margin-right: 0.3rem;
+				border-radius: 50%;
+				background-color: var(--theme-contrast);
+			}
+
+			/* There isn't room for both on small screens, so the selected point is shown instead of the totals. */
+			@media only screen and (max-width: 650px) {
+				gap: 0.5rem;
+
+				.replaceable {
+					display: none;
+				}
+			}
+
+			.remove-point {
+				display: none;
+
+				@media (hover: none) {
+					display: flex;
+				}
+			}
+
+			.help {
 				margin-left: auto;
+				margin-right: calc(-1 * var(--icon-inset));
 				transition: rotate 400ms ease-out;
 
 				&.visible {
@@ -286,9 +376,8 @@
 		}
 
 		.more-info {
-			padding: 0 0.7rem;
+			padding: 0 var(--side-padding);
 			box-sizing: border-box;
-			background-color: var(--theme-light);
 			max-height: 0;
 			overflow: hidden;
 
@@ -297,31 +386,26 @@
 				padding 200ms ease-in; /* up */
 
 			p {
-					color: black;
-				}
+				color: black;
+			}
 
 			.point-icon {
 				height: 1rem;
 			}
 
 			&.visible {
-				max-height: var(--max-height, 40rem);
-				padding: 0.7rem;
+				max-height: 40rem;
+				padding: 0.7rem var(--side-padding);
+				border-bottom: $border;
 				transition:
 					max-height 500ms ease-out,
 					padding 300ms; /* down */
 			}
 		}
+	}
 
-		.bottom-bar {
-			@include bar;
-			border-radius: 0 0 $border-radius $border-radius;
-			margin-top: -0.25rem; /* No idea why but I need to do this or there is a gap */
-			gap: 0.2rem;
-
-			:nth-child(2) {
-				margin-right: 1rem;
-			}
-		}
+	/* The page behind shouldn't scroll. */
+	:global(body:has(.ruteviser.fullscreen)) {
+		overflow: hidden;
 	}
 </style>

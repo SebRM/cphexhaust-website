@@ -2,6 +2,7 @@ import { assertResponseOk } from '#lib/functions/assertResponseOk.ts';
 import { createFileAddress } from '#lib/functions/createFileAddress.ts';
 import { splitFilename } from '#lib/functions/filenames.ts';
 import { findFiles } from '#lib/functions/findFiles.ts';
+import { MAX_FILE_SIZE } from '#lib/functions/validateFile.ts';
 import type { FileMetadata } from '#lib/types/fileMetadata.js';
 
 // Files chosen by the user, which are uploaded to the given addresses on the next save.
@@ -80,6 +81,8 @@ export const createFileSaver = (initialData: unknown) => {
 
 // Uploads a file to cloud storage.
 export const uploadFile = async (address: string, file: File) => {
+	if (file.size > MAX_FILE_SIZE) return uploadLargeFile(address, file);
+
 	const formData = new FormData();
 	formData.append('file', file);
 	formData.append('address', address);
@@ -90,6 +93,19 @@ export const uploadFile = async (address: string, file: File) => {
 	});
 
 	await assertResponseOk(response);
+};
+
+// Uploads a file directly to cloud storage, since our own server only accepts files up to a certain size.
+const uploadLargeFile = async (address: string, file: File) => {
+	const response = await fetch('/admin/api/files/upload-session', {
+		method: 'POST',
+		body: JSON.stringify({ address, type: file.type })
+	});
+	await assertResponseOk(response);
+
+	const { url } = await response.json();
+	const upload = await fetch(url, { method: 'PUT', body: file });
+	if (!upload.ok) throw new Error(`${file.name} kunne ikke uploades (fejlkode ${upload.status}).`);
 };
 
 // Deletes a file from cloud storage.

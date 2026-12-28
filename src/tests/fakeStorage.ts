@@ -1,6 +1,9 @@
 // A minimal in-memory version of the Google Cloud Storage bucket. Maps file addresses to their content.
 export const files = new Map<string, string>();
 
+// The upload sessions that were created.
+export const uploadSessions: { address: string; origin?: string; metadata?: { contentType?: string } }[] = [];
+
 export const bucket = {
 	file: (address: string) => ({
 		address,
@@ -13,8 +16,16 @@ export const bucket = {
 
 		delete: async () => {
 			files.delete(address);
+		},
+
+		createResumableUpload: async (options: { origin?: string; metadata?: { contentType?: string } }) => {
+			uploadSessions.push({ address, ...options });
+			return [`https://storage.test/session/${uploadSessions.length}`];
 		}
 	})
 };
 
-export const reset = () => files.clear();
+export const reset = () => {
+	files.clear();
+	uploadSessions.length = 0;
+};

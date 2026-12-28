@@ -91,6 +91,16 @@ Uploaded KML/GPX files are processed **in the browser** when an admin clicks "Be
 
 The resulting `displayTrack` (map) and `dataTrack` (elevation chart) are stored on the course as JSON **strings**. `dataTrack` coordinates are `[lng, lat, elevation, cumulative distance in metres]`. The `Ruteviser` block fetches its courses, map layers and points client-side through the public API.
 
+### Orienteering maps
+
+On the Kort edit page (`MapFileEditor.svelte`), an admin can choose an `.omap`, `.xmap` or `.ocd` file. The **browser** draws it as tiles in web workers and packs them into one PMTiles file, which is saved as `tileFile` on the map document. The map file itself is never uploaded, because the public API would make it available to everyone. `getMapSource` chooses between `tileFile` and the tile server addresses in `source`, and MapLibre reads single tiles from the file with range requests (`pmtilesProtocol.ts`).
+
+- The code is in `src/lib/functions/maps/`: `mapFile.ts` (main thread) → `mapWorker.ts` → `mapDrawing.ts` (map to SVG) → resvg (SVG to pixels), and finally `createPmtiles.ts`.
+- The map files are read by a modified copy of panmap in `src/lib/vendor/panmap`. Its README lists the changes. It is licensed under AGPL-3.0, so the source code of the website must be available to its visitors.
+- Dashed lines and symbols along lines must look like in **OCAD**, also in files from OpenOrienteering Mapper. The rules are in `dashes.ts`, and were found by measuring lines drawn by OCAD. Don't adapt them to a specific map.
+- Don't use `clip-path` in the SVG. It makes resvg around 50 times slower.
+- Files above `MAX_FILE_SIZE` are uploaded directly to storage through an upload session (`/admin/api/files/upload-session`), because our own server and Cloud Run limit the size of requests.
+
 ## Conventions
 
 - User-facing text and admin route names are in Danish (`sider` = pages, `ruter` = courses, `kort` = maps, `punkter` = points, `generelt` = general). Code and comments are in English.
