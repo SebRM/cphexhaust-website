@@ -8,10 +8,11 @@
 		listItems: T[];
 		displayKeys: NestedKeyOf<T>[];
 		headings: string[];
+		narrowColumns?: number;
 		collection: 'courses' | 'pages' | 'maps' | 'points';
 	}
 
-	let { listItems = $bindable(), displayKeys, headings, collection }: Props<T> = $props();
+	let { listItems = $bindable(), displayKeys, headings, narrowColumns, collection }: Props<T> = $props();
 
 	const deleteDocument = async (id: string) => {
 		const response = await fetch(`/admin/api/${collection}/${id}`, {
@@ -53,6 +54,7 @@
 <List
 	bind:listItems
 	{headings}
+	{narrowColumns}
 	{displayKeys}
 	deleteListItem={deleteDocument}
 	setItemOrder={setDocumentOrder}

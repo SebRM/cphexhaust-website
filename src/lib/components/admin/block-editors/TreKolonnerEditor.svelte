@@ -45,4 +45,11 @@
 		flex-flow: column nowrap;
 		gap: 2rem;
 	}
+
+	@media only screen and (max-width: 767px) {
+		.headings {
+			flex-flow: column nowrap;
+			gap: 1rem;
+		}
+	}
 </style>

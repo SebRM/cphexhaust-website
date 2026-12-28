@@ -107,4 +107,13 @@
 			}
 		}
 	}
+
+	@media only screen and (max-width: 767px) {
+		.field .file-field {
+			box-sizing: border-box;
+			height: calc(2rem + 2px);
+			min-width: 0;
+			max-width: 100%;
+		}
+	}
 </style>

@@ -297,4 +297,14 @@
 		font-size: 1.25rem;
 		line-height: 1;
 	}
+
+	@media only screen and (max-width: 767px) {
+		.content {
+			width: calc(100vw - 4rem); // The popup has 1rem of padding and 1rem of space around it.
+		}
+
+		.fields > :global(label) {
+			width: 100%;
+		}
+	}
 </style>

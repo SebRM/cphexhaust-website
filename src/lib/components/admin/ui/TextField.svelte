@@ -44,4 +44,13 @@
 			}
 		}
 	}
+
+	@media only screen and (max-width: 767px) {
+		label input,
+		label input.double {
+			box-sizing: border-box;
+			height: calc(2rem + 2px);
+			width: 100%;
+		}
+	}
 </style>

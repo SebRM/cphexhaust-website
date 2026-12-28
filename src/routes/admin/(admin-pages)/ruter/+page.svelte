@@ -15,6 +15,7 @@
 <OrderedCollectionList
 	bind:listItems
 	headings={['Navn', 'År', 'Distance', 'Stigning', 'Aktiv?']}
+	narrowColumns={2}
 	displayKeys={['name', 'year', 'distance', 'elevation', 'active']}
 	collection="courses"
 />

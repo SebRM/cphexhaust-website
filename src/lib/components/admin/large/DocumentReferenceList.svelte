@@ -12,6 +12,7 @@
 		fields: string[];
 		displayKeys: string[];
 		headings: string[];
+		narrowColumns?: number;
 		label: string;
 		loadingText?: string;
 		popupLabel?: string;
@@ -24,6 +25,7 @@
 		collection,
 		fields,
 		headings,
+		narrowColumns,
 		displayKeys,
 		label,
 		loadingText = 'Henter...',
@@ -56,7 +58,7 @@
 {#await documents.load()}
 	<p>{loadingText}</p>
 {:then _}
-	<List bind:listItems={documents.selectedDocuments} {headings} {displayKeys} {editListItem} />
+	<List bind:listItems={documents.selectedDocuments} {headings} {narrowColumns} {displayKeys} {editListItem} />
 {/await}
 
 {#if editingIndex !== null}

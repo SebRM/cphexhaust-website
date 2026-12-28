@@ -1,30 +1,33 @@
 <script lang="ts">
 	interface Props {
 		displayValues: (string | number | boolean | undefined)[];
+		narrowColumns: number;
 		reorderAction: (dir: 'up' | 'down') => void;
 		editAction: () => void;
 		duplicateAction: () => void;
 		deleteAction: () => void;
 	}
 
-	let { displayValues, reorderAction, editAction, duplicateAction, deleteAction }: Props = $props();
+	let { displayValues, narrowColumns, reorderAction, editAction, duplicateAction, deleteAction }: Props = $props();
 
 	const randomId = 'edit-' + Math.random().toString();
 </script>
 
 <div class="list-item">
 	<label for={randomId}>
-		{#each displayValues as value}
+		{#each displayValues as value, i}
 			{#if typeof value === 'string'}
-				<span class="val" title={value}>{value}</span>
+				<span class={['val', { 'wide-only': i >= narrowColumns }]} title={value}>{value}</span>
 			{:else if typeof value === 'number'}
-				<span class="val" title={Math.round(value).toString()}>{Math.round(value).toString()}</span>
+				<span class={['val', { 'wide-only': i >= narrowColumns }]} title={Math.round(value).toString()}>
+					{Math.round(value).toString()}
+				</span>
 			{:else if typeof value === 'boolean'}
-				<span class="check material-icons-round">
+				<span class={['check material-icons-round', { 'wide-only': i >= narrowColumns }]}>
 					{#if value}done{/if}
 				</span>
 			{:else}
-				<span>&nbsp;</span>
+				<span class={{ 'wide-only': i >= narrowColumns }}>&nbsp;</span>
 			{/if}
 		{/each}
 	</label>
@@ -150,5 +153,15 @@
 
 	.list-item:nth-child(2) > .actions > .down {
 		margin-left: 2rem;
+	}
+
+	@media only screen and (max-width: 767px) {
+		.wide-only {
+			display: none;
+		}
+
+		.val {
+			max-width: none;
+		}
 	}
 </style>

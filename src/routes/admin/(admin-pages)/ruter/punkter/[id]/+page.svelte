@@ -3,9 +3,7 @@
 
 	import { saveData } from '#lib/functions/saveData.ts';
 	import { createEditSession } from '#lib/functions/createEditSession.svelte.ts';
-	import Title from '#lib/components/admin/ui/Title.svelte';
 	import EditPageTopBar from '#lib/components/admin/large/EditPageTopBar.svelte';
-	import BackLink from '#lib/components/admin/ui/BackLink.svelte';
 	import TextField from '#lib/components/admin/ui/TextField.svelte';
 	import NumberField from '#lib/components/admin/ui/NumberField.svelte';
 	import SelectField from '#lib/components/admin/ui/SelectField.svelte';
@@ -23,11 +21,7 @@
 	let point = $derived(edit.data.point);
 </script>
 
-<EditPageTopBar {...edit}>
-	<Title>Redigér punkt</Title>
-	<p class="sub">ID: &nbsp;{edit.data.id}</p>
-	<BackLink href="/admin/ruter/punkter" />
-</EditPageTopBar>
+<EditPageTopBar {...edit} title="Redigér punkt" backLink="/admin/ruter/punkter" id={edit.data.id} />
 
 <div class="fields">
 	<TextField label="Navn" bind:value={point.properties.name} />
@@ -58,11 +52,14 @@
 		gap: 2rem;
 	}
 
-	.sub {
-		margin-top: 0.5rem;
-	}
-
 	.spacing-2 {
 		height: 2rem;
+	}
+
+	@media only screen and (max-width: 767px) {
+		.fields {
+			flex-flow: column nowrap;
+			gap: 1rem;
+		}
 	}
 </style>

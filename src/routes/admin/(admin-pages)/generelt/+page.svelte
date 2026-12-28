@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { PageServerData } from './$types';
 
-	import Title from '#lib/components/admin/ui/Title.svelte';
 	import Subtitle from '#lib/components/admin/ui/Subtitle.svelte';
 	import TextField from '#lib/components/admin/ui/TextField.svelte';
 	import DateField from '#lib/components/admin/ui/DateField.svelte';
@@ -37,9 +36,7 @@
 	let general = $derived(edit.data);
 </script>
 
-<EditPageTopBar changesMade={edit.changesMade} save={edit.save}>
-	<Title>Generelt</Title>
-</EditPageTopBar>
+<EditPageTopBar changesMade={edit.changesMade} save={edit.save} title="Generelt" />
 
 <div class="field-cluster">
 	<DateField label="Løbsdato" bind:value={general.date} />
@@ -169,5 +166,13 @@
 
 	.spacing-2 {
 		height: 2rem;
+	}
+
+	@media only screen and (max-width: 767px) {
+		.field-cluster,
+		.headings {
+			flex-flow: column nowrap;
+			gap: 1rem;
+		}
 	}
 </style>

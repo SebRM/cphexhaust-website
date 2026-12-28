@@ -29,4 +29,12 @@
 		flex-flow: row wrap;
 		gap: 2rem;
 	}
+
+	@media only screen and (max-width: 767px) {
+		.text-fields,
+		.use-button-fields {
+			flex-flow: column nowrap;
+			gap: 1rem;
+		}
+	}
 </style>

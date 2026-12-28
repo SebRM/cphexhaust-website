@@ -50,4 +50,25 @@
 			transform: translateY(-1.5rem);
 		}
 	}
+
+	@media only screen and (max-width: 767px) {
+		menu {
+			position: static;
+			height: auto;
+			flex-flow: row nowrap;
+			align-items: stretch;
+			border-right: none;
+			border-bottom: 1px solid var(--theme-dark);
+
+			img {
+				width: 5.5rem;
+				min-width: 0;
+				margin: 0.5rem auto 0.5rem 0.5rem;
+			}
+
+			span.admin {
+				display: none;
+			}
+		}
+	}
 </style>

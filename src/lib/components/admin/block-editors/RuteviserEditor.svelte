@@ -26,6 +26,7 @@
 	collection="courses"
 	fields={['name', 'year', 'distance', 'elevation']}
 	headings={['Navn', 'År', 'Længde', 'Stigning']}
+	narrowColumns={2}
 	displayKeys={['name', 'year', 'distance', 'elevation'] as NestedKeyOf<Course>[]}
 	label="Ruter"
 	loadingText="Henter tilgængelige ruter..."

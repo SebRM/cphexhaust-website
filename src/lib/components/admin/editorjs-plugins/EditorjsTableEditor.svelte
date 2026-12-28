@@ -264,4 +264,12 @@
 			}
 		}
 	}
+
+	// Wide tables scroll sideways on narrow screens. The padding leaves room for the add buttons at the edges.
+	@media only screen and (max-width: 767px) {
+		.wrapper {
+			overflow-x: auto;
+			padding: 0.5rem;
+		}
+	}
 </style>

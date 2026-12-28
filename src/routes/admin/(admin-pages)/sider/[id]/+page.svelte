@@ -2,8 +2,6 @@
 	import type { PageServerData } from './$types';
 
 	import EditPageTopBar from '#lib/components/admin/large/EditPageTopBar.svelte';
-	import BackLink from '#lib/components/admin/ui/BackLink.svelte';
-	import Title from '#lib/components/admin/ui/Title.svelte';
 	import Subtitle from '#lib/components/admin/ui/Subtitle.svelte';
 	import Button from '#lib/components/admin/ui/Button.svelte';
 	import BlockEditor from '#lib/components/admin/block-editors/BlockEditor.svelte';
@@ -32,11 +30,13 @@
 	let selectedBlockToAdd = $state(Object.keys(availableContentBlocks)[0]);
 </script>
 
-<EditPageTopBar changesMade={edit.changesMade} save={edit.save}>
-	<Title>Redigér side</Title>
-	<p class="sub">ID: &nbsp;{edit.data.id}</p>
-	<BackLink href="/admin/sider" />
-</EditPageTopBar>
+<EditPageTopBar
+	changesMade={edit.changesMade}
+	save={edit.save}
+	title="Redigér side"
+	backLink="/admin/sider"
+	id={edit.data.id}
+/>
 
 <div class="fields-container">
 	<TextField label="Titel" bind:value={page.title} />
@@ -92,9 +92,6 @@
 </div>
 
 <style lang="scss">
-	.sub {
-		margin-top: 0.5rem;
-	}
 	.fields-container {
 		display: flex;
 		flex-flow: row wrap;
@@ -115,5 +112,16 @@
 		align-items: center;
 		justify-content: end;
 		gap: 0.5rem;
+	}
+
+	@media only screen and (max-width: 767px) {
+		.fields-container {
+			flex-flow: column nowrap;
+			gap: 1rem;
+		}
+
+		.add-content-container {
+			flex-wrap: wrap;
+		}
 	}
 </style>

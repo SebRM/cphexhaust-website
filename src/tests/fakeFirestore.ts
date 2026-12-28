@@ -62,6 +62,10 @@ export const db = {
 				return data ? snapshot({ id, data }) : { id, exists: false, data: () => undefined };
 			},
 
+			set: async (data: Data) => {
+				getCollection(name).set(id, structuredClone(data));
+			},
+
 			delete: async () => {
 				getCollection(name).delete(id);
 			}

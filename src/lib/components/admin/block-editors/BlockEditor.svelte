@@ -130,4 +130,26 @@
 	.block-editor:first-child > .top-bar > .up {
 		display: none;
 	}
+
+	@media only screen and (max-width: 767px) {
+		.block-editor .top-bar {
+			.left {
+				min-width: 0;
+			}
+
+			h3 {
+				overflow: hidden;
+				white-space: nowrap;
+				text-overflow: ellipsis;
+			}
+
+			button {
+				flex-shrink: 0;
+			}
+
+			button.down {
+				margin-right: 0.5rem;
+			}
+		}
+	}
 </style>

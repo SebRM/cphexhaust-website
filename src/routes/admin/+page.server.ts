@@ -1,5 +1,6 @@
 import type { Actions, PageServerLoad } from './$types';
 
+import { dev } from '$app/env';
 import { ADMIN_PASSWORD_HASH } from '$app/env/private';
 import bcrypt from 'bcrypt';
 import { fail, redirect } from '@sveltejs/kit';
@@ -38,7 +39,8 @@ export const actions = {
 		cookies.set('admin_session', sessionUUID, {
 			path: '/',
 			httpOnly: true,
-			secure: true,
+			// Browsers reject secure cookies over http, which is how phones on the same network reach the dev server.
+			secure: !dev,
 			sameSite: 'strict'
 		});
 

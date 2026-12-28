@@ -1,14 +1,15 @@
 <script lang="ts">
 	interface Props {
 		headings: string[];
+		narrowColumns: number;
 	}
 
-	let { headings }: Props = $props();
+	let { headings, narrowColumns }: Props = $props();
 </script>
 
 <div class="list-header">
 	{#each headings as heading, i}
-		<span title={heading} class="heading"><b>{heading}</b></span>
+		<span title={heading} class={['heading', { 'wide-only': i >= narrowColumns }]}><b>{heading}</b></span>
 	{/each}
 	<span class="empty"></span>
 </div>
@@ -30,5 +31,11 @@
 		overflow: hidden;
 		white-space: nowrap;
 		text-overflow: ellipsis;
+	}
+
+	@media only screen and (max-width: 767px) {
+		.wide-only {
+			display: none;
+		}
 	}
 </style>

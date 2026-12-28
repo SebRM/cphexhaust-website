@@ -60,4 +60,23 @@
 			color: white;
 		}
 	}
+
+	@media only screen and (max-width: 767px) {
+		a,
+		button {
+			flex-direction: column;
+			justify-content: center;
+			gap: 0.125rem;
+			padding: 0.5rem;
+
+			span:last-child {
+				font-size: 0.875rem;
+				white-space: nowrap;
+			}
+
+			&.end {
+				margin-top: 0;
+			}
+		}
+	}
 </style>

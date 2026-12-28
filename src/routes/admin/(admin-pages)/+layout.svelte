@@ -28,6 +28,8 @@
 		align-items: flex-start;
 		--theme-background: #f8f8f8;
 		background-color: var(--theme-background);
+		// Cuts off the line below EditPageTopBar, which would otherwise make the page wider on touch screens.
+		overflow-x: clip;
 
 		.admin-page {
 			padding: 2rem;
@@ -38,5 +40,19 @@
 
 	:global(p) {
 		margin-bottom: 0.5rem;
+	}
+
+	// The menu is placed above the page on narrow screens.
+	@media only screen and (max-width: 767px) {
+		.container {
+			flex-direction: column;
+			align-items: stretch;
+			min-height: 100vh;
+
+			.admin-page {
+				padding: 1rem;
+				min-width: 0;
+			}
+		}
 	}
 </style>

@@ -87,4 +87,22 @@
 		padding: 0.5rem;
 		margin: -0.5rem;
 	}
+
+	@media only screen and (max-width: 767px) {
+		dialog {
+			height: 100dvh; // Without the area behind the toolbars of the browser
+		}
+
+		.popup {
+			max-height: calc(100dvh - 2rem);
+			padding: 1rem;
+			gap: 1rem;
+		}
+
+		// Never wider than the popup, not counting the negative margin.
+		.popup-content {
+			box-sizing: border-box;
+			max-width: calc(100% + 1rem);
+		}
+	}
 </style>

@@ -9,6 +9,8 @@
 		listItems: (T & ListItemBase)[];
 		displayKeys: NestedKeyOf<T>[];
 		headings: string[];
+		// The number of columns shown on narrow screens. The rest are hidden in ListHeader and ListItem.
+		narrowColumns?: number;
 		deleteListItem?: (id: string) => Promise<void>;
 		setItemOrder?: (id: string, order: number) => Promise<void>;
 		duplicateListItem?: (id: string) => Promise<{ id: string; order?: number }>;
@@ -22,6 +24,7 @@
 		listItems = $bindable(),
 		displayKeys,
 		headings,
+		narrowColumns = 1,
 		deleteListItem,
 		setItemOrder,
 		duplicateListItem,
@@ -150,8 +153,8 @@
 </script>
 
 <div class="list">
-	<div class="list-grid" style={`--column-count: ${headings.length}`}>
-		<ListHeader {headings} />
+	<div class="list-grid" style={`--column-count: ${headings.length}; --narrow-column-count: ${narrowColumns}`}>
+		<ListHeader {headings} {narrowColumns} />
 
 		{#if listItems.length === 0}
 			<div class="empty">
@@ -161,6 +164,7 @@
 
 		{#each listItems as listItem, i}
 			<ListItem
+				{narrowColumns}
 				displayValues={displayKeys.map((key) => getNestedProperty(key, listItem))}
 				editAction={() => editListItem(i)}
 				reorderAction={(dir) => reorderItem(i, dir)}
@@ -205,5 +209,18 @@
 		justify-content: end;
 		margin: 0.5rem 0.5rem 0.5rem 0;
 		gap: 2rem;
+	}
+
+	@media only screen and (max-width: 767px) {
+		.list {
+			box-sizing: border-box;
+			width: 100%;
+
+			.list-grid {
+				width: 100%;
+				grid-template-columns: repeat(var(--narrow-column-count), minmax(0, auto)) max-content;
+				column-gap: 0.5rem;
+			}
+		}
 	}
 </style>
