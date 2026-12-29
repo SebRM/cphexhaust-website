@@ -119,6 +119,7 @@ A layout (`layouts` collection, `LayoutEditor.svelte`) is a page with elements o
 
 - `composePage.ts` turns a layout and a course into simple shapes in mm. Both the preview (`PagePreview.svelte`, SVG) and the PDF (`createPdf.ts`) draw these shapes, so change the look there and not in one of them.
 - Colours must have six digits, and text is drawn without kerning, since the PDF library doesn't support anything else.
+- Elements are placed in mm on the page, except polygons, whose corners are positions on the map (`polygon.ts`), so they keep covering the same place. Firestore can't store arrays in arrays, so the corners are objects.
 - `createPdf.ts` must only be imported dynamically, because the PDF library is large.
 - PDFs are generated for one route at a time on purpose. Don't add a way to generate several.
 - The fonts in `src/lib/assets/fonts` are included in the PDFs, so their licenses must allow it (OFL does).

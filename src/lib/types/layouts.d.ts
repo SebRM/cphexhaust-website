@@ -51,7 +51,15 @@ export interface LegendElement extends BaseElement, TextStyle {
 	type: 'legend';
 }
 
-export type LayoutElement = BoxElement | TextElement | ImageElement | LegendElement;
+/** An area that covers a part of the map. It stays in the same place on the map if the map is moved on the page. */
+export interface PolygonElement {
+	id: string;
+	type: 'polygon';
+	color: string;
+	points: { lng: number; lat: number }[]; // Not arrays, since Firestore can't store arrays in arrays
+}
+
+export type LayoutElement = BoxElement | TextElement | ImageElement | LegendElement | PolygonElement;
 
 /** A text shown on the map at a place on the route, f.eks. '2 RUNDER'. */
 export interface MapLabel {

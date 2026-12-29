@@ -118,7 +118,7 @@
 
 <div class="spacing-2"></div>
 
-<Subtitle>Beregning</Subtitle>
+<Subtitle>Beregning og generering</Subtitle>
 
 <div class="spacing-05"></div>
 

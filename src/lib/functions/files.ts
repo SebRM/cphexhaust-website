@@ -20,15 +20,18 @@ export const download = async (fileMetadata: FileMetadata) => {
 	// Gets a copy of the file to browser memory
 	const response = await fetch(fileUrl);
 	if (!response.ok) throw new Error(`Filen kunne ikke hentes (fejlkode ${response.status}).`);
-	const blob = await response.blob();
+	saveToComputer(await response.blob(), fileMetadata.filename);
+};
 
+// Downloads a file that is already in the memory of the browser.
+export const saveToComputer = (blob: Blob, filename: string) => {
 	// Register a url to the file / blob
 	const objectUrl = URL.createObjectURL(blob);
 
 	// Create a link element pointing to the file download.
 	const a = document.createElement('a');
 	a.href = objectUrl;
-	a.download = fileMetadata.filename;
+	a.download = filename;
 
 	// Creates a link element and click it, then remove it again. This triggers the download.
 	document.body.appendChild(a);

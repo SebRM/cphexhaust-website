@@ -6,8 +6,8 @@ import { getFileLink } from '#lib/functions/files.ts';
 import { directionArrow, getArrowPolygons } from '#lib/objects/directionArrow.ts';
 import { getLegend, pointIcons, type PointIcon } from '#lib/objects/pointIcons.ts';
 import { createPageProjection, getScale } from './pageProjection.ts';
+import { getPagePoints, type XY } from './polygon.ts';
 
-type XY = [x: number, y: number];
 export type FontName = `${TextStyle['font']}-${'regular' | 'bold'}`;
 
 /** What is drawn on the page on top of the map, in mm. Both the preview and the PDF draw these, so they are alike. */
@@ -68,6 +68,10 @@ export const getLabelWidth = (text: string) => Math.max(text.length, 1) * LABEL_
 export { LABEL_HEIGHT };
 
 const composeElement = (element: LayoutElement, content: PageContent, layout: Layout): Shape[] => {
+	if (element.type === 'polygon') {
+		return [{ type: 'polygon', points: getPagePoints(element, layout), color: element.color }];
+	}
+
 	// Fields are empty while the user is typing.
 	const [x, y, width, height] = [element.x, element.y, element.width, element.height].map((value) => value || 0);
 

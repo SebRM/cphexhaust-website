@@ -1,4 +1,5 @@
-<!-- Generates a PDF of one route from a layout. The PDF is not uploaded before the user saves the route. -->
+<!-- Generates a PDF of one route from a layout. It can be downloaded, used on the route or both.
+     The PDF is not uploaded before the user saves the route. -->
 <script lang="ts">
 	import type { Course } from '#lib/types/courses.js';
 	import type { Edition } from '#lib/types/editions.js';
@@ -9,11 +10,13 @@
 	import { onMount } from 'svelte';
 	import { getEditionOptions, isInEdition } from '#lib/functions/editions.ts';
 	import { getOrderedDocuments } from '#lib/functions/getOrderedDocuments.ts';
+	import { saveToComputer } from '#lib/functions/files.ts';
 	import { composePage, getLabelWidth, LABEL_HEIGHT } from '#lib/functions/layouts/composePage.ts';
 	import { getDefaultMap, getMapsAndPoints, getPageContent } from '#lib/functions/layouts/getLayoutData.ts';
 	import { createPageProjection, pageSizes } from '#lib/functions/layouts/pageProjection.ts';
 	import { roundPosition } from '#lib/functions/maps/position.ts';
 	import Button from '#lib/components/admin/ui/Button.svelte';
+	import CheckboxField from '#lib/components/admin/ui/CheckboxField.svelte';
 	import Popup from '#lib/components/admin/ui/Popup.svelte';
 	import SelectField from '#lib/components/admin/ui/SelectField.svelte';
 	import Subtitle from '#lib/components/admin/ui/Subtitle.svelte';
@@ -22,7 +25,7 @@
 
 	interface Props {
 		course: Course;
-		onGenerated: (file: File, options: PdfOptions) => void;
+		onGenerated: (file: File, options: PdfOptions) => void; // Only called if the PDF should be used on the route
 		close: () => void;
 	}
 
@@ -43,6 +46,8 @@
 	let editionId = $state(previous?.editionId);
 	let chosenMap: string | undefined = $state(previous?.mapId); // Otherwise the first map of the edition
 	let labels: MapLabel[] = $state(previous?.labels ?? []);
+	let useOnRoute = $state(true);
+	let useOnComputer = $state(false);
 
 	// What was chosen the last time may have been deleted.
 	let edition = $derived(editions.find(({ id }) => id === editionId) ?? editions[0]);
@@ -115,7 +120,9 @@
 		try {
 			// Loaded only now, because the PDF library is large.
 			const { createPdf } = await import('#lib/functions/layouts/createPdf.ts');
-			onGenerated(await createPdf(layout, shapes, map, course.name || 'Rute'), options);
+			const file = await createPdf(layout, shapes, map, course.name || 'Rute');
+			if (useOnComputer) saveToComputer(file, file.name);
+			if (useOnRoute) onGenerated(file, options);
 			close();
 		} catch (e) {
 			console.error('Could not generate the PDF:', e);
@@ -184,6 +191,15 @@
 			{/each}
 			<Button buttonColor="var(--theme-dark)" textColor="var(--theme-dark)" onclick={addLabel}>Tilføj tekst</Button>
 
+			<div>
+				<p class="heading"><b>Når PDF'en er lavet</b></p>
+				<CheckboxField
+					indepth={'Brug den på ruten, så besøgende kan hente den. Husk bagefter at trykke på "Gem".'}
+					bind:value={useOnRoute}
+				/>
+				<CheckboxField indepth="Download den til din computer" bind:value={useOnComputer} />
+			</div>
+
 			{#if error}
 				<p class="error" role="alert">{error}</p>
 			{/if}
@@ -193,7 +209,7 @@
 				textColor="white"
 				solid
 				onclick={generate}
-				disabled={status === 'generating' || !map}
+				disabled={status === 'generating' || !map || !(useOnRoute || useOnComputer)}
 			>
 				<span class="material-icons-round">picture_as_pdf</span>
 				&nbsp; {status === 'generating' ? 'Genererer...' : 'Generér PDF'}

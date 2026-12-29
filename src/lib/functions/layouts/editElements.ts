@@ -26,6 +26,12 @@ export const getSnapLines = (page: { width: number; height: number }, others: Bo
 	};
 };
 
+/** For the corners of polygons. They shouldn't snap to the middle of anything while the user follows a line on the map. */
+export const getEdgeLines = (page: { width: number; height: number }, others: Box[]): SnapLines => {
+	const boxes = [{ x: 0, y: 0, ...page }, ...others];
+	return { x: boxes.flatMap(({ x, width }) => [x, x + width]), y: boxes.flatMap(({ y, height }) => [y, y + height]) };
+};
+
 /** The smallest move that puts one of the positions on a line, if one is near enough. */
 const findSnap = (positions: number[], lines: number[], distance: number) => {
 	let best: { move: number; line: number } | undefined;

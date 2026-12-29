@@ -117,6 +117,19 @@ test('elements cover the map, and later ones cover earlier ones', () => {
 	expect(shapes.slice(-3)).toMatchObject([{ text: '2 RUNDER' }, { type: 'rect', height: 60 }, { text: 'x' }]);
 });
 
+test('a polygon covers the same place on the map when the map is moved on the page', () => {
+	const points = [12.5, 12.51, 12.505].map((lng, i) => ({ lng, lat: 55.8 + i / 1000 }));
+	const layout = createLayout({ id: 'p', type: 'polygon', color: '#ffffff', points });
+	const getPolygon = (layout: Layout) =>
+		composePage(layout, { ...content, track: [] })[0] as Shape & { points: number[][] };
+
+	const [first] = getPolygon(layout).points;
+	expect(first[0]).toBeCloseTo(148.5); // The middle of the page
+	const [moved] = getPolygon({ ...layout, center: [12.49, 55.8] }).points;
+	expect(moved[0] - first[0]).toBeCloseTo(62.6, 0); // 626 metres
+	expect(moved[1]).toBeCloseTo(first[1]);
+});
+
 test('empty fields and images without a file do not break the page', () => {
 	const box = { id: 'b', type: 'box', x: null, y: 5, width: undefined, height: 60, color: '#ffffff' };
 	const image = { ...box, type: 'image', file: { filename: '', address: '', type: '', size: 0 } };

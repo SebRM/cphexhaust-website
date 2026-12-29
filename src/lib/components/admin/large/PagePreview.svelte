@@ -88,7 +88,7 @@
 	const anchors = { left: 'start', center: 'middle', right: 'end' } as const;
 </script>
 
-<div class="preview" style:max-width="{(page.width / page.height) * 75}vh">
+<div class="preview" style:max-width="calc({page.width / page.height} * var(--page-max-height, 75vh))">
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<svg bind:this={svg} viewBox="0 0 {page.width} {page.height}" {...rest}>
 		{#if drawn && placement}
